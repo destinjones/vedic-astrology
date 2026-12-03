@@ -36,6 +36,8 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  const consoleErrors = [];
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
 
   // 2. first visit, online: a chart with a name, so we can look for it in the cache afterwards
   const secret = 'Zebulon Quixote';
@@ -82,8 +84,9 @@ try {
     const res = await page.goto(`${url}${BASE}${p}`).catch(() => null);
     if (!res || !res.ok()) problems.push(`offline: ${p || 'landing page'} did not load`);
     // the React pages must also start, which needs every script they import from the offline copy
-    else if (await page.locator('#root').count() && !(await page.waitForFunction(() => document.getElementById('root')?.childElementCount, null, { timeout: 15000 }).then(() => true, () => false)))
-      problems.push(`offline: ${p} loaded but stayed blank`);
+    // (60 s, as for the app above: CI machines run these pages several times slower than a laptop)
+    else if (await page.locator('#root').count() && !(await page.waitForFunction(() => document.getElementById('root')?.childElementCount, null, { timeout: 60000 }).then(() => true, () => false)))
+      problems.push(`offline: ${p} loaded but stayed blank${consoleErrors.length ? ` (console: ${consoleErrors.slice(-3).join(' | ')})` : ''}`);
   }
   // the built-in town list answers place search with no network
   await page.evaluate(() => localStorage.clear()); // a first visit: the app opens on the birth form
