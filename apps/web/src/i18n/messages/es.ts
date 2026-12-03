@@ -54,6 +54,7 @@ const es: Translation = {
     disclaimer: 'La astrología es una práctica tradicional, no una ciencia. Las lecturas son para reflexionar y nada de lo que aparece aquí es consejo médico, legal ni financiero. Las posiciones de los planetas se calculan. La ilustración estrellada es decorativa y no muestra posiciones reales de estrellas.',
     privacy: 'Tus datos de nacimiento se quedan en este navegador. Solo se envía el texto que escribes en el campo de lugar, a {openMeteo} (datos {geonames}, {ccby}). Posiciones por {swisseph}. Software libre bajo {agpl}: {source}.',
     getSource: 'obtén el código fuente',
+    mapTiles: 'Cuando eliges un lugar, el mapa pequeño carga sus teselas desde {osm}, así que OpenStreetMap puede saber aproximadamente qué zona miraste.',
   },
   form: {
     name: 'Nombre',
@@ -80,8 +81,15 @@ const es: Translation = {
     note: '¿No encuentras tu localidad? Prueba con su nombre oficial actual, o escribe a mano las coordenadas y la zona horaria. Los datos de nacimiento se quedan en este navegador.',
   },
   table: {
+    longitude: 'Sideral °',
+    longitudeHint: 'Longitud sideral sin redondear, de 0 a 360 contando desde 0° Aries, con cuatro decimales. Compárala con cualquier otro programa; la página Comprobar hace la cuenta.',
     body: 'Cuerpo', sign: 'Signo', degree: 'Grado', nakshatra: 'Nakshatra', pada: 'Pada', house: 'Casa', dignity: 'Dignidad', state: 'Estado',
     ascendant: 'Ascendente', retro: '℞ Retro', retrograde: 'Retrógrado', combustShort: 'Comb.', combust: 'Combusto',
+  },
+  cite: {
+    sources: 'Fuentes clásicas',
+    disagreement: 'Donde los textos discrepan:',
+    noClassical: 'no clásico',
   },
   dasha: { mahadasha: 'Mahadasha de {planet}', now: 'Ahora' },
   detail: {
