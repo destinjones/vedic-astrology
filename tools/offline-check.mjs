@@ -44,6 +44,13 @@ try {
   if (!(await page.evaluate(() => document.querySelector('link[rel=manifest]')?.getAttribute('href')))) problems.push('app page: no manifest link');
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 120000 }).catch(() => problems.push('service worker never took control'));
   await page.waitForSelector('.offline-note[data-note=ready]', { timeout: 10000 }).catch(() => problems.push('no "saved for offline use" notice after the first visit'));
+  // every page that registers the worker can also be installed from (the family page once could not)
+  for (const p of ['', 'compare/', 'match/', 'family/', 'tools/', 'study/']) {
+    await page.goto(`${url}${BASE}${p}`);
+    if (!(await page.evaluate(() => document.querySelector('link[rel=manifest]')?.getAttribute('href')))) problems.push(`${p || 'landing page'}: no manifest link`);
+  }
+  await page.goto(`${url}${BASE}app/?utm_source=test#sample`);
+  await page.waitForSelector('.summary-strip', { timeout: 60000 });
   // something a visitor types goes into localStorage and the # only, never into the cache
   await page.evaluate((s) => { localStorage.setItem('vedic.test', s); location.hash = `name=${encodeURIComponent(s)}`; }, secret);
 
@@ -71,9 +78,12 @@ try {
   const lagna = await page.locator('.summary-item').first().innerText().catch(() => '');
   if (!lagna.includes('Leo')) problems.push(`offline: sample chart lagna should be Leo, got: ${lagna}`);
   await page.waitForSelector('.offline-note[data-note=offline]', { timeout: 5000 }).catch(() => problems.push('offline: no "you are offline" notice'));
-  for (const p of ['', 'compare/', 'match/', 'tools/', 'privacy/']) {
+  for (const p of ['', 'compare/', 'match/', 'family/', 'tools/', 'privacy/']) {
     const res = await page.goto(`${url}${BASE}${p}`).catch(() => null);
     if (!res || !res.ok()) problems.push(`offline: ${p || 'landing page'} did not load`);
+    // the React pages must also start, which needs every script they import from the offline copy
+    else if (await page.locator('#root').count() && !(await page.waitForFunction(() => document.getElementById('root')?.childElementCount, null, { timeout: 15000 }).then(() => true, () => false)))
+      problems.push(`offline: ${p} loaded but stayed blank`);
   }
   // the built-in town list answers place search with no network
   await page.evaluate(() => localStorage.clear()); // a first visit: the app opens on the birth form
