@@ -43,4 +43,4 @@ else fill('reading-authors', [], 'Be the first: <a href="https://github.com/dest
 
 // works offline once opened, and offers a reload when a new version is out (see lib/offline.ts);
 // loaded after the page, so it adds nothing to the first load
-void import('../lib/offline').then((m) => m.initOffline());
+void import('../lib/offline').then((m) => m.initOffline(), () => {});
