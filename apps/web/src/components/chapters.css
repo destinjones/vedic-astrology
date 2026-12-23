@@ -8,6 +8,8 @@
 .chapter { display: flex; flex-direction: column; gap: 16px; }
 .chapter > * { margin-top: 0; margin-bottom: 0; }
 .chapter[hidden] { display: none; }
+/* a jump to a section stops below the sticky chapter bar */
+.chapter [id] { scroll-margin-top: 90px; }
 .chapter:not([hidden]) { animation: chapter-in 0.35s ease-out; }
 @keyframes chapter-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .chapter:not([hidden]) { animation: none; } }
