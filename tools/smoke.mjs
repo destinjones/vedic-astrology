@@ -179,7 +179,8 @@ try {
   await page.locator('.qs-list [role=option]').first().filter({ hasText: 'Dashamsha' }).waitFor({ timeout: 10000 }).catch(() => {});
   await page.keyboard.press('Enter');
   if (!(await captionShows('Dashamsha'))) problems.push('quick switch: "dashamsha" + Enter did not open the D10');
-  await page.locator('#varshaphal').scrollIntoViewIfNeeded();
+  // scrolled from inside the page for the same reason: scrollIntoViewIfNeeded waits for steady frames, and timed out on CI
+  await page.locator('#varshaphal').evaluate((el) => el.scrollIntoView());
   await page.waitForSelector('#varshaphal .vp-moment', { timeout: 60000 });
   const yearStart = await page.locator('#varshaphal .vp-moment').innerText();
   if (!/\d{2}:\d{2}:\d{2}/.test(yearStart)) problems.push(`annual chart: no return time to the second, got: ${yearStart}`);
