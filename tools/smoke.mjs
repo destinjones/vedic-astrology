@@ -35,7 +35,9 @@ try {
   // the other pages render (a page error is recorded by the handler above)
   for (const p of ['compare/', 'match/', 'family/', 'tools/', 'check/', 'study/', 'intake/']) {
     await page.goto(`${url}${BASE}${p}`, { waitUntil: 'networkidle' });
-    if (!(await page.locator('#root').innerText()).trim()) problems.push(`${p}: page is blank`);
+    // the page draws after its scripts run, which can be a moment after the network goes quiet
+    const drawn = await page.waitForFunction(() => document.querySelector('#root')?.innerText.trim(), null, { timeout: 30000 }).then(() => true, () => false);
+    if (!drawn) problems.push(`${p}: page is blank`);
   }
   if ((await page.goto(`${url}${BASE}match/`, { waitUntil: 'networkidle' }), await page.locator('h1').count()) !== 1) problems.push('match/: expected exactly one h1');
 
