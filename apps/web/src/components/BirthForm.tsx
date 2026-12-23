@@ -39,6 +39,8 @@ export function BirthForm({ initial, busy, onSubmit, onSample, submitLabel, simp
   });
 
   const [showMatches, setShowMatches] = useState(false);
+  // coordinates, time source and ayanamsa are filled in or fine by default, so they start tucked away
+  const [advanced, setAdvanced] = useState(!!initial.rodden);
   const [remote, setRemote] = useState<City[]>([]);
   // the place picked from the list, so the map can say "formerly Pondicherry"
   const [picked, setPicked] = useState<City | null>(null);
@@ -103,6 +105,8 @@ export function BirthForm({ initial, busy, onSubmit, onSample, submitLabel, simp
     if (!f.date || !f.time) return setError(t('form.errRequired'));
     if (simple && (!f.place.trim() || !Number.isFinite(f.latitude) || !Number.isFinite(f.longitude) || !f.timezone))
       return setError('Pick your birth place from the list that appears as you type. If your town is not listed, choose the nearest larger town.');
+    const badCoords = !Number.isFinite(f.latitude) || Math.abs(f.latitude) > 90 || !Number.isFinite(f.longitude) || Math.abs(f.longitude) > 180;
+    if (badCoords && !simple) setAdvanced(true);
     if (!Number.isFinite(f.latitude) && !Number.isFinite(f.longitude)) return setError('Pick the place of birth from the list, or type its latitude and longitude.');
     if (!Number.isFinite(f.latitude) || Math.abs(f.latitude) > 90) return setError(t('form.errLatitude'));
     if (!Number.isFinite(f.longitude) || Math.abs(f.longitude) > 180) return setError(t('form.errLongitude'));
@@ -126,6 +130,17 @@ export function BirthForm({ initial, busy, onSubmit, onSample, submitLabel, simp
         <datalist id="zones">{ZONES.map((z) => <option key={z} value={z} />)}</datalist>
       </label>
     </>
+  );
+
+  const calendarField = showCalendar && (
+    <label className="field span-2">
+      <span>Calendar of this date</span>
+      <select value={f.calendar ?? 'auto'} onChange={(e) => set('calendar', e.target.value as CalendarSystem)}>
+        <option value="auto">Automatic: Julian before 15 Oct 1582, Gregorian after</option>
+        <option value="julian">Julian (Old Style), e.g. Britain and its colonies before Sept 1752</option>
+        <option value="gregorian">Gregorian (New Style), the modern calendar</option>
+      </select>
+    </label>
   );
 
   return (
@@ -185,32 +200,13 @@ export function BirthForm({ initial, busy, onSubmit, onSample, submitLabel, simp
           formerly={picked?.name === f.place ? picked.formerly : undefined}
         />
       )}
-      {simple ? (
+      {simple && (
         <details className="span-2 coords-more">
           <summary>Exact coordinates <small className="muted">filled in when you pick a place</small></summary>
           <div className="birth-form">{coordFields}</div>
         </details>
-      ) : coordFields}
-      {showCalendar && (
-        <label className="field span-2">
-          <span>Calendar of this date</span>
-          <select value={f.calendar ?? 'auto'} onChange={(e) => set('calendar', e.target.value as CalendarSystem)}>
-            <option value="auto">Automatic: Julian before 15 Oct 1582, Gregorian after</option>
-            <option value="julian">Julian (Old Style), e.g. Britain and its colonies before Sept 1752</option>
-            <option value="gregorian">Gregorian (New Style), the modern calendar</option>
-          </select>
-        </label>
       )}
-      {!simple && (
-        <label className="field">
-          <span>Time source <small className="muted">Rodden rating</small></span>
-          <select value={f.rodden ?? ''} onChange={(e) => set('rodden', (e.target.value || undefined) as RoddenRating | undefined)}>
-            <option value="">Unrated</option>
-            {RODDEN_RATINGS.map((r) => <option key={r} value={r}>{RODDEN_LABEL[r]}</option>)}
-          </select>
-        </label>
-      )}
-      <label className="field">
+      <label className="field span-2">
         <span>How exact is the time?</span>
         <select value={f.timeConfidence ?? ''} onChange={(e) => set('timeConfidence', (e.target.value || undefined) as TimeConfidence | undefined)}>
           <option value="">Not said</option>
@@ -218,16 +214,31 @@ export function BirthForm({ initial, busy, onSubmit, onSample, submitLabel, simp
         </select>
       </label>
       {!simple && (
-        <label className="field">
-          <span>{t('form.ayanamsa')}</span>
-          <select value={f.ayanamsa} onChange={(e) => set('ayanamsa', e.target.value as Ayanamsa)}>
-            <option value="lahiri">{t('form.ayanamsaLahiri')}</option>
-            <option value="true_chitra">{t('form.ayanamsaTrueChitra')}</option>
-            <option value="raman">{t('form.ayanamsaRaman')}</option>
-            <option value="krishnamurti">{t('form.ayanamsaKp')}</option>
-          </select>
-        </label>
+        <details className="span-2 coords-more" open={advanced} onToggle={(e) => setAdvanced(e.currentTarget.open)}>
+          <summary>More options <small className="muted">coordinates, time source, {t('form.ayanamsa').toLowerCase()}</small></summary>
+          <div className="birth-form">
+            {coordFields}
+            {calendarField}
+            <label className="field">
+              <span>Time source <small className="muted">Rodden rating</small></span>
+              <select name="rodden" value={f.rodden ?? ''} onChange={(e) => set('rodden', (e.target.value || undefined) as RoddenRating | undefined)}>
+                <option value="">Unrated</option>
+                {RODDEN_RATINGS.map((r) => <option key={r} value={r}>{RODDEN_LABEL[r]}</option>)}
+              </select>
+            </label>
+            <label className="field">
+              <span>{t('form.ayanamsa')}</span>
+              <select value={f.ayanamsa} onChange={(e) => set('ayanamsa', e.target.value as Ayanamsa)}>
+                <option value="lahiri">{t('form.ayanamsaLahiri')}</option>
+                <option value="true_chitra">{t('form.ayanamsaTrueChitra')}</option>
+                <option value="raman">{t('form.ayanamsaRaman')}</option>
+                <option value="krishnamurti">{t('form.ayanamsaKp')}</option>
+              </select>
+            </label>
+          </div>
+        </details>
       )}
+      {simple && calendarField}
       {error && <p className="form-error span-2" role="alert">{error}</p>}
       <button className="btn-primary span-2" disabled={busy}>{busy ? t('form.calculating') : submitLabel ?? t('form.submit')}</button>
       {onSample && <button type="button" className="btn-ghost span-2" disabled={busy} onClick={onSample}>{t('form.sample')}</button>}

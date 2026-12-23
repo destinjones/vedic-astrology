@@ -87,6 +87,8 @@ class Recorder {
 
 async function openSample(viewport = SIZE) {
   const page = await browser.newPage({ viewport });
+  // the recordings scroll through the whole chart, so show every chapter on one page
+  await page.addInitScript(() => { try { localStorage.setItem('vedic.chapter', 'all'); } catch { /* blocked */ } });
   page.on('pageerror', (e) => console.error('page error:', e.message));
   await page.goto(`${url}${BASE}app/#sample`);
   await page.waitForSelector('.summary-strip');

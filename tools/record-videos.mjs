@@ -36,7 +36,7 @@ const browser = await chromium.launch({
 async function stage(name) {
   const context = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'Asia/Kolkata', reducedMotion: 'no-preference' });
   await Director.prepare(context);
-  await context.addInitScript(() => { try { localStorage.setItem('vedic.tutorialHint', 'off'); } catch { /* storage blocked */ } });
+  await context.addInitScript(() => { try { localStorage.setItem('vedic.tutorialHint', 'off'); localStorage.setItem('vedic.chapter', 'all'); } catch { /* storage blocked */ } });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   page.on('pageerror', (e) => console.error('page error:', e.message));

@@ -39,6 +39,15 @@ const en = {
     combustSuffix: ' (combust)',
     divisional: 'Divisional chart',
   },
+  chapters: {
+    label: 'Chapters of your chart',
+    you: 'You',
+    chart: 'Chart',
+    play: 'Play',
+    timing: 'Timing',
+    deeper: 'Deeper',
+    all: 'Everything',
+  },
   sections: {
     sky: 'Sky view',
     skySub: 'your grahas in 3D, placed by sidereal longitude',

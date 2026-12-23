@@ -26,6 +26,8 @@ for (const [size, viewport] of Object.entries(BREAKPOINTS)) {
       // 16 pictures per test, each taken until two in a row match; CI runners need several minutes
       test.setTimeout(10 * 60_000);
       await page.setViewportSize(viewport);
+      // the chart lives in its own chapter of the page
+      await page.addInitScript(() => { try { localStorage.setItem('vedic.chapter', 'chart'); } catch { /* blocked */ } });
       await page.goto('app/#sample');
       await page.waitForSelector('.summary-strip', { timeout: 60_000 });
       await expect(page.locator('.preview-banner'), 'the Swiss Ephemeris should load, not the preview calculator').toHaveCount(0);

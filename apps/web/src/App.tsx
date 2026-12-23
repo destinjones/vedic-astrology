@@ -29,6 +29,12 @@ import { getVarga } from './lib/astro';
 import { ART } from './data/art';
 import { QuickSwitch } from './components/QuickSwitch';
 import { chartCommands, jumpTo } from './lib/chartCommands';
+import { CHAPTERS, loadChapter, onReveal, reveal, storeChapter, type ChapterView } from './lib/chapters';
+import { ChapterNav } from './components/ChapterNav';
+import { Menu } from './components/Menu';
+import { Overview } from './overview/Overview';
+import { Quiz } from './overview/Quiz';
+import { flushSync } from 'react-dom';
 import type { Command } from './lib/commands';
 import { compareHash } from './compare/sources';
 
@@ -163,6 +169,23 @@ export default function App() {
   const [session, setSession] = useState(false);
   const [dashboard, setDashboard] = useState(() => { try { return localStorage.getItem('vedic.view') === 'dashboard'; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem('vedic.view', dashboard ? 'dashboard' : 'explorer'); } catch { /* ignore */ } }, [dashboard]);
+  // the chart is split into chapters; anything that jumps to a section opens its chapter first
+  const [chapter, setChapter] = useState<ChapterView>(loadChapter);
+  useEffect(() => { storeChapter(chapter); }, [chapter]);
+  useEffect(() => {
+    onReveal((id) => flushSync(() => setChapter((c) => (c === 'all' ? c : id))));
+    return () => onReveal(null);
+  }, []);
+  const goChapter = (c: ChapterView) => {
+    flushSync(() => setChapter(c));
+    // a shorter chapter can leave the page scrolled past its start
+    const nav = document.querySelector('.chapter-nav');
+    const top = nav?.previousElementSibling?.getBoundingClientRect().bottom;
+    if (top !== undefined && top < 0) window.scrollBy(0, top);
+  };
+  /** Opens a placement's full reading beside the chart. */
+  const readOn = (s: Selection) => { pick(s); jumpTo('details'); };
+  const shown = (c: ChapterView) => ({ 'data-chapter': c, hidden: chapter !== 'all' && chapter !== c });
   // worked-out charts per tab, so switching tabs is instant
   const charts = useRef(new Map<string, Chart>());
   const wsRef = useRef(ws);
@@ -448,6 +471,7 @@ export default function App() {
     document.querySelectorAll('.present-focus').forEach((n) => n.classList.remove('present-focus'));
     const el = document.querySelector(st.target);
     if (el) {
+      reveal(el);
       el.classList.add('present-focus');
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -491,13 +515,25 @@ export default function App() {
     setEditing(true);
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.birth-form input')?.focus());
   };
+  // the rating sits under "More options" in the form, so open that too
+  const rateTime = () => {
+    setEditing(true);
+    requestAnimationFrame(() => {
+      const more = document.querySelector<HTMLDetailsElement>('.birth-form details.coords-more');
+      if (!more) return;
+      more.open = true;
+      const rating = more.querySelector<HTMLSelectElement>('select[name=rodden]');
+      rating?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      rating?.focus({ preventScroll: true });
+    });
+  };
   /** Brings a client to the front from the practice view, reopening a closed tab. */
   const openPracticeClient = (id: string) => {
     const closed = wsRef.current.archived.find((t) => t.id === id);
     if (closed) reopenTab(closed);
     switchTab(id);
     setShowPractice(false);
-    requestAnimationFrame(() => document.getElementById('client-history')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => jumpTo('client-history'));
   };
   const openPractice = () => {
     setShowPractice(true);
@@ -562,6 +598,9 @@ export default function App() {
   ];
   const commands: Command[] = [
     ...clientCommands,
+    ...(chart ? ([...CHAPTERS, 'all'] as ChapterView[]).map((c): Command => ({
+      id: `chapter.${c}`, group: 'Chapters', title: `Show: ${t(`chapters.${c}`)}`, keywords: 'chapter section page view', active: chapter === c, run: () => goChapter(c),
+    })) : []),
     ...(chart
       ? chartCommands({ chart, vargaId, setVargaId, style, setStyle, selection, setSelection, wheelMode, setWheelMode, editBirth })
       : [{ id: 'sample', group: 'Chart', title: 'Open the sample chart', keywords: 'example demo', run: () => void run(DEFAULT_INPUT) },
@@ -599,26 +638,34 @@ export default function App() {
           <QuickSwitch commands={session ? [] : commands} />
           <LanguageSwitcher />
           <DisplaySettings />
-          <button className="btn-ghost" onClick={() => openTutorial()} title="A video tour of every part of the app, chapter by chapter">▶ Tutorial</button>
-          <button className="btn-ghost" aria-expanded={showClients} onClick={() => setShowClients((x) => !x)} title="Your clients, their readings and follow-ups, and dasha and transit alerts coming up">Clients</button>
-          <a className="btn-ghost" href={`${import.meta.env.BASE_URL}study/`}>Study</a>
-          <button className="btn-ghost" aria-expanded={showFamous} onClick={() => setShowFamous((v) => !v)}>Famous charts</button>
-          <button className="btn-ghost" aria-expanded={showPractice} onClick={() => (showPractice ? setShowPractice(false) : openPractice())} title="Prediction track record, invoices and packages">Practice</button>
-          <a className="btn-ghost" href={`${import.meta.env.BASE_URL}compare/${chart ? compareHash([chart.input]) : ''}`}>Compare charts</a>
-          <a className="btn-ghost" href={`${import.meta.env.BASE_URL}match/`}>Compatibility</a>
-          <a className="btn-ghost" href={familyHref()}>Family charts</a>
-          <a className="btn-ghost" href={`${import.meta.env.BASE_URL}tools/`}>KP · Prashna · Muhurta</a>
           {chart && (
             <>
-              <button className="btn-ghost" onClick={startPresent} title="Full screen walkthrough for a client, a screen share or a recording">▶ Present</button>
-              <button className="btn-ghost" onClick={() => setSession(true)} title="A clean screen to share on a video call: the chart and your talking points, never your private notes">◉ Session</button>
-              <button className="btn-ghost" aria-pressed={dashboard} onClick={() => { setDashboard((d) => !d); window.scrollTo({ top: 0 }); }} title="D1, D9, D10 and the dasha on one screen, arranged your way">▦ Dashboard</button>
-              {speechSupported() && <button className="btn-ghost" aria-pressed={narrating} onClick={() => setNarrating((x) => !x)} title="Read the chart aloud, moving through it as it goes">🔊 Listen</button>}
-              <ReportActions chart={chart} />
               <ChartActions input={chart.input} profiles={profiles} onSave={saveCurrent} onShowSaved={showSaved} famousId={famous?.id} onExport={() => setExportTab('card')} />
               {!editing && <button className="btn-ghost" onClick={() => setEditing(true)}>{t('app.editBirth')}</button>}
+              <Menu label="Download" stay>
+                <ReportActions chart={chart} />
+              </Menu>
+              <Menu label="Present">
+                <button className="btn-ghost" onClick={startPresent} title="Full screen walkthrough for a client, a screen share or a recording">▶ Present</button>
+                <button className="btn-ghost" onClick={() => setSession(true)} title="A clean screen to share on a video call: the chart and your talking points, never your private notes">◉ Session</button>
+                <button className="btn-ghost" aria-pressed={dashboard} onClick={() => { setDashboard((d) => !d); window.scrollTo({ top: 0 }); }} title="D1, D9, D10 and the dasha on one screen, arranged your way">▦ Dashboard</button>
+                {speechSupported() && <button className="btn-ghost" aria-pressed={narrating} onClick={() => setNarrating((x) => !x)} title="Read the chart aloud, moving through it as it goes">🔊 Listen</button>}
+              </Menu>
             </>
           )}
+          <Menu label="Explore">
+            <a className="btn-ghost" href={`${import.meta.env.BASE_URL}match/`}>Compatibility</a>
+            <a className="btn-ghost" href={familyHref()}>Family charts</a>
+            <a className="btn-ghost" href={`${import.meta.env.BASE_URL}compare/${chart ? compareHash([chart.input]) : ''}`}>Compare charts</a>
+            <button className="btn-ghost" aria-expanded={showFamous} onClick={() => setShowFamous((v) => !v)}>Famous charts</button>
+            <a className="btn-ghost" href={`${import.meta.env.BASE_URL}tools/`}>KP · Prashna · Muhurta</a>
+            <a className="btn-ghost" href={`${import.meta.env.BASE_URL}study/`}>Study</a>
+            <button className="btn-ghost" onClick={() => openTutorial()} title="A video tour of every part of the app, chapter by chapter">▶ Tutorial</button>
+          </Menu>
+          <Menu label="For astrologers">
+            <button className="btn-ghost" aria-expanded={showClients} onClick={() => setShowClients((x) => !x)} title="Your clients, their readings and follow-ups, and dasha and transit alerts coming up">Clients</button>
+            <button className="btn-ghost" aria-expanded={showPractice} onClick={() => (showPractice ? setShowPractice(false) : openPractice())} title="Prediction track record, invoices and packages">Practice</button>
+          </Menu>
         </div>
       </header>
 
@@ -683,6 +730,13 @@ export default function App() {
             </div>
           )}
           <div className="card form-card">
+            {editingId && (
+              <p className="editing-note">
+                Editing <b>{profiles.find((p) => p.id === editingId)?.label}</b>. Your changes update this saved chart.{' '}
+                <button type="button" className="link-btn" onClick={() => setEditingId(null)}>Leave the saved chart as it is</button>
+              </p>
+            )}
+            <BirthForm key={formKey} initial={input} busy={busy} onSubmit={(i) => { trackEvent('chart-submit'); setChapter('you'); void run(i); }} onSample={() => { setChapter('you'); openInTab(DEFAULT_INPUT); }} />
             <SavedCharts
               profiles={profiles}
               current={chart?.input}
@@ -701,13 +755,6 @@ export default function App() {
               onBatch={() => { setShowBatch(true); requestAnimationFrame(() => document.getElementById('batch')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}
             />
             <Suspense fallback={null}><ClientIntakeTools onAdd={addIntake} /></Suspense>
-            {editingId && (
-              <p className="editing-note">
-                Editing <b>{profiles.find((p) => p.id === editingId)?.label}</b>. Your changes update this saved chart.{' '}
-                <button type="button" className="link-btn" onClick={() => setEditingId(null)}>Leave the saved chart as it is</button>
-              </p>
-            )}
-            <BirthForm key={formKey} initial={input} busy={busy} onSubmit={(i) => { trackEvent('chart-submit'); void run(i); }} onSample={() => openInTab(DEFAULT_INPUT)} />
           </div>
         </section>
       )}
@@ -774,10 +821,15 @@ export default function App() {
           </section>
           {quality && (
             <div className={`quality-banner quality-${quality.level}`} role="note" id="time-quality">
-              <b>{quality.title}.</b> {quality.detail}{' '}
-              <button type="button" className="link-btn" onClick={() => setEditing(true)}>Rate this birth time</button>
+              <b>{quality.title}.</b> <span className="quality-detail">{quality.detail}</span>{' '}
+              <button type="button" className="link-btn" onClick={rateTime}>Rate this birth time</button>
             </div>
           )}
+
+          <ChapterNav value={chapter} onChange={goChapter} />
+
+          <div className="chapter" {...shown('you')}>
+          <Overview chart={chart} onRead={readOn} onGo={goChapter} />
 
           {chart.engineContext && (
             <Suspense fallback={null}>
@@ -785,6 +837,16 @@ export default function App() {
             </Suspense>
           )}
 
+          {knowledge && chart.engineContext && (
+            <Suspense fallback={null}>
+              <Personal part="story" chart={chart} report={knowledge.report} onSelect={setSelection} />
+            </Suspense>
+          )}
+
+          {caseStudyFor(famous?.id) && <CaseStudyCard study={caseStudyFor(famous?.id)!} report={knowledge?.report} />}
+          </div>
+
+          <div className="chapter" {...shown('chart')}>
           <div className="explorer-grid">
             <section className="card chart-card" id="chart">
               <div className="card-head">
@@ -831,59 +893,7 @@ export default function App() {
             </aside>
           </div>
 
-          {caseStudyFor(famous?.id) && <CaseStudyCard study={caseStudyFor(famous?.id)!} report={knowledge?.report} />}
-
-          {knowledge && chart.engineContext && (
-            <WhenVisible minHeight={320}>
-              <Suspense fallback={null}>
-                <SessionPrep chart={chart} report={knowledge.report} />
-              </Suspense>
-            </WhenVisible>
-          )}
-
-          {chart.engineContext && (
-            <WhenVisible minHeight={560}>
-              <Suspense fallback={null}>
-                <Personal part="slider" chart={chart} style={style} onApplyTime={(date, time) => { void run({ ...chart.input, date, time }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
-              </Suspense>
-            </WhenVisible>
-          )}
-
           {knowledge && <YogaDoshaCard report={knowledge.report} />}
-
-          {knowledge && chart.engineContext && (
-            <Suspense fallback={null}>
-              <Personal part="story" chart={chart} report={knowledge.report} onSelect={setSelection} />
-            </Suspense>
-          )}
-
-          {chart.engineContext && (
-            <PanchangaCard key={chart.engineContext.chart.meta.utc} engine={chart.engineContext.engine} chart={chart.engineContext.chart} />
-          )}
-
-          {chart.engineContext && <ConditionCard key={`c${chart.engineContext.chart.meta.utc}`} chart={chart.engineContext.chart} />}
-
-          {chart.engineContext?.chart.strength && <StrengthSection strength={chart.engineContext.chart.strength} />}
-
-          {chart.engineContext && (
-            <WhenVisible minHeight={480}>
-              <Suspense fallback={null}>
-                <Personal part="ayanamsa" chart={chart} />
-              </Suspense>
-            </WhenVisible>
-          )}
-
-          <section className="card sky-card" id="sky">
-            <div className="card-head">
-              <h3>{t('sections.sky')}</h3>
-              <span className="muted">{t('sections.skySub')}</span>
-            </div>
-            <WhenVisible minHeight={520}>
-              <Suspense fallback={<div className="sky-overlay static">{t('sections.skyLoading')}</div>}>
-                <SkyView chart={chart} selection={selection} onSelect={pick} />
-              </Suspense>
-            </WhenVisible>
-          </section>
 
           <div className="explorer-grid lower">
             <section className="card wheel-card" id="wheel">
@@ -902,6 +912,67 @@ export default function App() {
             </section>
           </div>
 
+          {chart.engineContext && (
+            <PanchangaCard key={chart.engineContext.chart.meta.utc} engine={chart.engineContext.engine} chart={chart.engineContext.chart} />
+          )}
+
+          {chart.engineContext && <ConditionCard key={`c${chart.engineContext.chart.meta.utc}`} chart={chart.engineContext.chart} />}
+
+          {chart.engineContext?.chart.strength && <StrengthSection strength={chart.engineContext.chart.strength} />}
+
+          {chart.engineContext && (
+            <WhenVisible minHeight={480}>
+              <Suspense fallback={null}>
+                <Personal part="ayanamsa" chart={chart} />
+              </Suspense>
+            </WhenVisible>
+          )}
+          </div>
+
+          <div className="chapter" {...shown('play')}>
+          <Quiz key={`${chart.input.date}|${chart.input.time}|${chart.input.latitude}`} chart={chart} />
+
+          {chart.engineContext && (
+            <WhenVisible minHeight={560}>
+              <Suspense fallback={null}>
+                <Personal part="slider" chart={chart} style={style} onApplyTime={(date, time) => { void run({ ...chart.input, date, time }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+              </Suspense>
+            </WhenVisible>
+          )}
+
+          <section className="card sky-card" id="sky">
+            <div className="card-head">
+              <h3>{t('sections.sky')}</h3>
+              <span className="muted">{t('sections.skySub')}</span>
+            </div>
+            <WhenVisible minHeight={520}>
+              <Suspense fallback={<div className="sky-overlay static">{t('sections.skyLoading')}</div>}>
+                <SkyView chart={chart} selection={selection} onSelect={pick} />
+              </Suspense>
+            </WhenVisible>
+          </section>
+
+          {chart.engineContext && (
+            <>
+            <section className="card" id="eclipses">
+              <div className="card-head"><h3>Eclipses and Sankrantis</h3><span className="muted">where the shadows fall, on Earth and on this chart</span></div>
+              <WhenVisible minHeight={420}>
+                <Suspense fallback={<div className="sky-overlay static">Finding eclipses…</div>}>
+                  <SkyEvents key={chart.engineContext.chart.meta.utc} context={chart.engineContext} input={chart.input} profiles={profiles} onOpen={(i) => { openInTab(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+                </Suspense>
+              </WhenVisible>
+            </section>
+
+            <WhenVisible minHeight={520}>
+              <Suspense fallback={null}>
+                <Personal part="keepsakes" chart={chart} />
+              </Suspense>
+            </WhenVisible>
+            </>
+          )}
+          </div>
+
+          <div className="chapter" {...shown('timing')}>
           {chart.dasha && <DashaCard chart={chart} />}
 
           {chart.engineContext && (
@@ -910,28 +981,6 @@ export default function App() {
               <WhenVisible minHeight={260}>
                 <Suspense fallback={<div className="sky-overlay static">Finding the junctions…</div>}>
                   <ClassicalTiming key={chart.engineContext.chart.meta.utc} engine={chart.engineContext.engine} chart={chart.engineContext.chart} />
-                </Suspense>
-              </WhenVisible>
-            </section>
-          )}
-
-          {chart.engineContext && (
-            <section className="card" id="jaimini">
-              <div className="card-head"><h3>Jaimini astrology</h3><span className="muted">chara karakas, arudha padas, sign aspects and chara dasha</span></div>
-              <WhenVisible minHeight={600}>
-                <Suspense fallback={<div className="sky-overlay static">Working out the Jaimini layer…</div>}>
-                  <JaiminiSection key={chart.engineContext.chart.meta.utc} chart={chart.engineContext.chart} />
-                </Suspense>
-              </WhenVisible>
-            </section>
-          )}
-
-          {chart.engineContext && (
-            <section className="card" id="remedies">
-              <div className="card-head"><h3>Remedies</h3><span className="muted">what the tradition prescribes for each afflicted graha, with sources</span></div>
-              <WhenVisible minHeight={500}>
-                <Suspense fallback={<div className="sky-overlay static">Working out the remedies…</div>}>
-                  <RemediesSection key={chart.engineContext.chart.meta.utc} chart={chart.engineContext.chart} />
                 </Suspense>
               </WhenVisible>
             </section>
@@ -965,6 +1014,49 @@ export default function App() {
             </section>
           )}
           {chart.engineContext && (
+            <section className="card" id="varshaphal">
+              <div className="card-head"><h3>Varshaphal, your year ahead</h3><span className="muted">the Tajika annual chart, cast for the second the Sun returns</span></div>
+              <WhenVisible minHeight={600}>
+                <Suspense fallback={<div className="sky-overlay static">Casting your annual chart…</div>}>
+                  <VarshaphalSection key={chart.engineContext.chart.meta.utc} context={chart.engineContext} chart={chart} style={style} />
+                </Suspense>
+              </WhenVisible>
+            </section>
+          )}
+          </div>
+
+          <div className="chapter" {...shown('deeper')}>
+          {knowledge && chart.engineContext && (
+            <WhenVisible minHeight={320}>
+              <Suspense fallback={null}>
+                <SessionPrep chart={chart} report={knowledge.report} />
+              </Suspense>
+            </WhenVisible>
+          )}
+
+          {chart.engineContext && (
+            <section className="card" id="jaimini">
+              <div className="card-head"><h3>Jaimini astrology</h3><span className="muted">chara karakas, arudha padas, sign aspects and chara dasha</span></div>
+              <WhenVisible minHeight={600}>
+                <Suspense fallback={<div className="sky-overlay static">Working out the Jaimini layer…</div>}>
+                  <JaiminiSection key={chart.engineContext.chart.meta.utc} chart={chart.engineContext.chart} />
+                </Suspense>
+              </WhenVisible>
+            </section>
+          )}
+
+          {chart.engineContext && (
+            <section className="card" id="remedies">
+              <div className="card-head"><h3>Remedies</h3><span className="muted">what the tradition prescribes for each afflicted graha, with sources</span></div>
+              <WhenVisible minHeight={500}>
+                <Suspense fallback={<div className="sky-overlay static">Working out the remedies…</div>}>
+                  <RemediesSection key={chart.engineContext.chart.meta.utc} chart={chart.engineContext.chart} />
+                </Suspense>
+              </WhenVisible>
+            </section>
+          )}
+
+          {chart.engineContext && (
             <section className="card rect-host" id="rectify">
               <div className="card-head"><h3>Birth time finder</h3><span className="muted">not sure of your exact time? narrow it down from your life events</span></div>
               <WhenVisible minHeight={420}>
@@ -978,36 +1070,6 @@ export default function App() {
                 </Suspense>
               </WhenVisible>
             </section>
-          )}
-
-          {chart.engineContext && (
-            <section className="card" id="varshaphal">
-              <div className="card-head"><h3>Varshaphal, your year ahead</h3><span className="muted">the Tajika annual chart, cast for the second the Sun returns</span></div>
-              <WhenVisible minHeight={600}>
-                <Suspense fallback={<div className="sky-overlay static">Casting your annual chart…</div>}>
-                  <VarshaphalSection key={chart.engineContext.chart.meta.utc} context={chart.engineContext} chart={chart} style={style} />
-                </Suspense>
-              </WhenVisible>
-            </section>
-          )}
-
-          {chart.engineContext && (
-            <>
-            <section className="card" id="eclipses">
-              <div className="card-head"><h3>Eclipses and Sankrantis</h3><span className="muted">where the shadows fall, on Earth and on this chart</span></div>
-              <WhenVisible minHeight={420}>
-                <Suspense fallback={<div className="sky-overlay static">Finding eclipses…</div>}>
-                  <SkyEvents key={chart.engineContext.chart.meta.utc} context={chart.engineContext} input={chart.input} profiles={profiles} onOpen={(i) => { openInTab(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
-                </Suspense>
-              </WhenVisible>
-            </section>
-
-            <WhenVisible minHeight={520}>
-              <Suspense fallback={null}>
-                <Personal part="keepsakes" chart={chart} />
-              </Suspense>
-            </WhenVisible>
-            </>
           )}
 
           <ClientHistory
@@ -1024,6 +1086,8 @@ export default function App() {
               onOpenPractice={openPractice}
             />
           </Suspense>
+          </div>
+
         </main>
       )}
 

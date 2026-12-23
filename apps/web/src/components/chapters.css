@@ -1,0 +1,31 @@
+.chapter-nav { position: sticky; top: 0; z-index: 30; display: flex; gap: 4px; padding: 6px; margin: 0 0 16px;
+  background: rgba(18, 15, 42, 0.94); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+.chapter-nav button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px;
+  border: 0; border-radius: 11px; background: none; color: var(--muted); font-weight: 600; transition: background 0.15s, color 0.15s; }
+.chapter-nav button:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.chapter-nav button.is-active { background: linear-gradient(135deg, #f6d48f, var(--accent)); color: #1a1206; }
+.chapter-nav button span { font-size: 17px; }
+.chapter { display: flex; flex-direction: column; gap: 16px; }
+.chapter > * { margin-top: 0; margin-bottom: 0; }
+.chapter[hidden] { display: none; }
+.chapter:not([hidden]) { animation: chapter-in 0.35s ease-out; }
+@keyframes chapter-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .chapter:not([hidden]) { animation: none; } }
+@media (max-width: 640px) {
+  .chapter-nav button { flex-direction: column; gap: 2px; font-size: 11px; padding: 7px 2px; }
+}
+.is-presenting .chapter-nav { display: none; }
+/* phones: keep the header and summary short, so the chapter itself starts on the first screen */
+@media (max-width: 640px) {
+  .topbar .brand p { display: none; }
+  .summary-strip { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .summary-strip > * { flex: none; }
+  .summary-strip .muted-item { max-width: 80vw; }
+}
+.form-card #saved-charts { margin-top: 18px; }
+@media (max-width: 640px) {
+  .quality-banner { font-size: 13px; }
+  .quality-banner .quality-detail { display: none; }
+  .app .topbar-actions { justify-content: flex-start; gap: 5px; }
+  .app .topbar-actions > .btn-ghost, .app .topbar-actions .chart-actions .btn-ghost, .app .topbar-actions .menu-button, .app .topbar-actions .display-menu > .btn-ghost { padding: 5px 8px; font-size: 12px; }
+}

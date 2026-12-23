@@ -15,6 +15,8 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const PAGES = ['', 'compare/', 'match/', 'family/', 'tools/', 'app/#sample'];
 
 async function openEverySection(page) {
+  await page.waitForSelector('.chapter-nav', { timeout: 60000 });
+  await page.locator('.chapter-nav [data-go=all]').click();
   await page.waitForSelector('#yogas', { timeout: 60000 });
   // sections render when scrolled to, so visit each before checking
   for (const s of ['#jaimini .jm-karakas', '#timing .vt-card', '#events .ev-form', '#varshaphal .vp-moment']) {

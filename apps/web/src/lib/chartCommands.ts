@@ -4,6 +4,7 @@ import type { WheelMode } from '../components/NakshatraWheel';
 import { HOUSES, NAKSHATRAS, PLANETS, VARGAS } from '../data/constants';
 import type { Command } from './commands';
 import { scrollBehavior } from './display';
+import { reveal } from './chapters';
 
 /** Divisional charts with a number-key shortcut: the ones a reading reaches for most. */
 const VARGA_KEYS: Partial<Record<VargaId, string>> = { D1: '1', D2: '2', D3: '3', D4: '4', D7: '7', D9: '9', D10: '0' };
@@ -16,6 +17,8 @@ const sameSelection = (a: Selection | null, b: Selection) =>
   && (a.kind !== 'house' || (b.kind === 'house' && a.num === b.num));
 
 export const SECTIONS: { id: string; title: string; key: string; keywords: string; needs?: (c: Chart) => boolean }[] = [
+  { id: 'overview', title: 'You, in plain words', key: 'o', keywords: 'overview summary simple start planets signs' },
+  { id: 'quiz', title: 'Quiz: how well do you know your sky?', key: 'q', keywords: 'game play fun quiz' },
   { id: 'chart', title: 'Birth chart', key: 'c', keywords: 'rashi kundli north south varga divisional' },
   { id: 'details', title: 'Placement details', key: 'i', keywords: 'reading detail panel info' },
   { id: 'yogas', title: 'Yogas and doshas', key: 'y', keywords: 'dosha manglik combinations', needs: (c) => !!c.engineContext },
@@ -36,6 +39,7 @@ export const SECTIONS: { id: string; title: string; key: string; keywords: strin
 export function jumpTo(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
+  reveal(el);
   el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
   el.focus({ preventScroll: true });

@@ -11,3 +11,7 @@
 .tutorial-hint button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }
 @media (max-width: 640px) { .tutorial-hint { left: 12px; right: 12px; bottom: 12px; } .tutorial-hint-open { flex: 1; } .tutorial-hint-label { display: none; } }
 @media print { .tutorial-hint { display: none; } }
+/* phones: a small button, so it does not sit over what is being read */
+@media (max-width: 640px) {
+  .tutorial-hint-label, .tutorial-hint b { display: none; }
+}

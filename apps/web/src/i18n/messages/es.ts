@@ -25,6 +25,15 @@ const es: Translation = {
     combustSuffix: ' (combusto)',
     divisional: 'Carta divisional',
   },
+  chapters: {
+    label: 'Capítulos de tu carta',
+    you: 'Tú',
+    chart: 'Carta',
+    play: 'Jugar',
+    timing: 'Tiempos',
+    deeper: 'A fondo',
+    all: 'Todo',
+  },
   sections: {
     sky: 'Vista del cielo',
     skySub: 'tus grahas en 3D, según su longitud sideral',

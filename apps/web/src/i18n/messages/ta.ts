@@ -25,6 +25,15 @@ const ta: Translation = {
     combustSuffix: ' (அஸ்தங்கம்)',
     divisional: 'வர்க்க கட்டம்',
   },
+  chapters: {
+    label: 'உங்கள் ஜாதகத்தின் பகுதிகள்',
+    you: 'நீங்கள்',
+    chart: 'ஜாதகம்',
+    play: 'விளையாடு',
+    timing: 'காலம்',
+    deeper: 'ஆழமாக',
+    all: 'அனைத்தும்',
+  },
   sections: {
     sky: 'வான் காட்சி',
     skySub: 'உங்கள் கிரகங்கள் 3D-யில், நிராயன தீர்க்காம்சப்படி',

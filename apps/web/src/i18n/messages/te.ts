@@ -25,6 +25,15 @@ const te: Translation = {
     combustSuffix: ' (అస్తంగతం)',
     divisional: 'వర్గ చక్రం',
   },
+  chapters: {
+    label: 'మీ జాతకంలోని అధ్యాయాలు',
+    you: 'మీరు',
+    chart: 'జాతకం',
+    play: 'ఆడండి',
+    timing: 'కాలం',
+    deeper: 'లోతుగా',
+    all: 'అన్నీ',
+  },
   sections: {
     sky: 'ఆకాశ దృశ్యం',
     skySub: 'మీ గ్రహాలు 3Dలో, నిరయన రేఖాంశం ప్రకారం',
