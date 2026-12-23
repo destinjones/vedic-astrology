@@ -35,6 +35,9 @@ test('family page reads a linked relative', async ({ page }) => {
     [{ id: 'a', label: 'Asha', input: input('Asha', '1985-04-12'), savedAt: at, updatedAt: at }, { id: 'r', label: 'Riya', input: input('Riya', '2012-08-19'), savedAt: at, updatedAt: at }],
     [{ id: 'l', fromId: 'a', toId: 'r', relation: 'child', updatedAt: at }],
   ]);
+  // Let the page finish registering its offline worker first. Reloading in the middle of that
+  // cancels the request for sw.js, which WebKit reports as an uncaught error on the page.
+  await page.evaluate(() => navigator.serviceWorker?.ready.then(() => null));
   await page.goto('family/#p=a');
   await page.reload();
   await page.getByRole('button', { name: /Riya/ }).click();
