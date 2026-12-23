@@ -57,7 +57,21 @@ export default function FamilyApp() {
   const focus = focusId ? byId.get(focusId) ?? null : null;
   const relatives = useMemo(() => (focus ? relativesOf(links, focus.id).filter((r) => byId.has(r.profileId)) : []), [links, focus, byId]);
 
-  useEffect(() => { void import('../lib/familyReading').then(setLib); }, []);
+  const [libFailed, setLibFailed] = useState(false);
+  // The readings code is loaded after the page. If a dropped connection or a reload interrupts it,
+  // try again a couple of times, then say so instead of showing "Reading the charts…" for ever.
+  useEffect(() => {
+    let live = true;
+    const load = (attempt: number): void => {
+      import('../lib/familyReading').then((m) => { if (live) setLib(m); }, () => {
+        if (!live) return;
+        if (attempt < 3) setTimeout(() => load(attempt + 1), 1000 * attempt);
+        else setLibFailed(true);
+      });
+    };
+    load(1);
+    return () => { live = false; };
+  }, []);
 
   // keep the page bookmarkable on the person in focus
   useEffect(() => {
@@ -172,6 +186,7 @@ export default function FamilyApp() {
       </section>
 
       {saveError && <p className="form-error" role="alert">{saveError}</p>}
+      {libFailed && <p className="form-error" role="alert">The family readings could not load. Check your connection and reload the page.</p>}
 
       {!profiles.length ? (
         <section className="card fam-empty">
