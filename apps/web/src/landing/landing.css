@@ -34,23 +34,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.04; mar
 .nav-links { display: flex; gap: 20px; flex-wrap: wrap; justify-content: flex-end; }
 .wordmark { font: 600 22px var(--serif); }
 .wordmark span { color: var(--gold); }
-.hero-body { margin-block: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 8px clamp(24px, 3vw, 48px);
+.hero-body { margin-block: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
   padding: 24px clamp(16px, 5vw, 64px) 72px; }
 .hero-copy { max-width: 920px; }
-.hero-reel { position: relative; margin: 0; }
-.hero-reel video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 18px; background: var(--bg-2);
-  border: 1px solid var(--line); box-shadow: 0 40px 120px -30px rgba(180, 140, 255, .55), 0 0 0 6px rgba(232, 182, 90, .06); }
-.hero-reel figcaption { margin-top: 12px; font-size: 15px; }
-.hero-reel figcaption a { color: var(--gold-2); text-decoration: none; }
-.hero-reel figcaption a:hover { text-decoration: underline; }
-.reel-toggle { position: absolute; top: 12px; right: 12px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
-  background: rgba(11, 10, 26, .72); color: var(--text); font: 600 13px var(--sans); cursor: pointer; backdrop-filter: blur(6px); }
-.reel-toggle:hover { border-color: var(--gold); }
-.reel-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (min-width: 1100px) {
-  .hero-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
-  .hero-copy h1 { font-size: clamp(50px, 5vw, 86px); }
-}
 h1 { font-size: clamp(50px, 6.6vw, 100px); letter-spacing: -.01em; }
 h1 em { font-style: italic; font-weight: 500; color: var(--gold-2); }
 .lede { max-width: 56ch; margin: 24px 0 30px; font-size: clamp(17px, 1.6vw, 20px); color: #d8d3e8; }
