@@ -47,6 +47,9 @@ test('sample chart calculates with the Swiss Ephemeris', async ({ page }) => {
   await page.waitForSelector('.summary-strip', { timeout: 60_000 });
   await expect(page.locator('.preview-banner'), 'WebAssembly ephemeris failed and the app fell back').toHaveCount(0);
   await expect(page.locator('.summary-item').first()).toContainText('Leo');
+  // a new visitor lands on the plain-words page, and the chart is one tap away
+  await expect(page.locator('#overview .ov-sign')).toHaveCount(4);
+  await page.locator('.chapter-nav [data-go=chart]').click();
   await expect(page.locator('#chart .chart-svg')).toBeVisible();
   await page.locator('#chart').getByRole('tab', { name: 'D9', exact: true }).click();
   await expect(page.locator('.varga-caption')).toContainText('Navamsha');
@@ -60,6 +63,7 @@ test('3D sky draws with WebGL, or says plainly that it cannot', async ({ page })
     const c = document.createElement('canvas');
     return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
   });
+  await page.locator('.chapter-nav [data-go=play]').click();
   await page.locator('.sky-card').scrollIntoViewIfNeeded();
   if (!hasWebgl) {
     test.info().annotations.push({ type: 'note', description: 'this browser has no WebGL here; checked the fallback message' });

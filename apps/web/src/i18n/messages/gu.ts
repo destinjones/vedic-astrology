@@ -25,6 +25,15 @@ const gu: Translation = {
     combustSuffix: ' (અસ્ત)',
     divisional: 'વર્ગ કુંડળી',
   },
+  chapters: {
+    label: 'તમારી કુંડળીના પ્રકરણો',
+    you: 'તમે',
+    chart: 'કુંડળી',
+    play: 'રમો',
+    timing: 'સમય',
+    deeper: 'ઊંડાણમાં',
+    all: 'બધું',
+  },
   sections: {
     sky: 'આકાશ દૃશ્ય',
     skySub: 'તમારા ગ્રહો 3D માં, નિરયન ભોગાંશ મુજબ',

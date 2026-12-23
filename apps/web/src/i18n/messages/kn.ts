@@ -25,6 +25,15 @@ const kn: Translation = {
     combustSuffix: ' (ಅಸ್ತ)',
     divisional: 'ವರ್ಗ ಚಕ್ರ',
   },
+  chapters: {
+    label: 'ನಿಮ್ಮ ಜಾತಕದ ಅಧ್ಯಾಯಗಳು',
+    you: 'ನೀವು',
+    chart: 'ಜಾತಕ',
+    play: 'ಆಡಿ',
+    timing: 'ಕಾಲ',
+    deeper: 'ಆಳವಾಗಿ',
+    all: 'ಎಲ್ಲವೂ',
+  },
   sections: {
     sky: 'ಆಕಾಶ ನೋಟ',
     skySub: 'ನಿಮ್ಮ ಗ್ರಹಗಳು 3Dಯಲ್ಲಿ, ನಿರಯನ ರೇಖಾಂಶದ ಪ್ರಕಾರ',

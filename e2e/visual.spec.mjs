@@ -17,8 +17,6 @@ test.use({ reducedMotion: 'reduce' });
 // The offline service worker shows a "saved for offline use" notice on a first visit, fixed to the
 // bottom of the window, where it can sit over the chart. These pictures are of the chart alone.
 test.use({ serviceWorkers: 'block' });
-// The "How this works" tutorial link is fixed to the bottom of the window too, so it is hidden the same way.
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { localStorage.setItem('vedic.tutorialHint', 'off'); } catch { /* blocked */ } }); });
 
 for (const [size, viewport] of Object.entries(BREAKPOINTS)) {
   for (const [style, label] of Object.entries(STYLES)) {
@@ -26,12 +24,17 @@ for (const [size, viewport] of Object.entries(BREAKPOINTS)) {
       // 16 pictures per test, each taken until two in a row match; CI runners need several minutes
       test.setTimeout(10 * 60_000);
       await page.setViewportSize(viewport);
+      // the chart lives in its own chapter of the page
+      await page.addInitScript(() => { try { localStorage.setItem('vedic.chapter', 'chart'); } catch { /* blocked */ } });
       await page.goto('app/#sample');
       await page.waitForSelector('.summary-strip', { timeout: 60_000 });
       await expect(page.locator('.preview-banner'), 'the Swiss Ephemeris should load, not the preview calculator').toHaveCount(0);
       // Take the 3D sky off the page: a software GPU draws it a frame or two a second, which can
       // outlast the stable-element wait before each picture. It is not part of these pictures.
       await page.addStyleTag({ content: '#sky { display: none !important; }' });
+      // The chapter bar sticks to the top of the window, where it would sit over a tall chart card, and
+      // jumps stop below it, which would leave the bottom of the card off a desktop window.
+      await page.addStyleTag({ content: '.chapter-nav { display: none !important; } .chapter [id] { scroll-margin-top: 0 !important; }' });
       // Flatten the cards for the whole test, not only at capture: backdrop-filter on every card is
       // the main cost of each software-rendered frame, and the pictures already use this style.
       await page.addStyleTag({ content: FLAT });

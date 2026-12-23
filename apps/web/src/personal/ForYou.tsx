@@ -25,7 +25,7 @@ export function TodayCard({ chart }: { chart: Chart }) {
       <dl className="fy-tiles">
         <div><dt>Tithi</dt><dd>{b.tithi.number === 15 || b.tithi.number === 30 ? b.tithi.name : `${paksha} ${b.tithi.name}`}</dd></div>
         <div><dt>Moon in</dt><dd>{b.moon.nakshatraName}</dd></div>
-        <div className={`is-${b.tara.quality}`}><dt>Tara bala</dt><dd>{b.tara.name} {b.tara.quality === 'good' ? '✓' : b.tara.quality === 'hard' ? '✕' : '·'}</dd></div>
+        <div className={`is-${b.tara.quality}`}><dt>Tara bala</dt><dd>{b.tara.name} {b.tara.quality === 'good' ? '✓' : b.tara.quality === 'hard' ? '✕' : '(mixed)'}</dd></div>
         <div className={b.chandrashtama.active ? 'is-hard' : 'is-good'}>
           <dt>Chandrashtama</dt>
           <dd>{b.chandrashtama.active ? 'Yes' : 'No'}</dd>

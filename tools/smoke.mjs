@@ -35,7 +35,9 @@ try {
   // the other pages render (a page error is recorded by the handler above)
   for (const p of ['compare/', 'match/', 'family/', 'tools/', 'check/', 'study/', 'intake/']) {
     await page.goto(`${url}${BASE}${p}`, { waitUntil: 'networkidle' });
-    if (!(await page.locator('#root').innerText()).trim()) problems.push(`${p}: page is blank`);
+    // the page draws after its scripts run, which can be a moment after the network goes quiet
+    const drawn = await page.waitForFunction(() => document.querySelector('#root')?.innerText.trim(), null, { timeout: 30000 }).then(() => true, () => false);
+    if (!drawn) problems.push(`${p}: page is blank`);
   }
   if ((await page.goto(`${url}${BASE}match/`, { waitUntil: 'networkidle' }), await page.locator('h1').count()) !== 1) problems.push('match/: expected exactly one h1');
 
@@ -66,6 +68,21 @@ try {
 
   await page.goto(`${url}${BASE}app/#sample`);
   await page.waitForSelector('.summary-strip', { timeout: 60000 });
+  // the first page of a chart: plain words, tappable planets, and a link into the full reading
+  await page.waitForSelector('#overview .ov-sign', { timeout: 60000 });
+  await page.locator('.ov-orb', { hasText: 'Saturn' }).click();
+  if (!(await page.locator('.ov-story').innerText()).includes('Your teacher')) problems.push('overview: tapping Saturn did not tell its story');
+  await page.locator('.ov-story button').click();
+  await page.locator('#details', { hasText: 'Saturn' }).waitFor({ state: 'visible', timeout: 30000 }).catch(() => problems.push('overview: "Read the full reading" did not open the chart chapter'));
+  await page.locator('.chapter-nav [data-go=play]').click();
+  for (let i = 0; i < 5; i++) {
+    await page.locator('#quiz .quiz-options button').first().click();
+    await page.locator('#quiz .quiz-foot button').click();
+  }
+  if (!(await page.locator('#quiz .quiz-end').count())) problems.push('quiz: no score after five questions');
+  // the rest of the check reads every section, so put all the chapters on one page
+  await page.locator('.chapter-nav [data-go=all]').click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForSelector('#yogas', { timeout: 60000 });
   if (await page.locator('.preview-banner').count()) problems.push('app fell back to the preview calculator: the Swiss Ephemeris did not load');
   const lagna = await page.locator('.summary-item').first().innerText();
@@ -150,7 +167,8 @@ try {
   // jump there without waiting for frames: with the 3D view on screen a software GPU can drop to a couple of
   // frames a second, too slow for Playwright's stable-element wait
   await page.evaluate(() => window.scrollTo(0, document.getElementById('chart').getBoundingClientRect().top + window.scrollY - 20));
-  await page.locator('body').click({ position: { x: 2, y: 2 } });
+  // drop focus from any field so the keys below reach the page; a click here would wait for steady frames too
+  await page.evaluate(() => document.activeElement?.blur());
   // the chart re-renders after each switch, which can take a while on a slow machine, so wait for the caption
   const captionShows = (name) => page.locator('.varga-caption', { hasText: name }).waitFor({ timeout: 15000 }).then(() => true, () => false);
   await page.keyboard.press('9');
@@ -166,6 +184,7 @@ try {
   const yearStart = await page.locator('#varshaphal .vp-moment').innerText();
   if (!/\d{2}:\d{2}:\d{2}/.test(yearStart)) problems.push(`annual chart: no return time to the second, got: ${yearStart}`);
   // the PDF report is generated in the browser; make sure it downloads and is a real PDF
+  await page.getByRole('button', { name: /^Download ▾|^Download$/ }).click();
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 180000 }),
     page.getByRole('button', { name: 'Download PDF report' }).click(),
