@@ -119,7 +119,7 @@ export async function promo(d) {
   await clickText(p, '.ss-prep', 'D10');
   await d.wait(1600);
 
-  // 8. the dashboard (a modal dialog would sit above the headline, so the Life Chart Book is left to the tutorial)
+  // 8. the dashboard (a modal dialog would sit above the headline, so the Life Chart Book is left out)
   await d.offscreen(async () => {
     await d.run(() => window.__dir.promo());
     await clickText(p, '.ss-prep', 'Close session');

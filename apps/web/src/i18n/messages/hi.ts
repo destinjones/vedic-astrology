@@ -33,6 +33,15 @@ const hi: Translation = {
     combustSuffix: ' (अस्त)',
     divisional: 'वर्ग कुंडली',
   },
+  chapters: {
+    label: 'आपकी कुंडली के अध्याय',
+    you: 'आप',
+    chart: 'कुंडली',
+    play: 'खेलें',
+    timing: 'समय',
+    deeper: 'गहराई',
+    all: 'सब कुछ',
+  },
   sections: {
     sky: 'आकाश दृश्य',
     skySub: 'आपके ग्रह 3D में, निरयण भोगांश के अनुसार',

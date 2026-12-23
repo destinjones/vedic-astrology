@@ -35,5 +35,5 @@ if (!reduce && 'IntersectionObserver' in window) {
 void import('../lib/offline').then((m) => m.initOffline());
 
 
-// the hero reel and the video tour's chapter list, loaded after the page so they add nothing to the first load
+// the hero reel, loaded after the page so they add nothing to the first load
 void import('./video');

@@ -25,6 +25,15 @@ const bn: Translation = {
     combustSuffix: ' (অস্ত)',
     divisional: 'বর্গচক্র',
   },
+  chapters: {
+    label: 'আপনার কুণ্ডলীর অধ্যায়',
+    you: 'আপনি',
+    chart: 'কুণ্ডলী',
+    play: 'খেলুন',
+    timing: 'সময়',
+    deeper: 'গভীরে',
+    all: 'সবকিছু',
+  },
   sections: {
     sky: 'আকাশ দৃশ্য',
     skySub: 'আপনার গ্রহগুলি 3D-তে, নিরয়ন ভোগাংশ অনুযায়ী',
