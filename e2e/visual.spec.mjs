@@ -6,10 +6,6 @@ import { test, expect } from '@playwright/test';
 const VARGAS = ['D1', 'D2', 'D3', 'D4', 'D7', 'D9', 'D10', 'D12', 'D16', 'D20', 'D24', 'D27', 'D30', 'D40', 'D45', 'D60'];
 const BREAKPOINTS = { phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 }, desktop: { width: 1280, height: 900 } };
 const STYLES = { north: 'North', south: 'South' };
-// How far below a whole pixel the top of the chart card sat when the stored pictures were taken. The
-// page above the card can change height by fractions of a pixel, which moves every line of text by
-// less than a pixel and adds a row to the picture, so the card is put back on the same fraction.
-const PIXEL_OFFSET = { phone: 0.296875, tablet: 0.6875, desktop: 0.046875 };
 // Flatten the page's background gradients while taking pictures: they add nothing to what is being
 // checked, make every PNG several times larger, and dither differently across GPUs.
 const FLAT = 'body, .card { background: #17142f !important; backdrop-filter: none !important; box-shadow: none !important; }';
@@ -46,11 +42,6 @@ for (const [size, viewport] of Object.entries(BREAKPOINTS)) {
       await card.scrollIntoViewIfNeeded();
       await card.getByRole('radio', { name: label, exact: true }).click();
       await page.evaluate(() => document.fonts.ready);
-      await card.evaluate((el, offset) => {
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        el.style.position = 'relative';
-        el.style.top = `${offset - (top - Math.floor(top))}px`;
-      }, PIXEL_OFFSET[size]);
       await page.mouse.move(0, 0);
 
       for (const id of VARGAS) {
