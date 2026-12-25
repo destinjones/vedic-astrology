@@ -225,9 +225,12 @@ async function sky() {
 }
 
 async function og() {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  const page = await (await browser.newContext({ viewport: { width: 1200, height: 630 }, serviceWorkers: 'block' })).newPage();
   await page.goto(`${url}${BASE}`);
-  await page.addStyleTag({ content: '.hero{min-height:630px!important}.promises,.nav{display:none!important}.lede{display:none}' });
+  // the front page's own picture and headline, with the name of the site over them and nothing to press
+  await page.addStyleTag({ content: `.hero { min-height: 630px !important; } .nav-links, .cta-row, .promises { display: none !important; }
+    .lede { max-width: 420px; font-size: 23px !important; line-height: 1.45 !important; }` });
+  await page.evaluate(() => { document.querySelector('.lede').textContent = 'Every planet, period and year ahead, in plain words. Free, with no sign-up.'; });
   await page.waitForTimeout(800);
   writeFileSync(join(ROOT, 'apps/web/public/og.jpg'), await page.screenshot({ type: 'jpeg', quality: 86 }));
   await page.close();

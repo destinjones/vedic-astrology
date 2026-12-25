@@ -23,6 +23,7 @@ python render_wheel.py 2048 48             # assets/3d/wheel, and the small mark
 python render_medallions.py 640 64         # assets/3d/rashis and nakshatras
 python small.py                            # their 160 px copies
 python build_manifest.py                   # assets/3d/manifest.json: run this last, always
+python icons.py                            # the favicon and the app icons, from the finished wheel
 ```
 
 Most scripts take names, to redo one thing: `python paint/planets.py portraits 512 guru,ketu`,

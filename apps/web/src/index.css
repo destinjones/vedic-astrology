@@ -341,10 +341,11 @@ section > h4 { margin: 0 0 8px; font: 600 20px/1.2 var(--serif); }
   /* the chart goes out to the edges of its card, with larger labels */
   .chart-stage { --chart-text: 1.08; margin: 0 -17px; }
   .varga-strip { grid-template-columns: repeat(4, 1fr); }
-  .brand h1, .brand .brand-title { font-size: 21px; }
-  .brand { gap: 9px; }
-  .brand-mark { width: 38px; height: 38px; }
-  .topbar { flex-wrap: wrap; }
+  .brand h1, .brand .brand-title { font-size: 20px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 36px; height: 36px; }
+  .topbar { flex-wrap: wrap; column-gap: 8px; }
+  .topbar .btn-ghost { padding-inline: 11px; }
   .btn-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .seg button { flex: 1 1 auto; }
 }
