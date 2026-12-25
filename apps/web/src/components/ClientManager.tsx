@@ -9,6 +9,7 @@ import { chartAlerts, reachOutText, reminderAlerts, sortAlerts, type Alert, type
 import { birthKey } from '../lib/lifeEvents';
 import { downloadText } from '../lib/backup';
 import { computeChart } from '../engine';
+import { SignMedal } from './SignMedal';
 import './clients.css';
 
 export type ClientPatch = Partial<Pick<Tab, 'readings' | 'followUp'>>;
@@ -290,6 +291,7 @@ function ClientItem({ row: r, busy, today, open, alerts, onToggle, onOpen, onFol
     <li className={`client-item ${open ? 'is-open' : ''}`}>
       <div className="client-main">
         <button type="button" className="client-name" onClick={onToggle} aria-expanded={open}>
+          <SignMedal input={r.input} size={46} />
           <b>{r.label}</b>
           <small className="muted">
             {r.input ? `${fmtDay(r.input.date)} · ${r.input.place}` : 'No chart yet'}

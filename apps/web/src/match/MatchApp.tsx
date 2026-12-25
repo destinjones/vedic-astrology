@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { KootaResult, ManglikComparison, ManglikSide, MatchResult, PoruthamResult } from '@vedic/interpretations';
+import type { KootaResult, ManglikComparison, ManglikSide, MatchPerson, MatchResult, PoruthamResult } from '@vedic/interpretations';
 import type { JaiminiMatch } from '@vedic/jaimini';
 import type { Engine, MuhurtaNatal } from '@vedic/engine';
 import type { BirthInput } from '../types/chart';
 import { readLastChart, readVisit, writeVisit } from '../lib/lastChart';
 import { BirthForm } from '../components/BirthForm';
 import { computeChart } from '../engine';
-import { ART, grahaArt } from '../data/art';
+import { grahaArt } from '../data/art';
+import { CardScene, Medal } from '../components/Orb';
 import { JaiminiPanel, PoruthamPanel, TraditionsCard, WeddingDates } from './Traditions';
 import { TrustFooter } from '../trust/TrustFooter';
+import { PageBar, PageHero } from '../components/PageHead';
 
 type Seat = 'a' | 'b';
 
@@ -106,29 +108,12 @@ export default function MatchApp() {
 
   return (
     <div className="app match-app">
-      <div className="backdrop backdrop-cosmos" aria-hidden style={{ '--bg-desktop': `url("${ART.cosmosDesktop}")`, '--bg-mobile': `url("${ART.cosmosMobile}")` } as React.CSSProperties} />
-      <div className="starfield" aria-hidden />
-      <header className="topbar">
-        <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
-          <div>
-            <p className="brand-title">Jyotisha Explorer</p>
-            <p>Kundali matching, the classical way</p>
-          </div>
-        </a>
-        <a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Your birth chart</a>
-      </header>
-
-      <section className="match-intro">
-        <p className="eyebrow">Ashtakoota guna milan</p>
-        <h1>Kundali matching: two Moons, eight kootas, thirty-six gunas.</h1>
-        <p className="muted">
-          Enter both birth details. The match reads each person’s natal Moon (its sign, nakshatra and degree) through the eight
-          classical kootas, explains every score, and then compares Mars in both charts for Manglik dosha with its cancellations.
-          It also reads the South Indian ten poruthams and the Jaimini marriage points (Upapada and the 7th from Karakamsa), and
-          proposes wedding dates that suit both charts.
-        </p>
-      </section>
+      <PageBar><a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Birth chart</a></PageBar>
+      <PageHero scene="yoga" eyebrow="Ashtakoota guna milan" title="Will you be good together?">
+        Kundali matching reads both Moons through the eight classical kootas, thirty-six gunas in all, and explains every score.
+        Then it compares Mars in both charts for Manglik dosha, reads the South Indian poruthams and the Jaimini marriage points,
+        and finds wedding dates that suit you both.
+      </PageHero>
 
       <section className="match-people">
         {(['a', 'b'] as Seat[]).map((seat) => (
@@ -187,13 +172,23 @@ function PersonMoon({ r, seat }: { r: MatchResult; seat: Seat }) {
   const p = r[seat];
   return (
     <dl className="moon-facts">
-      <div><dt>Moon sign</dt><dd>{p.moonSignName}</dd></div>
-      <div><dt>Nakshatra</dt><dd>{p.nakshatraName} {p.pada}</dd></div>
+      <div className="has-medal"><Medal sign={p.moonSign} size={54} /><dt>Moon sign</dt><dd>{p.moonSignName}</dd></div>
+      <div className="has-medal"><Medal star={p.nakshatra} size={54} /><dt>Birth star</dt><dd>{p.nakshatraName} {p.pada}</dd></div>
       <div><dt>Gana</dt><dd>{p.gana}</dd></div>
       <div><dt>Nadi</dt><dd>{p.nadi}</dd></div>
       <div><dt>Yoni</dt><dd>{p.yoni}</dd></div>
       <div><dt>Varna</dt><dd>{p.varna}</dd></div>
     </dl>
+  );
+}
+
+/** One of the two in the picture above the score: the medallion of their birth star. */
+function Partner({ p, name }: { p: MatchPerson; name: string }) {
+  return (
+    <figure className="couple-one">
+      <Medal star={p.nakshatra} size={148} />
+      <figcaption><b>{name}</b><span>{p.nakshatraName} · {p.moonSignName}</span></figcaption>
+    </figure>
   );
 }
 
@@ -204,9 +199,13 @@ function Result({ r, extra, place, names }: { r: MatchResult; extra: Extra | nul
   return (
     <main id="result" className="match-result">
       <section className={`card score-card tone-${tone}`}>
-        <ScoreDial total={r.total} adjusted={r.adjustedTotal} tone={tone} />
+        <CardScene name="yoga" wide />
+        <div className="couple">
+          <Partner p={r.a} name={names.a} />
+          <ScoreDial total={r.total} adjusted={r.adjustedTotal} tone={tone} />
+          <Partner p={r.b} name={names.b} />
+        </div>
         <div className="score-copy">
-          <p className="eyebrow">{names.a} and {names.b}</p>
           <h2>{r.bandLabel}</h2>
           <p>{r.summary}</p>
           <div className="band-scale" aria-hidden>
@@ -225,7 +224,7 @@ function Result({ r, extra, place, names }: { r: MatchResult; extra: Extra | nul
           <span className="muted">click any koota for what it means and why you scored it</span>
         </div>
         <div className="koota-list">
-          {r.kootas.map((k, i) => <KootaRow key={k.id} k={k} n={i + 1} names={names} />)}
+          {r.kootas.map((k) => <KootaRow key={k.id} k={k} names={names} />)}
         </div>
       </section>
 
@@ -276,10 +275,12 @@ function ScoreDial({ total, adjusted, tone }: { total: number; adjusted: number;
       <svg viewBox="0 0 200 200" role="img" aria-label={`${fmt(total)} of 36 gunas`}>
         <defs>
           <linearGradient id="dial-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f6d48f" />
+            <stop offset="0" stopColor="#ffe9b4" />
             <stop offset="1" stopColor={`var(--${tone})`} />
           </linearGradient>
+          <radialGradient id="dial-face"><stop offset="0" stopColor="#2c2262" /><stop offset="1" stopColor="#120d36" /></radialGradient>
         </defs>
+        <circle cx="100" cy="100" r={R - 7} fill="url(#dial-face)" />
         <circle cx="100" cy="100" r={R} className="dial-track" />
         {adjusted > total && (
           <circle cx="100" cy="100" r={R} className="dial-adjusted" strokeDasharray={`${C * adj} ${C}`} transform="rotate(-90 100 100)" />
@@ -298,17 +299,30 @@ function ScoreDial({ total, adjusted, tone }: { total: number; adjusted: number;
   );
 }
 
-function KootaRow({ k, n, names }: { k: KootaResult; n: number; names: Record<Seat, string> }) {
+/** A small line drawing for each koota: steps, a magnet, a star, a paw, two friends, a flame, a wheel, a pulse. */
+const KOOTA_ICON: Record<KootaResult['id'], string> = {
+  varna: 'M3 20h4.5v-4.5H12v-4.5h4.5V6.5H21M3 20h18V6.5',
+  vashya: 'M6 4v8a6 6 0 0 0 12 0V4M6 4h4v8a2 2 0 0 0 4 0V4h4M6 8h4M14 8h4',
+  tara: 'M12 3c.7 5.4 3.6 8.3 9 9-5.4.7-8.3 3.6-9 9-.7-5.4-3.6-8.3-9-9 5.4-.7 8.3-3.6 9-9Z',
+  yoni: 'M12 12.5c2.8 0 5 2.4 5 4.7 0 1.8-1.3 2.8-2.7 2.8-1 0-1.5-.5-2.3-.5s-1.3.5-2.3.5C8.3 20 7 19 7 17.2c0-2.3 2.2-4.7 5-4.7ZM5.2 12.8a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4ZM9.3 8.6a1.5 2.1 0 1 0 0-4.2 1.5 2.1 0 0 0 0 4.2ZM14.7 8.6a1.5 2.1 0 1 0 0-4.2 1.5 2.1 0 0 0 0 4.2ZM18.8 12.8a1.5 2 0 1 0 0-4 1.5 2 0 0 0 0 4Z',
+  graha_maitri: 'M9 17a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM15 18a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Z',
+  gana: 'M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 .9-3.5 2-4.5.2 1.5.8 2.3 1.7 2.8C10 9 10.5 5.5 12 3Z',
+  bhakoot: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.3 4.3M14.1 14.1l4.3 4.3M18.4 5.6l-4.3 4.3M9.9 14.1l-4.3 4.3',
+  nadi: 'M2.5 12.5H7l2-6 4 12 2.5-8.5 1.5 2.5h4.5',
+};
+
+function KootaRow({ k, names }: { k: KootaResult; names: Record<Seat, string> }) {
   const pct = (k.points / k.max) * 100;
   const tone = k.quality === 'full' || k.quality === 'good' ? 'good' : k.quality === 'partial' ? 'mid' : 'bad';
   return (
     <details className={`koota tone-${tone}`}>
       <summary>
-        <span className="koota-n">{n}</span>
+        <svg className="koota-icon" viewBox="0 0 24 24" aria-hidden><path d={KOOTA_ICON[k.id]} /></svg>
         <span className="koota-name">
           <b>{k.name}</b>
           <small>{k.gloss}</small>
         </span>
+        <span className="koota-pair" aria-hidden>{k.values.a}<i />{k.values.b}</span>
         <span className="koota-bar" aria-hidden>
           {Array.from({ length: k.max }, (_, i) => (
             <span key={i} className="koota-seg" style={{ '--fill': `${Math.max(0, Math.min(1, k.points - i)) * 100}%` } as React.CSSProperties} />
@@ -350,7 +364,7 @@ function ManglikPanel({ m, names }: { m: ManglikComparison; names: Record<Seat, 
         <span className={`chip chip-${tone}`}>{m.status === 'neither' ? 'no dosha' : m.status === 'both' ? 'matched' : m.status}</span>
       </div>
       <div className="manglik-head">
-        <img src={grahaArt('mars').image} alt="Mangala, Mars, as a rust-red sphere" className="manglik-art" loading="lazy" />
+        <img src={grahaArt('mars').image} alt="Mangala, Mars" className="manglik-art" loading="lazy" />
         <div>
           <h4>{m.headline}</h4>
           <p>{m.summary}</p>

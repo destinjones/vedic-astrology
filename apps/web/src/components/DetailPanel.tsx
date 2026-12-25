@@ -7,9 +7,11 @@ import type { VargaId } from '../types/chart';
 import { LOCALE_BY_CODE } from '@vedic/i18n';
 import { ayanamsaName } from '../i18n/names';
 import { planetReading } from '../lib/insights';
-import { grahaArt, nakshatraArt, rashiArt } from '../data/art';
+import { ART, grahaArt, nakshatraArt, rashiArt, sceneArt } from '../data/art';
 import type { Knowledge } from '../lib/readings';
 import { ReadingBlock } from './ReadingBlock';
+import { Glyph } from './Glyph';
+import { Orb } from './Orb';
 
 interface Props {
   chart: Chart;
@@ -33,12 +35,22 @@ const useSignWords = () => {
 };
 const firstItem = (list: string) => list.split(/[,،、]/)[0].trim();
 
+/** The head of a reading: a painting, a medallion for signs and stars, and the name. */
+function Head({ art, medal, badge, children }: { art: string; medal?: string; badge?: number; children: React.ReactNode }) {
+  return (
+    <header className="detail-head">
+      <img className="detail-scene" src={art} alt="" decoding="async" />
+      {medal && <span className="detail-medal"><img src={medal} alt="" />{badge && <span className="medal-badge">{badge}</span>}</span>}
+      <div>{children}</div>
+    </header>
+  );
+}
+
 function PlanetLink({ id, onSelect }: { id: PlanetId; onSelect: Props['onSelect'] }) {
-  const p = PLANET_BY_ID[id];
   const { v } = useI18n();
   return (
-    <button className="link-chip" style={{ '--c': p.color } as React.CSSProperties} onClick={() => onSelect({ kind: 'planet', id })}>
-      <span className="link-glyph">{p.glyph}</span>{v.planets[id].name}
+    <button className="link-chip" onClick={() => onSelect({ kind: 'planet', id })}>
+      <Orb id={id} />{v.planets[id].name}
     </button>
   );
 }
@@ -69,13 +81,10 @@ function PlanetDetail({ chart, varga, id, onSelect, knowledge }: { chart: Chart;
 
   return (
     <>
-      <header className="detail-head" style={{ '--c': info.color } as React.CSSProperties}>
-        <img className="detail-art" src={grahaArt(id).image} alt="" style={{ '--glow': grahaArt(id).glow } as React.CSSProperties} />
-        <div>
-          <h2>{v.planets[id].name}{latin && <span className="muted"> · {info.sanskrit}</span>}</h2>
-          <p className="muted">{karaka[id]}</p>
-        </div>
-      </header>
+      <Head art={grahaArt(id).banner}>
+        <h2>{v.planets[id].name}{latin && <span className="muted"> · {info.sanskrit}</span>}</h2>
+        <p>{karaka[id]}</p>
+      </Head>
       <div className="chips">
         <Chip tone={dignityTone(dig)}>{v.dignity[DIGNITY_KEY[dig]]}</Chip>
         {p.retrograde && id !== 'rahu' && id !== 'ketu' && <Chip tone="mid">{t('detail.retrograde')}</Chip>}
@@ -84,7 +93,7 @@ function PlanetDetail({ chart, varga, id, onSelect, knowledge }: { chart: Chart;
         <Chip>{v.nature[info.nature]}</Chip>
       </div>
       <dl className="facts">
-        <Fact k={t('detail.signIn', { varga: varga.id })} v={<>{sign.glyph} {v.signs[sign.num - 1]}{latin && v.signs[sign.num - 1] !== sign.sanskrit && <span className="muted"> ({sign.sanskrit})</span>}</>} />
+        <Fact k={t('detail.signIn', { varga: varga.id })} v={<><Glyph sign={sign.num} /> {v.signs[sign.num - 1]}{latin && v.signs[sign.num - 1] !== sign.sanskrit && <span className="muted"> ({sign.sanskrit})</span>}</>} />
         <Fact k={t('detail.house')} v={<button className="text-link" onClick={() => onSelect({ kind: 'house', num: vp.house })}>{ord(vp.house)} · {v.houses[vp.house - 1]}</button>} />
         <Fact k={t('detail.longitude')} v={`${formatDeg(p.degreeInSign)} ${v.signs[p.sign - 1]}`} />
         <Fact k={t('detail.nakshatra')} v={<button className="text-link" onClick={() => onSelect({ kind: 'nakshatra', num: nak.num })}>{v.nakshatras[nak.num - 1]} · {t('detail.padaN', { pada: p.pada })}</button>} />
@@ -134,7 +143,7 @@ function PlanetDetail({ chart, varga, id, onSelect, knowledge }: { chart: Chart;
             const d = dignityOf(id, vv.sign);
             return (
               <div key={vg.id} className={`varga-cell tone-${dignityTone(d)}`} title={`${v.vargas[vg.id]}: ${v.signs[vv.sign - 1]}, ${v.dignity[DIGNITY_KEY[d]]}`}>
-                <b>{vg.id}</b><span>{signInfo(vv.sign).glyph}</span><small>H{vv.house}</small>
+                <b>{vg.id}</b><Glyph sign={vv.sign} /><small>H{vv.house}</small>
               </div>
             );
           })}
@@ -162,22 +171,16 @@ function HouseDetail({ varga, num, onSelect, knowledge }: { varga: VargaChart; n
 
   return (
     <>
-      <header className="detail-head" style={{ '--c': 'var(--accent)' } as React.CSSProperties}>
-        <div className="detail-medal">
-          <img src={rashiArt(sign.num)} alt="" />
-          <span className="medal-badge">{num}</span>
-        </div>
-        <div>
-          <h2>{t('detail.houseTitle', { ord: ord(num) })} <span className="muted">· {t('detail.bhava', { bhava: v.bhavas[num - 1] })}</span></h2>
-          <p className="muted">{themes[num - 1]}</p>
-        </div>
-      </header>
+      <Head art={ART.nebula} medal={rashiArt(sign.num)} badge={num}>
+        <h2>{t('detail.houseTitle', { ord: ord(num) })} <span className="muted">· {t('detail.bhava', { bhava: v.bhavas[num - 1] })}</span></h2>
+        <p>{themes[num - 1]}</p>
+      </Head>
       <div className="chips">
         {h.kind.map((k) => <Chip key={k}>{v.houseGroups[k.toLowerCase() as keyof typeof v.houseGroups] ?? k}</Chip>)}
         <Chip>{varga.id} · {v.vargas[vinfo.id]}</Chip>
       </div>
       <dl className="facts">
-        <Fact k={t('detail.sign')} v={<>{sign.glyph} {v.signs[sign.num - 1]} <span className="muted">({elementName(sign.element)}, {modalityName(sign.modality)})</span></>} />
+        <Fact k={t('detail.sign')} v={<><Glyph sign={sign.num} /> {v.signs[sign.num - 1]} <span className="muted">({elementName(sign.element)}, {modalityName(sign.modality)})</span></>} />
         <Fact k={t('detail.houseLord')} v={<><PlanetLink id={lord} onSelect={onSelect} /> <span className="muted">{t('detail.inThe', { ord: ord(lordHouse) })}</span></>} />
         <Fact k={t('detail.occupants')} v={occupants.length ? <div className="link-row">{occupants.map((p) => <PlanetLink key={p.id} id={p.id} onSelect={onSelect} />)}</div> : t('detail.empty')} />
         <Fact k={t('detail.aspectedBy')} v={aspectedBy.length ? <div className="link-row">{aspectedBy.map((p) => <PlanetLink key={p.id} id={p.id} onSelect={onSelect} />)}</div> : t('detail.none')} />
@@ -219,13 +222,10 @@ function NakshatraDetail({ chart, num, onSelect, knowledge }: { chart: Chart; nu
   const profile = knowledge?.getNakshatra(num);
   return (
     <>
-      <header className="detail-head" style={{ '--c': PLANET_BY_ID[n.lord].color } as React.CSSProperties}>
-        <div className="detail-medal"><img src={nakshatraArt(num)} alt="" /></div>
-        <div>
-          <h2>{name}</h2>
-          <p className="muted">{theme}</p>
-        </div>
-      </header>
+      <Head art={sceneArt('atlas')} medal={nakshatraArt(num)}>
+        <h2>{name}</h2>
+        <p>{theme}</p>
+      </Head>
       <div className="chips">
         <Chip>{t('detail.gana', { gana: v.gana[n.gana.toLowerCase() as keyof typeof v.gana] })}</Chip>
         {isMoon && <Chip tone="good">{t('detail.janma')}</Chip>}
@@ -267,13 +267,10 @@ function AscDetail({ chart, onSelect }: { chart: Chart; onSelect: Props['onSelec
   const nak = NAKSHATRAS[a.nakshatra - 1];
   return (
     <>
-      <header className="detail-head" style={{ '--c': 'var(--accent)' } as React.CSSProperties}>
-        <div className="detail-medal"><img src={rashiArt(sign.num)} alt="" /></div>
-        <div>
-          <h2>{t('detail.ascendant')} <span className="muted">· {t('detail.lagna')}</span></h2>
-          <p className="muted">{t('detail.rising', { sign: signName })}</p>
-        </div>
-      </header>
+      <Head art={sceneArt('dawn')} medal={rashiArt(sign.num)}>
+        <h2>{t('detail.ascendant')} <span className="muted">· {t('detail.lagna')}</span></h2>
+        <p>{t('detail.rising', { sign: signName })}</p>
+      </Head>
       <dl className="facts">
         <Fact k={t('detail.degree')} v={`${formatDeg(a.degreeInSign)} ${signName}`} />
         <Fact k={t('detail.lagnaLord')} v={<PlanetLink id={sign.lord} onSelect={onSelect} />} />

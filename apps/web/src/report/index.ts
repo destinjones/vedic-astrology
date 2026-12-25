@@ -100,12 +100,12 @@ export async function generateReport(chart: Chart, opts: ReportOptions = {}): Pr
     brand: opts.brand?.name?.trim() ? opts.brand : undefined, consultation: !!opts.consultation, note: opts.note, reading: opts.reading, glossary: new Map(),
   };
   const doc = new ReportDoc(pdf, ctx.brand ? `${ctx.brand.name}  ·  for ${name}` : `${chart.input.name?.trim() ? name : 'Birth chart'}  ·  Vedic birth chart`, indic,
-    { footer: ctx.brand ? brandFooter(ctx.brand) : undefined });
+    { footer: ctx.brand ? brandFooter(ctx.brand) : undefined, art });
 
   say('Laying out the pages…');
   await cover(doc, ctx);
   const contentsPage = reserveContents(doc);
-  if (ctx.note) note(doc, ctx);
+  if (ctx.note) await note(doc, ctx);
   else if (!ctx.consultation) welcome(doc, ctx);
   if (ctx.reading) clientReading(doc, ctx);
 
@@ -123,7 +123,7 @@ export async function generateReport(chart: Chart, opts: ReportOptions = {}): Pr
       console.error(`Report section ${s.id} failed`, e);
     }
   }
-  colophon(doc, ctx);
+  await colophon(doc, ctx);
   drawContents(doc, contentsPage);
   doc.finish();
 

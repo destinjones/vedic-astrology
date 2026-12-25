@@ -48,6 +48,8 @@ export interface LearnOptions {
 // ---------- helpers ----------
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** "the Sun" and "the Moon", but "Mars" */
+const the = (p: PlanetProfile) => (p.id === 'sun' || p.id === 'moon' ? `the ${p.name}` : p.name);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -79,12 +81,35 @@ const YOGA_CATEGORY: Record<string, string> = {
   arishta: 'Arishta yogas: combinations that ask for care', other: 'Other yogas',
 };
 
-const NAK_ART = (n: number) => `cosmos/${manifest.nakshatras[n - 1].image.path}`;
-const SIGN_ART = (n: number) => `cosmos/${manifest.rashis[n - 1].image.path}`;
+const NAK_ART = (n: number, size: 'image' | 'small' = 'image') => `cosmos/${manifest.nakshatras[n - 1][size].path}`;
+const SIGN_ART = (n: number, size: 'image' | 'small' = 'image') => `cosmos/${manifest.rashis[n - 1][size].path}`;
 const GRAHA_SLUG: Record<PlanetId, string> = {
   sun: 'surya', moon: 'chandra', mars: 'mangala', mercury: 'budha', jupiter: 'guru', venus: 'shukra', saturn: 'shani', rahu: 'rahu', ketu: 'ketu',
 };
-const GRAHA_ART = (id: PlanetId) => `cosmos/${manifest.grahas.find((g) => g.id === GRAHA_SLUG[id])!.image.path}`;
+const GRAHA = (id: PlanetId) => manifest.grahas.find((g) => g.id === GRAHA_SLUG[id])!;
+const GRAHA_ART = (id: PlanetId) => `cosmos/${GRAHA(id).image.path}`;
+const GRAHA_ORB = (id: PlanetId) => `cosmos/${GRAHA(id).orb.path}`;
+
+/** The painting at the head of a page: one of the chapter scenes, or a planet's own. */
+type Picture = keyof typeof manifest.scenes | { planet: PlanetId };
+const picture = (p: Picture) => (typeof p === 'string' ? manifest.scenes[p] : GRAHA(p.planet).banner);
+/** The same picture, small and round, for a card that leads to that page. */
+const thumb = (p: Picture) => (typeof p === 'string' ? `cosmos/${manifest.scenes[p].small.path}` : GRAHA_ORB(p.planet));
+const yogaPicture = (y: { id: string; category: string }) => YOGA_PICTURE[y.id] ?? YOGA_PICTURE[y.category] ?? 'yoga';
+const doshaPicture = (id: string) => DOSHA_PICTURE[id] ?? 'moons';
+
+const YOGA_PICTURE: Record<string, Picture> = {
+  raja: 'dawn', dhana: 'rings', mahapurusha: 'parade', lunar: 'moonrise', solar: { planet: 'sun' }, nabhasa: 'atlas', parivartana: 'yoga',
+  viparita: 'dasha', 'neecha-bhanga': 'lotus', spiritual: 'trails', arishta: 'moons', other: 'yoga',
+  // the ones that belong to a planet
+  ruchaka: { planet: 'mars' }, bhadra: { planet: 'mercury' }, hamsa: { planet: 'jupiter' }, malavya: { planet: 'venus' }, sasa: { planet: 'saturn' },
+  'gaja-kesari': { planet: 'jupiter' }, 'budha-aditya': { planet: 'mercury' }, 'chandra-mangala': { planet: 'moon' }, lakshmi: { planet: 'venus' },
+  'guru-chandala': { planet: 'jupiter' }, angaraka: { planet: 'mars' },
+};
+const DOSHA_PICTURE: Record<string, Picture> = {
+  manglik: { planet: 'mars' }, 'kaal-sarp': { planet: 'rahu' }, pitra: { planet: 'sun' }, grahan: { planet: 'rahu' }, 'guru-chandala': { planet: 'jupiter' },
+  shrapit: { planet: 'saturn' }, angarak: { planet: 'mars' }, kemadruma: { planet: 'moon' }, gandanta: 'moonrise',
+};
 
 // ---------- URLs ----------
 
@@ -117,8 +142,17 @@ interface PageSpec {
   description: string;
   h1: string;
   eyebrow?: string;
+  /** The first words under the title. */
+  lede: string;
+  /** The painting behind the title. */
+  picture: Picture;
+  /** What stands in front of the painting: a medallion, or the house in the chart. */
+  medal?: string;
+  /** A small picture above the title. */
+  badge?: string;
   crumbs: Crumb[];
   body: string;
+  /** The picture other sites show for the page; the painting when left out. */
   image?: string;
   /** Extra JSON-LD objects. */
   ld?: object[];
@@ -135,16 +169,19 @@ function counterScript(code: string): string {
 function shell(o: LearnOptions, s: PageSpec): string {
   const href = (p: string) => esc(o.base + p);
   const url = SITE + s.path;
+  const scene = picture(s.picture);
+  const image = SITE + (s.image ?? `cosmos/${scene.path}`);
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [{ name: 'Home', path: '' }, ...s.crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })),
     },
-    { '@context': 'https://schema.org', '@type': 'Article', headline: s.h1, description: s.description, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'Jyotisha Explorer', url: SITE }, ...(s.image ? { image: SITE + s.image } : {}) },
+    { '@context': 'https://schema.org', '@type': 'Article', headline: s.h1, description: s.description, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'Jyotisha Explorer', url: SITE }, image },
     ...(s.ld ?? []),
   ];
   const tryBox = s.noTry ? '' : `
       <aside class="lt-try">
+        <img src="${href(`cosmos/${manifest.scenes.wheel.path}`)}" srcset="${href(`cosmos/${manifest.scenes.wheel.small.path}`)} 800w, ${href(`cosmos/${manifest.scenes.wheel.path}`)} 1600w" sizes="(max-width: 760px) 100vw, 700px" alt="" loading="lazy" decoding="async" />
         <h2>See it in your own chart</h2>
         <p>${esc(s.tryText ?? 'Enter your birth date, time and place and the app finds where this sits in your chart, with a plain-English reading of what it means for you.')}</p>
         <a class="cta" href="${href('app/')}">Make my free chart</a>
@@ -159,35 +196,47 @@ function shell(o: LearnOptions, s: PageSpec): string {
     <meta name="description" content="${esc(s.description)}" />
     <link rel="canonical" href="${esc(url)}" />
     <link rel="icon" type="image/svg+xml" href="${href('favicon.svg')}" />
-    <meta name="theme-color" content="#0b0a1a" />
+    <meta name="theme-color" content="#0a0820" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Jyotisha Explorer" />
     <meta property="og:title" content="${esc(s.h1)}" />
     <meta property="og:description" content="${esc(s.description)}" />
     <meta property="og:url" content="${esc(url)}" />
-    <meta property="og:image" content="${esc(SITE + (s.image ?? 'og.jpg'))}" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${esc(image)}" />
+    <meta name="twitter:card" content="${s.image ? 'summary' : 'summary_large_image'}" />
     ${o.css.map((c) => `<link rel="stylesheet" href="${esc(c)}" />\n    `).join('')}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>${o.head ?? ''}${o.counter ? `\n    ${counterScript(o.counter)}` : ''}
   </head>
   <body class="learn">
-    <header class="lt-nav">
-      <a class="wordmark" href="${href('')}"><span aria-hidden="true">✦</span> Jyotisha Explorer</a>
-      <nav aria-label="Site">
+    <picture class="night" aria-hidden="true">
+      <source media="(max-width: 700px)" srcset="${href(`cosmos/${manifest.backgrounds.cosmosMobile.path}`)}" />
+      <img src="${href(`cosmos/${manifest.backgrounds.cosmosDesktop.path}`)}" alt="" decoding="async" />
+    </picture>
+    <header class="nav">
+      <a class="wordmark" href="${href('')}">Jyotisha Explorer</a>
+      <nav class="nav-links" aria-label="Site">
         <a href="${href(U.hub)}">Learn</a>
         <a href="${href(U.glossary)}">Glossary</a>
         <a href="${href('match/')}">Kundali matching</a>
-        <a class="lt-navcta" href="${href('app/')}">Free birth chart</a>
+        <a class="nav-cta" href="${href('app/')}">Free birth chart</a>
       </nav>
     </header>
-    <main class="lt-main">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="${href('')}">Home</a>${s.crumbs.map((c, i) => (i === s.crumbs.length - 1 ? ` <span aria-hidden="true">›</span> <span aria-current="page">${esc(c.name)}</span>` : ` <span aria-hidden="true">›</span> <a href="${href(c.path)}">${esc(c.name)}</a>`)).join('')}</nav>
+    <main class="page">
       <article>
-        ${s.eyebrow ? `<p class="eyebrow">${esc(s.eyebrow)}</p>` : ''}
-        <h1>${esc(s.h1)}</h1>
+        <header class="page-hero${s.medal ? ' has-medal' : ''}">
+          <img class="page-scene${typeof s.picture === 'string' ? '' : ' is-planet'}" src="${href(`cosmos/${scene.path}`)}" srcset="${href(`cosmos/${scene.small.path}`)} 800w, ${href(`cosmos/${scene.path}`)} 1600w" sizes="(max-width: 1200px) 100vw, 1120px" alt="${typeof s.picture === 'string' ? '' : esc(`A painting of ${label(P(s.picture.planet))}`)}" fetchpriority="high" />
+          <div>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="${href('')}">Home</a>${s.crumbs.map((c, i) => (i === s.crumbs.length - 1 ? ` <span aria-hidden="true">›</span> <span aria-current="page">${esc(c.name)}</span>` : ` <span aria-hidden="true">›</span> <a href="${href(c.path)}">${esc(c.name)}</a>`)).join('')}</nav>
+            ${s.badge ?? ''}${s.eyebrow ? `<p class="eyebrow">${esc(s.eyebrow)}</p>` : ''}
+            <h1>${esc(s.h1)}</h1>
+            <p class="lede">${esc(s.lede)}</p>
+          </div>${s.medal ? `\n          ${s.medal}` : ''}
+        </header>
+        <div class="page-body${s.body.includes('<dl class="facts">') ? ' has-facts' : ''}">
 ${s.body}
+        </div>
       </article>${tryBox}
     </main>
-    <footer class="lt-foot">
+    <footer class="foot">
       <nav aria-label="Learn">
         <a href="${href(U.naks)}">Nakshatras</a> · <a href="${href(U.signs)}">Signs</a> · <a href="${href(U.planets)}">Planets</a> ·
         <a href="${href(U.houses)}">Houses</a> · <a href="${href(U.yogas)}">Yogas</a> · <a href="${href(U.doshas)}">Doshas</a> · <a href="${href(U.glossary)}">Glossary</a>
@@ -206,27 +255,44 @@ function linkFor(o: LearnOptions) {
   return (path: string, text: string) => `<a href="${esc(o.base + path)}">${esc(text)}</a>`;
 }
 
-const facts = (rows: [string, string][]) =>
-  `        <dl class="facts">\n${rows.map(([k, v]) => `          <div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('\n')}\n        </dl>`;
+const facts = (rows: [string, string][], row = false) =>
+  `        <dl class="facts${row ? ' is-row' : ''}">\n${rows.map(([k, v]) => `          <div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('\n')}\n        </dl>`;
 
 const paras = (xs: string[]) => xs.map((p) => `        <p>${esc(p)}</p>`).join('\n');
 const bullets = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(cap(x))}</li>`).join('')}</ul>`;
 const twoCol = (a: [string, string[]], b: [string, string[]]) =>
   `        <div class="lt-two">\n          <section><h2>${esc(a[0])}</h2>${bullets(a[1])}</section>\n          <section><h2>${esc(b[0])}</h2>${bullets(b[1])}</section>\n        </div>`;
 
-function art(o: LearnOptions, src: string, alt: string, cls = 'lt-art') {
-  return `        <img class="${cls}" src="${esc(o.base + src)}" alt="${esc(alt)}" width="220" height="220" />`;
+const medal = (o: LearnOptions, src: string, alt: string) => `<img class="page-medal" src="${esc(o.base + src)}" alt="${esc(alt)}" width="512" height="512" />`;
+const badge = (o: LearnOptions, src: string) => `<img class="page-badge" src="${esc(o.base + src)}" alt="" width="92" height="92" />`;
+
+/** The twelve houses of a North Indian chart, on a square of 100. */
+const HOUSE_SHAPES = [
+  '50 0 75 25 50 50 25 25', '0 0 50 0 25 25', '0 0 25 25 0 50', '0 50 25 25 50 50 25 75', '0 50 25 75 0 100', '0 100 25 75 50 100',
+  '50 100 25 75 50 50 75 75', '50 100 75 75 100 100', '100 100 75 75 100 50', '100 50 75 75 50 50 75 25', '100 50 75 25 100 0', '100 0 75 25 50 0',
+];
+/** A small birth chart with one house lit up. */
+function houseChart(n: number, cls = '', alt = '') {
+  const xy = HOUSE_SHAPES[n - 1].split(' ').map(Number);
+  const mid = (k: number) => xy.filter((_, i) => i % 2 === k).reduce((t, v) => t + v, 0) / (xy.length / 2);
+  return `<svg class="lt-house${cls}" viewBox="-2 -2 104 104" ${alt ? `role="img" aria-label="${esc(alt)}"` : 'aria-hidden="true"'}><path class="bg" d="M0 0h100v100H0z"/><path class="on" d="M${HOUSE_SHAPES[n - 1]}z"/><path class="lines" d="M0 0h100v100H0zL100 100M100 0L0 100M50 0L100 50L50 100L0 50z"/><text x="${mid(0).toFixed(1)}" y="${mid(1).toFixed(1)}">${n}</text></svg>`;
 }
 
-function cards(o: LearnOptions, items: { path: string; title: string; text: string; img?: string; alt?: string }[]) {
-  return `        <ul class="lt-cards">\n${items
-    .map((c) => `          <li><a href="${esc(o.base + c.path)}">${c.img ? `<img src="${esc(o.base + c.img)}" alt="${esc(c.alt ?? '')}" loading="lazy" width="72" height="72" />` : ''}<b>${esc(c.title)}</b><span>${esc(c.text)}</span></a></li>`)
+interface Card { path: string; title: string; text: string; /** a picture's path, or markup for one */ img?: string }
+/** Things to choose from: `gallery` shows big pictures, `rows` a small one beside each, `pictured` one beside a longer text. */
+function cards(o: LearnOptions, items: Card[], kind: '' | 'gallery' | 'rows' | 'pictured' = '') {
+  const img = (c: Card) => (!c.img ? '' : c.img.startsWith('<') ? c.img : `<img src="${esc(o.base + c.img)}" alt="" loading="lazy" decoding="async" width="124" height="124" />`);
+  return `        <ul class="lt-cards${kind && ` is-${kind}`} is-wide">\n${items
+    .map((c) => `          <li><a href="${esc(o.base + c.path)}">${img(c)}<b>${esc(c.title)}</b><span>${esc(c.text)}</span></a></li>`)
     .join('\n')}\n        </ul>`;
 }
+const wideHead = (text: string) => `        <h2 class="is-wide">${esc(text)}</h2>`;
+/** The summary of a placement, without the "Sun in Aries:" it starts with. */
+const short = (summary: string) => cap(summary.replace(/^[^:]*:\s*/, ''));
 
 function prevNext(o: LearnOptions, prev: Crumb, next: Crumb) {
-  const a = linkFor(o);
-  return `        <nav class="lt-pn" aria-label="More"><span>← ${a(prev.path, prev.name)}</span><span>${a(next.path, next.name)} →</span></nav>`;
+  const a = (c: Crumb, way: string) => `<a href="${esc(o.base + c.path)}"><small>${way}</small>${esc(c.name)}</a>`;
+  return `        <nav class="lt-pn is-wide" aria-label="More">${a(prev, 'Previous')}${a(next, 'Next')}</nav>`;
 }
 
 function dignityIn(p: PlanetProfile, sign: number): string | null {
@@ -249,8 +315,6 @@ function nakshatraPages(o: LearnOptions): LearnPage[] {
     const signs = [...new Set([Math.floor(n.start / 30) + 1, Math.floor((end - 1e-6) / 30) + 1])].map(SIGN_BY_NUM);
     const lord = P(n.lord);
     const body = [
-      art(o, NAK_ART(n.number), `Medallion artwork for ${n.name} nakshatra, whose symbol is ${n.symbol}`),
-      `        <p class="lede">${esc(n.description)}</p>`,
       facts([
         ['Span', `${fmtLon(n.start)} to ${fmtLon(end)}`],
         ['Sign', signs.map((s) => a(U.sign(s.id), `${s.name} (${s.sanskrit})`)).join(' and ')],
@@ -265,7 +329,7 @@ function nakshatraPages(o: LearnOptions): LearnPage[] {
       twoCol(['Gifts', n.gifts], ['Shadows', n.shadows]),
       `        <h2>The four padas of ${esc(n.name)}</h2>`,
       `        <p>Each nakshatra is split into four quarters (padas) of 3°20′. Each pada falls in a different navamsha sign, which shades how the star expresses itself.</p>`,
-      `        <ol class="lt-padas">${n.padas.map((p, k) => `<li><b>Pada ${k + 1}</b> (${esc(fmtLon(n.start + (k * 10) / 3))}): ${esc(p)}</li>`).join('')}</ol>`,
+      `        <ol class="lt-padas">${n.padas.map((p, k) => `<li><b>Pada ${k + 1}</b><small>from ${esc(fmtLon(n.start + (k * 10) / 3))}</small>${esc(p)}</li>`).join('')}</ol>`,
       `        <h2>If your Moon is in ${esc(n.name)}</h2>`,
       `        <p>${esc(n.name)} is then your janma nakshatra, or birth star. Your life opens in the ${esc(lord.name)} mahadasha, and kundali matching reads your gana, yoni and nadi from this star. ${a('match/', 'Check a match')} or ${a(U.glossary + '#janma-nakshatra', 'read more about birth stars')}.</p>`,
       prevNext(o, { name: prev.name, path: U.nak(prev.id) }, { name: next.name, path: U.nak(next.id) }),
@@ -278,6 +342,9 @@ function nakshatraPages(o: LearnOptions): LearnPage[] {
       eyebrow: `Nakshatra ${n.number} of 27`,
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Nakshatras', path: U.naks }, { name: n.name, path: U.nak(n.id) }],
       image: NAK_ART(n.number),
+      lede: n.description,
+      picture: 'trails',
+      medal: medal(o, NAK_ART(n.number), `Gold medallion of ${n.name} nakshatra, whose symbol is ${n.symbol}`),
       body,
       tryText: `Find out whether your Moon, your ascendant or any planet sits in ${n.name}, and what that means for you.`,
     }));
@@ -289,10 +356,9 @@ function nakshatraPages(o: LearnOptions): LearnPage[] {
     h1: 'The 27 nakshatras',
     eyebrow: 'Lunar mansions',
     crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Nakshatras', path: U.naks }],
-    body: [
-      `        <p class="lede">The Moon takes about 27 days to circle the sky, and the tradition divides its path into 27 nakshatras of 13°20′ each. The nakshatra your Moon was in at birth, your birth star, is one of the most personal facts in a Vedic chart: it sets your dasha timeline and much of your compatibility.</p>`,
-      cards(o, NAKSHATRAS.map((n) => ({ path: U.nak(n.id), title: `${n.number}. ${n.name}`, text: `${P(n.lord).name} · ${n.keywords.slice(0, 2).join(', ')}`, img: NAK_ART(n.number), alt: '' }))),
-    ].join('\n'),
+    lede: 'The Moon takes about 27 days to circle the sky, and the tradition divides its path into 27 nakshatras of 13°20′ each. The nakshatra your Moon was in at birth, your birth star, is one of the most personal facts in a Vedic chart: it sets your dasha timeline and much of your compatibility.',
+    picture: 'trails',
+    body: cards(o, NAKSHATRAS.map((n) => ({ path: U.nak(n.id), title: `${n.number}. ${n.name}`, text: `${P(n.lord).name} · ${n.keywords.slice(0, 2).join(', ')}`, img: NAK_ART(n.number, 'small') })), 'gallery'),
   }));
   return out;
 }
@@ -307,8 +373,6 @@ function signPages(o: LearnOptions): LearnPage[] {
     const naks = NAKSHATRAS.filter((n) => n.start < from + 30 - 1e-6 && n.start + 360 / 27 > from + 1e-6);
     const dignities = PLANET_LIST.map((p) => [p, dignityIn(P(p), s.number)] as const).filter(([, d]) => d);
     const body = [
-      art(o, SIGN_ART(s.number), `Medallion artwork for ${s.name} (${s.sanskrit})`),
-      `        <p class="lede">${esc(s.description)}</p>`,
       facts([
         ['Sanskrit name', esc(s.sanskrit)],
         ['Element', esc(cap(s.element))],
@@ -320,10 +384,10 @@ function signPages(o: LearnOptions): LearnPage[] {
       ]),
       `        <p>Planets in ${esc(s.name)} act ${esc(s.style)}.</p>`,
       dignities.length ? `        <h2>Planets that are strong or weak here</h2>\n        <ul>${dignities.map(([p, d]) => `<li>${a(U.inSign(p, s), P(p).name)} is ${esc(d!)}.</li>`).join('')}</ul>` : '',
-      `        <h2>Each planet in ${esc(s.name)}</h2>`,
-      `        <ul class="lt-list">${PLANET_LIST.map((p) => `<li>${a(U.inSign(p, s), `${P(p).name} in ${s.name}`)}: ${esc(PLANET_IN_SIGN[p][i][0].replace(/^[^:]*:\s*/, ''))}</li>`).join('')}</ul>`,
       `        <h2>${esc(s.name)} rising or ${esc(s.name)} Moon</h2>`,
       `        <p>With ${esc(s.name)} on the ascendant, ${esc(lord.name)} becomes the lord of your whole chart. With the Moon in ${esc(s.name)}, it is your janma rashi, the sign Saturn's Sade Sati is counted from. In Vedic astrology both usually matter more than the Sun sign, and because the sidereal zodiac sits about 24° behind the tropical one, many people find their Vedic sign is the one before their Western sign.</p>`,
+      wideHead(`Each planet in ${s.name}`),
+      cards(o, PLANET_LIST.map((p) => ({ path: U.inSign(p, s), title: `${P(p).name} in ${s.name}`, text: short(PLANET_IN_SIGN[p][i][0]), img: GRAHA_ORB(p) })), 'rows'),
       prevNext(o, { name: prev.name, path: U.sign(prev.id) }, { name: next.name, path: U.sign(next.id) }),
     ].filter(Boolean).join('\n');
     return page(o, {
@@ -334,6 +398,9 @@ function signPages(o: LearnOptions): LearnPage[] {
       eyebrow: `Sign ${s.number} of 12`,
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Signs', path: U.signs }, { name: s.name, path: U.sign(s.id) }],
       image: SIGN_ART(s.number),
+      lede: s.description,
+      picture: 'atlas',
+      medal: medal(o, SIGN_ART(s.number), `Gold medallion of ${s.name} (${s.sanskrit})`),
       body,
       tryText: `See whether ${s.name} is your ascendant or Moon sign, which house it rules for you and which planets sit there.`,
     });
@@ -345,10 +412,9 @@ function signPages(o: LearnOptions): LearnPage[] {
     h1: 'The 12 signs',
     eyebrow: 'Rashis',
     crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Signs', path: U.signs }],
-    body: [
-      `        <p class="lede">Vedic astrology uses the sidereal zodiac, fixed to the stars. It sits about 24° behind the Western zodiac, so your Vedic Sun, Moon and rising sign are often one sign earlier than you expect.</p>`,
-      cards(o, SIGNS.map((s) => ({ path: U.sign(s.id), title: `${s.name} · ${s.sanskrit}`, text: s.flavor, img: SIGN_ART(s.number), alt: '' }))),
-    ].join('\n'),
+    lede: 'Vedic astrology uses the sidereal zodiac, fixed to the stars. It sits about 24° behind the Western zodiac, so your Vedic Sun, Moon and rising sign are often one sign earlier than you expect.',
+    picture: 'wheel',
+    body: cards(o, SIGNS.map((s) => ({ path: U.sign(s.id), title: `${s.name} · ${s.sanskrit}`, text: cap(s.flavor), img: SIGN_ART(s.number, 'small') })), 'gallery'),
   }));
   return out;
 }
@@ -363,12 +429,11 @@ function planetPages(o: LearnOptions): LearnPage[] {
     const signName = (n: number) => a(U.sign(SIGN_BY_NUM(n).id), SIGN_BY_NUM(n).name);
     const names = (ids: PlanetId[]) => (ids.length ? ids.map((x) => a(U.planet(x), P(x).name)).join(', ') : 'none');
     const body = [
-      art(o, GRAHA_ART(id), `Rendered artwork of ${label(p)} as a glowing sphere`),
-      `        <p class="lede">${esc(cap(p.name))} stands for ${esc(p.essence)}. Well placed, it gives ${esc(p.highExpression)}. Under strain, it shows as ${esc(p.lowExpression)}.</p>`,
+      `        <h2>What ${esc(the(p))} means</h2>`,
+      `        <p>${esc(cap(the(p)))} is the significator of ${esc(listText(p.significations))}. In the body it is read for ${esc(listText(p.body))}.</p>`,
+      twoCol([`${cap(the(p))} at its best`, p.highExpression.split(', ')], [`${cap(the(p))} under strain`, p.lowExpression.split(', ')]),
       facts([
         ['Sanskrit name', esc(p.sanskrit)],
-        ['Signifies', esc(p.significations.join(', '))],
-        ['Body', esc(p.body.join(', '))],
         ['Nature', esc(p.nature === 'variable' ? 'Benefic or malefic depending on its condition' : `Natural ${p.nature}`)],
         ...(p.ownSigns.length ? [['Rules', p.ownSigns.map(signName).join(' and ')] as [string, string]] : []),
         ...(p.exaltation ? [['Exalted in', `${signName(p.exaltation.sign)}, deepest at ${p.exaltation.degree}°`] as [string, string]] : []),
@@ -379,12 +444,12 @@ function planetPages(o: LearnOptions): LearnPage[] {
         ['Mahadasha', `${p.dashaYears} years in the Vimshottari cycle`],
         ['Day', esc(p.day)],
         ['Mantra', esc(p.mantra)],
-      ]),
-      `        <p class="fine">The tradition pairs ${esc(p.name)} with ${esc(p.gemstone)}. You do not need to buy anything to work with a planet; gemstones are a traditional option, not a requirement, and are best weighed with someone who has read your whole chart.</p>`,
-      `        <h2>${esc(p.name)} in each sign</h2>`,
-      `        <ul class="lt-list">${SIGNS.map((s, k) => `<li>${a(U.inSign(id, s), `${p.name} in ${s.name}`)}: ${esc(PLANET_IN_SIGN[id][k][0].replace(/^[^:]*:\s*/, ''))}</li>`).join('')}</ul>`,
-      `        <h2>${esc(p.name)} in each house</h2>`,
-      `        <ul class="lt-list">${HOUSES.map((h) => `<li>${a(U.inHouse(id, h.number), `${p.name} in the ${ordinal(h.number)} house`)}: ${esc(PLANET_IN_HOUSE[id][h.number - 1][0].replace(/^[^:]*:\s*/, ''))}</li>`).join('')}</ul>`,
+      ], true),
+      `        <p class="fine">The tradition pairs ${esc(the(p))} with ${esc(p.gemstone)}. You do not need to buy anything to work with a planet; gemstones are a traditional option, not a requirement, and are best weighed with someone who has read your whole chart.</p>`,
+      wideHead(`${p.name} in each sign`),
+      cards(o, SIGNS.map((s, k) => ({ path: U.inSign(id, s), title: `${p.name} in ${s.name}`, text: short(PLANET_IN_SIGN[id][k][0]), img: SIGN_ART(s.number, 'small') })), 'rows'),
+      wideHead(`${p.name} in each house`),
+      cards(o, HOUSES.map((h) => ({ path: U.inHouse(id, h.number), title: `${p.name} in the ${ordinal(h.number)} house`, text: short(PLANET_IN_HOUSE[id][h.number - 1][0]), img: houseChart(h.number) })), 'rows'),
       prevNext(o, { name: prev.name, path: U.planet(prev.id) }, { name: next.name, path: U.planet(next.id) }),
     ].join('\n');
     out.push(page(o, {
@@ -394,7 +459,8 @@ function planetPages(o: LearnOptions): LearnPage[] {
       h1: `${label(p)} in Vedic astrology`,
       eyebrow: 'Graha',
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Planets', path: U.planets }, { name: p.name, path: U.planet(id) }],
-      image: GRAHA_ART(id),
+      lede: `${cap(the(p))} stands for ${p.essence}.`,
+      picture: { planet: id },
       body,
       tryText: `See where ${p.name} is in your chart, how strong it is, and when your ${p.name} periods fall.`,
     }));
@@ -412,9 +478,10 @@ function planetPages(o: LearnOptions): LearnPage[] {
         h1: `${p.name} in ${s.name}`,
         eyebrow: `${SKT(p)} in ${s.sanskrit}`,
         crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Planets', path: U.planets }, { name: p.name, path: U.planet(id) }, { name: `In ${s.name}`, path: U.inSign(id, s) }],
-        image: GRAHA_ART(id),
+        lede: summary,
+        picture: { planet: id },
+        badge: badge(o, SIGN_ART(s.number, 'small')),
         body: [
-          `        <p class="lede">${esc(summary)}</p>`,
           paras([detail]),
           facts([
             ['Planet', a(U.planet(id), `${p.name}: ${p.essence}`)],
@@ -441,9 +508,10 @@ function planetPages(o: LearnOptions): LearnPage[] {
         h1: `${p.name} in the ${ordinal(h.number)} house`,
         eyebrow: `${SKT(p)} in ${h.sanskrit}`,
         crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Planets', path: U.planets }, { name: p.name, path: U.planet(id) }, { name: `In the ${ordinal(h.number)} house`, path: U.inHouse(id, h.number) }],
-        image: GRAHA_ART(id),
+        lede: summary,
+        picture: { planet: id },
+        badge: houseChart(h.number, ' page-badge'),
         body: [
-          `        <p class="lede">${esc(summary)}</p>`,
           paras([detail]),
           facts([
             ['Planet', a(U.planet(id), `${p.name}: ${p.essence}`)],
@@ -464,10 +532,9 @@ function planetPages(o: LearnOptions): LearnPage[] {
     h1: 'The nine grahas',
     eyebrow: 'Planets',
     crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Planets', path: U.planets }],
-    body: [
-      `        <p class="lede">Vedic astrology works with nine grahas: the Sun, the Moon, five visible planets and the two lunar nodes, Rahu and Ketu. Each one rules parts of life, and each takes its turn running a period of your life in the dasha system.</p>`,
-      cards(o, PLANET_LIST.map((id) => ({ path: U.planet(id), title: label(P(id)), text: P(id).significations.slice(0, 3).join(', '), img: GRAHA_ART(id), alt: '' }))),
-    ].join('\n'),
+    lede: 'Vedic astrology works with nine grahas: the Sun, the Moon, five visible planets and the two lunar nodes, Rahu and Ketu. Each one rules parts of life, and each takes its turn running a period of your life in the dasha system.',
+    picture: 'parade',
+    body: cards(o, PLANET_LIST.map((id) => ({ path: U.planet(id), title: label(P(id)), text: cap(P(id).significations.slice(0, 3).join(', ')), img: GRAHA_ART(id) })), 'gallery'),
   }));
   return out;
 }
@@ -484,15 +551,17 @@ function housePages(o: LearnOptions): LearnPage[] {
       h1: `The ${ordinal(h.number)} house: ${h.sanskrit}`,
       eyebrow: `House ${h.number} of 12`,
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Houses', path: U.houses }, { name: `${ordinal(h.number)} house`, path: U.house(h.number) }],
+      lede: h.description,
+      picture: 'houses',
+      medal: houseChart(h.number, ' page-medal', `A North Indian birth chart with the ${ordinal(h.number)} house lit up`),
       body: [
-        `        <p class="lede">${esc(h.description)}</p>`,
         facts([
           ['Rules', esc(h.significations.join(', '))],
           ['Groups', esc(h.groups.join(', '))],
           ['Natural significators', h.karakas.map((k) => (k in PLANET_PROFILES ? a(U.planet(k as PlanetId), P(k as PlanetId).name) : esc(k))).join(', ')],
-        ]),
-        `        <h2>Each planet in the ${ordinal(h.number)} house</h2>`,
-        `        <ul class="lt-list">${PLANET_LIST.map((p) => `<li>${a(U.inHouse(p, h.number), `${P(p).name} in the ${ordinal(h.number)}`)}: ${esc(PLANET_IN_HOUSE[p][h.number - 1][0].replace(/^[^:]*:\s*/, ''))}</li>`).join('')}</ul>`,
+        ], true),
+        `        <h2 class="is-wide">Each planet in the ${ordinal(h.number)} house</h2>`,
+        cards(o, PLANET_LIST.map((p) => ({ path: U.inHouse(p, h.number), title: `${P(p).name} in the ${ordinal(h.number)}`, text: short(PLANET_IN_HOUSE[p][h.number - 1][0]), img: GRAHA_ORB(p) })), 'rows'),
         prevNext(o, { name: `${ordinal(ph)} house`, path: U.house(ph) }, { name: `${ordinal(nh)} house`, path: U.house(nh) }),
       ].join('\n'),
       tryText: `See which sign falls in your ${ordinal(h.number)} house, who rules it and which planets sit there.`,
@@ -505,10 +574,9 @@ function housePages(o: LearnOptions): LearnPage[] {
     h1: 'The 12 houses',
     eyebrow: 'Bhavas',
     crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Houses', path: U.houses }],
-    body: [
-      `        <p class="lede">The houses are the twelve areas of life: self, money, siblings, home, children, health, partnership, crisis, fortune, work, gains and release. Which sign falls in each depends on the exact minute you were born.</p>`,
-      cards(o, HOUSES.map((h) => ({ path: U.house(h.number), title: `${ordinal(h.number)} house · ${h.sanskrit}`, text: h.label }))),
-    ].join('\n'),
+    lede: 'The houses are the twelve areas of life: self, money, siblings, home, children, health, partnership, crisis, fortune, work, gains and release. Which sign falls in each depends on the exact minute you were born.',
+    picture: 'houses',
+    body: cards(o, HOUSES.map((h) => ({ path: U.house(h.number), title: `${ordinal(h.number)} house · ${h.sanskrit}`, text: cap(h.label), img: houseChart(h.number) })), 'gallery'),
   }));
   return out;
 }
@@ -526,8 +594,9 @@ function yogaPages(o: LearnOptions): LearnPage[] {
       h1: y.name,
       eyebrow: YOGA_CATEGORY[y.category] ?? 'Yoga',
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Yogas', path: U.yogas }, { name: y.name, path: U.yoga(y.id) }],
+      lede: r.summary,
+      picture: yogaPicture(y),
       body: [
-        `        <p class="lede">${esc(r.summary)}</p>`,
         `        <h2>How it forms</h2>`,
         `        <p class="rule">${esc(y.rule)}</p>`,
         y.aka?.length ? `        <p class="fine">Also called ${esc(listText(y.aka))}.</p>` : '',
@@ -548,9 +617,10 @@ function yogaPages(o: LearnOptions): LearnPage[] {
     h1: `${all.length} yogas, and how each one forms`,
     eyebrow: 'Yogas',
     crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Yogas', path: U.yogas }],
+    lede: 'A yoga ("union") is a combination of planets that gives a result greater than its parts: status, wealth, learning, or a lesson. Here is every yoga the app looks for, grouped by kind.',
+    picture: 'yoga',
     body: [
-      `        <p class="lede">A yoga ("union") is a combination of planets that gives a result greater than its parts: status, wealth, learning, or a lesson. Here is every yoga the app looks for, grouped by kind.</p>`,
-      ...groups.map(([c, ys]) => `        <h2>${esc(YOGA_CATEGORY[c])}</h2>\n${cards(o, ys.map((y) => ({ path: U.yoga(y.id), title: y.name, text: y.reading.summary })))}`),
+      ...groups.map(([c, ys]) => `        <h2>${esc(YOGA_CATEGORY[c])}</h2>\n${cards(o, ys.map((y) => ({ path: U.yoga(y.id), title: y.name, text: y.reading.summary, img: thumb(yogaPicture(y)) })), 'pictured')}`),
     ].join('\n'),
   }));
   return out;
@@ -568,8 +638,9 @@ function doshaPages(o: LearnOptions): LearnPage[] {
       h1: d.name,
       eyebrow: 'Dosha',
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Doshas', path: U.doshas }, { name: d.name, path: U.dosha(d.id) }],
+      lede: r.summary,
+      picture: doshaPicture(d.id),
       body: [
-        `        <p class="lede">${esc(r.summary)}</p>`,
         `        <h2>How it forms</h2>`,
         `        <p class="rule">${esc(d.rule)}</p>`,
         d.aka?.length ? `        <p class="fine">Also called ${esc(listText(d.aka))}.</p>` : '',
@@ -590,10 +661,9 @@ function doshaPages(o: LearnOptions): LearnPage[] {
     h1: 'Doshas, and how they are cancelled',
     eyebrow: 'Doshas',
     crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Doshas', path: U.doshas }],
-    body: [
-      `        <p class="lede">A dosha ("fault") is a combination that asks for care. They are far more common, and far more often cancelled, than a frightening reading suggests.</p>`,
-      cards(o, all.map((d) => ({ path: U.dosha(d.id), title: d.name, text: d.reading.summary }))),
-    ].join('\n'),
+    lede: 'A dosha ("fault") is a combination that asks for care. They are far more common, and far more often cancelled, than a frightening reading suggests.',
+    picture: { planet: 'mars' },
+    body: cards(o, all.map((d) => ({ path: U.dosha(d.id), title: d.name, text: d.reading.summary, img: thumb(doshaPicture(d.id)) })), 'pictured'),
   }));
   return out;
 }
@@ -649,8 +719,9 @@ function glossaryPage(o: LearnOptions): LearnPage {
       '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: 'Vedic astrology glossary', url: SITE + U.glossary,
       hasDefinedTerm: entries.map((e) => ({ '@type': 'DefinedTerm', name: e.term, description: e.text, url: `${SITE}${U.glossary}#${slug(e.term)}` })),
     }],
+    lede: 'The Sanskrit words you will meet in a Vedic chart, each explained the way an astrologer uses it. Terms with their own page are linked.',
+    picture: 'lotus',
     body: [
-      `        <p class="lede">The Sanskrit words you will meet in a Vedic chart, each explained the way an astrologer uses it. Terms with their own page are linked.</p>`,
       `        <nav class="az" aria-label="Letters">${letters.map((L) => `<a href="#g-${L}">${L}</a>`).join('')}</nav>`,
       ...sections,
     ].join('\n'),
@@ -666,17 +737,18 @@ function hubPage(o: LearnOptions): LearnPage {
     h1: 'Learn Vedic astrology',
     eyebrow: 'Jyotisha, in plain English',
     crumbs: [{ name: 'Learn', path: U.hub }],
+    lede: 'Everything the app reads in your chart, written out so you can read it too. Start anywhere.',
+    picture: 'wheel',
     body: [
-      `        <p class="lede">Everything the app reads in your chart, written out so you can read it too. Start anywhere.</p>`,
       cards(o, [
-        { path: U.naks, title: 'The 27 nakshatras', text: 'The lunar mansions. Your birth star sets your dasha timeline.', img: NAK_ART(1), alt: '' },
-        { path: U.signs, title: 'The 12 signs', text: 'The sidereal zodiac, and why your Vedic sign may differ from your Western one.', img: SIGN_ART(1), alt: '' },
-        { path: U.planets, title: 'The nine grahas', text: 'Sun to Ketu, in every sign and every house.', img: GRAHA_ART('sun'), alt: '' },
-        { path: U.houses, title: 'The 12 houses', text: 'The areas of life, from self to liberation.' },
-        { path: U.yogas, title: 'The 44 yogas', text: 'Combinations for status, wealth, learning and more, with their exact rules.' },
-        { path: U.doshas, title: 'The doshas', text: 'Manglik, Kaal Sarp and the others, and how each is cancelled.' },
-        { path: U.glossary, title: 'Glossary', text: 'Every Sanskrit term, from Abhijit to Yogini dasha.' },
-      ]),
+        { path: U.naks, title: 'The 27 nakshatras', text: 'The lunar mansions. Your birth star sets your dasha timeline.', img: NAK_ART(4, 'small') },
+        { path: U.signs, title: 'The 12 signs', text: 'The sidereal zodiac, and why your Vedic sign may differ from your Western one.', img: SIGN_ART(5, 'small') },
+        { path: U.planets, title: 'The nine grahas', text: 'Sun to Ketu, in every sign and every house.', img: GRAHA_ART('jupiter') },
+        { path: U.houses, title: 'The 12 houses', text: 'The areas of life, from self to liberation.', img: houseChart(1) },
+        { path: U.yogas, title: 'The 44 yogas', text: 'Combinations for status, wealth, learning and more, with their exact rules.', img: `cosmos/${manifest.scenes.yoga.small.path}` },
+        { path: U.doshas, title: 'The doshas', text: 'Manglik, Kaal Sarp and the others, and how each is cancelled.', img: GRAHA_ART('mars') },
+        { path: U.glossary, title: 'Glossary', text: 'Every Sanskrit term, from Abhijit to Yogini dasha.', img: `cosmos/${manifest.scenes.lotus.small.path}` },
+      ], 'gallery'),
       `        <h2>Questions people ask</h2>`,
       `        <ul class="lt-list">
           <li>${a(U.glossary + '#sade-sati', 'What is Sade Sati, and when does mine end?')} The app finds your exact Sade Sati dates from your Moon sign.</li>

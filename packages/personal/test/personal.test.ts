@@ -298,6 +298,16 @@ describe('poster', () => {
     expect(posterSvg(chart, { title: '<script>' })).not.toContain('<script>');
     expect(a).not.toMatch(/NaN|undefined/);
   });
+  it('paints the same facts when it is given pictures', () => {
+    const art = { sky: 'sky.webp', wheel: 'wheel.webp', planet: (id: string) => `${id}.webp`, sign: (n: number) => `sign-${n}.webp` };
+    const a = posterSvg(chart, { title: 'Sample', art });
+    for (const file of ['sky.webp', 'wheel.webp', 'saturn.webp', `sign-${chart.planets.moon.sign}.webp`]) expect(a).toContain(file);
+    expect(a).toContain('LEO RISING');
+    expect(a).not.toContain('1990-08-15');
+    expect(posterSvg(chart, { showBirthData: true, art })).toContain('1990-08-15');
+    expect(posterSvg(chart, { title: '<script>', art })).not.toContain('<script>');
+    expect(a).not.toMatch(/NaN|undefined/);
+  });
 });
 
 describe('panchanga calendar', () => {

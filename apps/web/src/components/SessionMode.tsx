@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import type { Chart, PlanetId, VargaId } from '../types/chart';
+import type { Chart, PlanetId, VargaChart, VargaId } from '../types/chart';
 import type { ChartStyle, Selection } from '../types/ui';
 import { getVarga } from '../lib/astro';
 import { VARGAS } from '../data/constants';
+import { ART, grahaArt, nakshatraArt, rashiArt } from '../data/art';
 import { useI18n } from '../i18n';
+import { Icon } from './Icon';
 import { NorthChart } from './NorthChart';
 import { SouthChart } from './SouthChart';
 import { VargaSwitcher } from './VargaSwitcher';
@@ -145,12 +147,12 @@ export function SessionMode({ chart, tabId, initialVarga, style, onStyle, onClos
 
   const name = chart.input.name || 'this client';
   return (
-    <div className="ss-overlay ss-prep" role="dialog" aria-modal="true" aria-label="Session mode">
+    <div className="ss-overlay ss-prep" role="dialog" aria-modal="true" aria-label="Session mode" style={{ '--bg-desktop': `url("${ART.cosmosDesktop}")` } as CSSProperties}>
       {popup && createPortal(clientView, popup)}
       <header className="ss-prep-head">
         <div>
           <h2>Session with {name}</h2>
-          <p className="ss-private"><span aria-hidden>🔒</span> Only you see this screen. Your notes, history and cues stay here.</p>
+          <p className="ss-private"><Icon name="lock" /> Only you see this screen. Your notes, history and cues stay here.</p>
         </div>
         <div className="ss-prep-actions">
           {live === 'window' ? (
@@ -215,7 +217,7 @@ export function SessionMode({ chart, tabId, initialVarga, style, onStyle, onClos
                   <textarea rows={2} value={p.text} placeholder="What you want them to read while you talk" onChange={(e) => patch(p.id, { text: e.target.value })} />
                 </label>
                 <label className="ss-field ss-cue">
-                  <span>🔒 Your cue, never shown</span>
+                  <span className="ss-private"><Icon name="lock" /> Your cue, never shown</span>
                   <textarea rows={1} value={p.cue ?? ''} placeholder="A reminder for you only" onChange={(e) => patch(p.id, { cue: e.target.value || undefined })} />
                 </label>
                 <div className="ss-point-actions">
@@ -264,6 +266,22 @@ interface ClientViewProps {
   controls: { prev: () => void; next: () => void; toggleBlank: () => void; end: () => void } | null;
 }
 
+/** The painting that belongs to a point: its planet, its birth star, or the sign on its house. */
+function pointArt(varga: VargaChart, s: Selection | undefined): string | null {
+  if (!s) return null;
+  if (s.kind === 'planet') return grahaArt(s.id).image;
+  if (s.kind === 'nakshatra') return nakshatraArt(s.num);
+  return rashiArt(((varga.ascSign - 1 + (s.kind === 'house' ? s.num - 1 : 0)) % 12) + 1);
+}
+
+/** The night the client's screen is set in: wide over hills and a temple, or upright for a tall window. */
+const ClientSky = () => (
+  <picture className="ss-sky" aria-hidden>
+    <source media="(max-aspect-ratio: 1/1)" srcSet={ART.birthTall} />
+    <img src={ART.birth} alt="" decoding="async" />
+  </picture>
+);
+
 /** What the client sees: the chart, the point being discussed and, if wanted, what comes next. */
 export function ClientView({ chart, points, at, prefs, style, blank, fallbackVarga, selection, onSelect, controls }: ClientViewProps) {
   const { v } = useI18n();
@@ -272,13 +290,15 @@ export function ClientView({ chart, points, at, prefs, style, blank, fallbackVar
   const vargaId = current?.varga ?? fallbackVarga;
   const varga = useMemo(() => getVarga(chart, vargaId), [chart, vargaId]);
   const sel = selection ?? current?.select ?? null;
+  const art = pointArt(varga, current?.select);
   const idle = useIdle(2500);
   const info = VARGAS.find((x) => x.id === vargaId)!;
 
   if (blank) {
     return (
       <div className="ss-client ss-blank" aria-live="polite">
-        <span className="brand-mark" aria-hidden>✦</span>
+        <ClientSky />
+        <img className="ss-blank-wheel" src={ART.wheelDisc} alt="" width={420} height={420} decoding="async" />
         <p>Back in a moment</p>
         {controls && <button className="btn-ghost" onClick={controls.toggleBlank}>Show the chart</button>}
       </div>
@@ -287,6 +307,7 @@ export function ClientView({ chart, points, at, prefs, style, blank, fallbackVar
 
   return (
     <div className={`ss-client ${prefs.showAgenda && points.length ? '' : 'no-agenda'} ${current ? '' : 'no-point'}`}>
+      <ClientSky />
       <header className="ss-client-head">
         {prefs.showName && chart.input.name && <h1>{chart.input.name}</h1>}
         {prefs.showBirth && <p className="muted">{chart.input.date} · {chart.input.time} · {chart.input.place}</p>}
@@ -299,9 +320,12 @@ export function ClientView({ chart, points, at, prefs, style, blank, fallbackVar
       </div>
       {current && (
         <aside className="ss-client-point" aria-live="polite">
-          <small className="muted">{at + 1} of {points.length}</small>
-          <h2>{current.title}</h2>
-          {current.text && <p>{current.text}</p>}
+          <div className="ss-point-in" key={current.id}>
+            {art && <img className="ss-point-art" src={art} alt="" width={240} height={240} decoding="async" />}
+            {points.length > 1 && <small className="muted">{at + 1} of {points.length}</small>}
+            <h2>{current.title}</h2>
+            {current.text && <p>{current.text}</p>}
+          </div>
           {prefs.showAgenda && points.length > 1 && (
             <ol className="ss-agenda">
               {points.map((p, i) => (

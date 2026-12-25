@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   createAstronomyEphemeris, ascendantSidereal, computeVimshottari, activeDashas, childrenOf, deepChainAt, splitPeriod, spanLabel,
-  buildIcs, icsEscape, icsFold, windowsToIcs, windowId, classifyReason, windowRules, markWindow, predictionRecord, sanitizeMarks, wilson, pastWindows,
+  buildIcs, icsEscape, icsFold, windowsToIcs, windowId, reasonText, classifyReason, windowRules, markWindow, predictionRecord, sanitizeMarks, wilson, pastWindows,
   DASHA_YEARS, type NatalChart, type Window, type PredictionMark,
 } from '../src';
 
@@ -84,6 +84,14 @@ describe('ics', () => {
     expect(ics).toContain('DTEND;VALUE=DATE:20240504');
     const none = windowsToIcs([W()], { name: 'n', now: new Date('2025-01-01T00:00:00Z') });
     expect(none).not.toContain('BEGIN:VEVENT');
+  });
+});
+
+describe('reasonText', () => {
+  it('says whose reason it is without brackets', () => {
+    expect(reasonText({ weight: 4, text: '[Mercury] placed in the 1st house' })).toBe('Mercury: placed in the 1st house');
+    expect(reasonText({ weight: 17, text: '[Jupiter] Jupiter is exalted in Cancer' })).toBe('Jupiter is exalted in Cancer');
+    expect(reasonText({ weight: 8, text: 'natural benefic' })).toBe('Natural benefic');
   });
 });
 

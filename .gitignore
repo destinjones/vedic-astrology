@@ -12,3 +12,4 @@ sync-data/
 test-results/
 playwright-report/
 dist-pkg/
+.venv/

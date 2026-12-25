@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { TimingDashboard } from '@vedic/timing/ui';
 import { buildTimeline, windowId, type PredictionMark } from '@vedic/timing';
 import { engineEphemeris, natalFromChart, scoredDashasFromChart } from '@vedic/timing/engine';
-import type { BirthInput, Chart } from '../types/chart';
+import type { BirthInput, Chart, PlanetId } from '../types/chart';
+import { grahaArt } from '../data/art';
 import { birthHash, loadMarks, saveMarks } from '../lib/predictions';
 import { birthKey } from '../lib/lifeEvents';
 import { disableNotifications, enableNotifications, notifyState, notifySupported, syncNotifications, type NotifyState, type NotifyWindow } from '../lib/notify';
+
+const portrait = (planet: string) => grahaArt(planet.toLowerCase() as PlanetId).orb;
 
 /** The timing dashboard, driven by the same engine and chart as the rest of the page. */
 export default function TimingSection({ context, name, input }: { context: NonNullable<Chart['engineContext']>; name?: string; input?: BirthInput }) {
@@ -95,6 +98,7 @@ export default function TimingSection({ context, name, input }: { context: NonNu
       predictions={input ? { marks, onChange: onMarks } : undefined}
       windowActions={actions}
       calendarId={input ? birthHash(input) : undefined}
+      portrait={portrait}
     />
   );
 }

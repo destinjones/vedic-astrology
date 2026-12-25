@@ -1,9 +1,12 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { Chart, PlanetId, VargaChart } from '../types/chart';
 import type { Selection } from '../types/ui';
+import { ART, grahaArt } from '../data/art';
 import { PLANET_BY_ID } from '../data/constants';
 import { addSigns, aspectedHouses } from '../lib/astro';
+import type { Pt, Spots } from '../lib/chartLayout';
 import { useI18n } from '../i18n';
+import { GlyphPaths } from './Glyph';
 
 export interface ChartViewProps {
   chart: Chart;
@@ -26,11 +29,8 @@ export interface ChartOverlay {
   onSelect: (id: PlanetId) => void;
 }
 
-/** Houses to highlight because the hovered/selected planet aspects them */
-export function aspectTargets(varga: VargaChart, focus: PlanetId | null): Set<number> {
-  if (!focus) return new Set();
-  return new Set(aspectedHouses(focus, varga.planets[focus].house));
-}
+/** Houses to light up because the hovered or selected planet looks at them. */
+export const aspectTargets = (varga: VargaChart, focus: PlanetId | null): number[] => (focus ? aspectedHouses(focus, varga.planets[focus].house) : []);
 
 export function focusPlanet(selection: Selection | null, hover: PlanetId | null): PlanetId | null {
   return hover ?? (selection?.kind === 'planet' ? selection.id : null);
@@ -41,12 +41,12 @@ export function focusPlanet(selection: Selection | null, hover: PlanetId | null)
  * A chart takes one Tab stop. Arrow keys move between houses by where they sit on screen, so
  * "right" goes to the house drawn to the right in either style. Page Down and Page Up step through
  * the houses in number order, Home and End go to the 1st and 12th. Enter or Space opens a house.
- * Tab from a house steps through the planets in it, then out of the chart.
+ * Tab from a house steps through the planets in it, then out of the chart. The planets are drawn
+ * after the houses, not inside them, because a button may not hold other buttons.
  */
 const activate = (e: KeyboardEvent, run: () => void) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   e.preventDefault();
-  e.stopPropagation();
   run();
 };
 
@@ -101,7 +101,6 @@ export function useChartNav(centers: Record<number, [number, number]>, selection
       'data-house': house,
       onFocus: () => setCurrent(house),
       onKeyDown: (e) => {
-        if (e.target !== e.currentTarget) return; // a planet inside the house handles its own keys
         const go = (h: number | null) => {
           if (h == null) return;
           e.preventDefault();
@@ -130,103 +129,145 @@ export function houseLabel(house: number, varga: VargaChart, names: { sign: (n: 
   return parts.join(', ');
 }
 
-interface PlanetGlyphsProps extends ChartViewProps {
+/** A chart is drawn 400 units wide. */
+export const U = 400;
+export const units = ([x, y]: Pt): Pt => [x * U, y * U];
+
+/** The jewelled plate both chart styles are set in. */
+export const Plate = () => (
+  <g aria-hidden>
+    <rect width={U} height={U} fill="var(--chart-bg-b)" />
+    <image className="chart-plate" href={ART.plate} width={U} height={U} preserveAspectRatio="xMidYMid slice" />
+  </g>
+);
+
+/** The gold frame, with a stud on each corner. */
+export const Frame = () => (
+  <g className="chart-frame" pointerEvents="none" aria-hidden>
+    <rect width={U} height={U} fill="none" />
+    <rect className="is-light" width={U} height={U} fill="none" />
+    {[[0, 0], [U, 0], [0, U], [U, U]].map(([x, y]) => (
+      <g key={`${x}${y}`} transform={`translate(${x} ${y}) rotate(45)`}>
+        <rect x={-4.6} y={-4.6} width={9.2} height={9.2} />
+        <rect className="is-light" x={-2} y={-2} width={4} height={4} />
+      </g>
+    ))}
+  </g>
+);
+
+/** Rays from a planet to the houses it looks at. */
+export function Gaze({ from, to }: { from: Pt; to: Pt[] }) {
+  const [x, y] = units(from);
+  return (
+    <g className="chart-gaze" pointerEvents="none" aria-hidden key={`${x},${y}`}>
+      {to.map(units).map(([a, b]) => (
+        <g key={`${a},${b}`}>
+          <line x1={x} y1={y} x2={a} y2={b} pathLength={1} className="is-wide" />
+          <line x1={x} y1={y} x2={a} y2={b} pathLength={1} />
+          <circle cx={a} cy={b} r={3.6} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A house's sign: its number and its symbol. */
+export function SignMark({ at, sign, number = true }: { at: Pt; sign: number; number?: boolean }) {
+  const [x, y] = units(at);
+  return (
+    <g className="chart-sign" aria-hidden>
+      {number && <text x={x - 1.5} y={y + 4} textAnchor="end" className="chart-signnum">{sign}</text>}
+      <g transform={`translate(${number ? x + 1.5 : x - 6.5} ${y - 6.5}) scale(0.13)`}><GlyphPaths sign={sign} /></g>
+    </g>
+  );
+}
+
+/** The ascendant, with its degree. */
+export function AscMark({ x, y, focusable, chart, varga, selection, onSelect }: { x: number; y: number; focusable: boolean } & Pick<ChartViewProps, 'chart' | 'varga' | 'selection' | 'onSelect'>) {
+  const { t, v } = useI18n();
+  const deg = varga.id === 'D1' ? ` ${Math.floor(chart.ascendant.degreeInSign)}°` : '';
+  return (
+    <text x={x} y={y} textAnchor="middle" className={`chart-asc${selection?.kind === 'asc' ? ' is-selected' : ''}`}
+      tabIndex={focusable ? 0 : -1} role="button" aria-pressed={selection?.kind === 'asc'}
+      aria-label={`${t('chart.asc')}${deg}, ${t('table.ascendant')}, ${v.signs[varga.ascSign - 1]}`}
+      onKeyDown={(e) => activate(e, () => onSelect({ kind: 'asc' }))}
+      onClick={() => onSelect({ kind: 'asc' })}>
+      {t('chart.asc')}{deg}
+    </text>
+  );
+}
+
+interface PlanetMarksProps extends ChartViewProps {
   ids: PlanetId[];
-  cx: number;
-  cy: number;
-  /** max items per column */
-  perCol?: number;
-  showAsc?: boolean;
-  /** Overlay planets for this house. */
+  /** Overlay planets for this house. They come after the chart's own. */
   extra?: PlanetId[];
+  /** A place for each planet. */
+  spots: Spots;
   /** True for the house holding the chart's Tab stop: its planets are reachable with Tab. */
   focusable?: boolean;
 }
 
-/** Stack of planet labels centered at (cx, cy) */
-export function PlanetGlyphs({ ids, cx, cy, perCol = 3, chart, varga, selection, onSelect, onHoverPlanet, showAsc, extra = [], overlay, focusable = false }: PlanetGlyphsProps) {
+const isNode = (id: PlanetId) => id === 'rahu' || id === 'ketu';
+
+/** The planets of a house: a small portrait of each, its short name and its degree. */
+export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, onSelect, onHoverPlanet, overlay, focusable = false }: PlanetMarksProps) {
   const { t, v } = useI18n();
-  const own: (PlanetId | 'asc')[] = showAsc ? ['asc', ...ids] : ids;
-  const items: (PlanetId | 'asc' | `x:${PlanetId}`)[] = [...own, ...extra.map((id) => `x:${id}` as const)];
-  const cols = Math.ceil(items.length / perCol) || 1;
-  const rows = Math.min(items.length, perCol);
-  const lh = 16;
-  const cw = 46;
   const isD1 = varga.id === 'D1';
   const tab = focusable ? 0 : -1;
+  const s = spots.scale;
+  const r = 13.2 * s;
+  const own = ids.map((id) => ({ id, over: false }));
+  const guests = overlay ? extra.map((id) => ({ id, over: true })) : [];
   return (
-    <g>
-      {items.map((id, i) => {
-        const col = Math.floor(i / perCol);
-        const row = i % perCol;
-        const x = cx + (col - (cols - 1) / 2) * cw;
-        const y = cy + (row - (rows - 1) / 2) * lh + 4;
-        if (id === 'asc') {
-          return (
-            <text key="asc" x={x} y={y} textAnchor="middle" className="chart-asc"
-              tabIndex={tab} role="button" aria-pressed={selection?.kind === 'asc'}
-              aria-label={`${t('table.ascendant')}${isD1 ? ` ${Math.floor(chart.ascendant.degreeInSign)}°` : ''}, ${v.signs[varga.ascSign - 1]}`}
-              onKeyDown={(e) => activate(e, () => onSelect({ kind: 'asc' }))}
-              onClick={(e) => { e.stopPropagation(); onSelect({ kind: 'asc' }); }}>
-              {t('chart.asc')}{isD1 ? ` ${Math.floor(chart.ascendant.degreeInSign)}°` : ''}
-            </text>
-          );
-        }
-        if (id.startsWith('x:') && overlay) {
-          const oid = id.slice(2) as PlanetId;
-          const oinfo = PLANET_BY_ID[oid];
-          const opos = overlay.chart.planets.find((p) => p.id === oid)!;
-          return (
-            <text key={id} x={x} y={y} textAnchor="middle" fill={oinfo.color}
-              className={`chart-planet is-overlay${overlay.selected === oid ? ' is-selected' : ''}`}
-              tabIndex={tab} role="button" aria-pressed={overlay.selected === oid}
-              aria-label={`${overlay.label}'s ${oinfo.name}, ${Math.floor(opos.degreeInSign)}°${opos.retrograde && oid !== 'rahu' && oid !== 'ketu' ? ', retrograde' : ''}`}
-              onKeyDown={(e) => activate(e, () => overlay.onSelect(oid))}
-              onClick={(e) => { e.stopPropagation(); overlay.onSelect(oid); }}>
-              <title>{`${overlay.label}'s ${oinfo.name}${opos.retrograde && oid !== 'rahu' && oid !== 'ketu' ? ' (retrograde)' : ''}`}</title>
-              {oinfo.abbr}
-              <tspan className="chart-deg"> {Math.floor(opos.degreeInSign)}°</tspan>
-            </text>
-          );
-        }
-        if (id.startsWith('x:')) return null;
-        const pid = id as PlanetId;
-        const info = PLANET_BY_ID[pid];
-        const pos = chart.planets.find((p) => p.id === pid)!;
-        const selected = selection?.kind === 'planet' && selection.id === pid;
+    <>
+      {[...own, ...guests].map(({ id, over }, i) => {
+        const [x, y] = units(spots.at[i]);
+        const pos = (over ? overlay!.chart : chart).planets.find((p) => p.id === id)!;
+        const retro = pos.retrograde && !isNode(id);
+        const combust = !over && pos.combust;
+        const selected = over ? overlay!.selected === id : selection?.kind === 'planet' && selection.id === id;
+        const open = () => (over ? overlay!.onSelect(id) : onSelect({ kind: 'planet', id }));
+        const name = over ? `${overlay!.label}'s ${PLANET_BY_ID[id].name}` : v.planets[id].name;
+        const deg = isD1 || over ? `${Math.floor(pos.degreeInSign)}°` : '';
+        const full = `${name}${retro ? t('chart.retrogradeSuffix') : ''}${combust ? t('chart.combustSuffix') : ''}`;
+        // the letters beside the portrait are part of the name too, for people who speak to their computer
+        const seen = [v.planets[id].short, deg, retro && t('chart.retroFlag'), combust && t('chart.combustFlag')].filter(Boolean).join(' ');
+        const label = [full, seen, !over && v.signs[varga.planets[id].sign - 1]].filter(Boolean).join(', ');
         return (
-          <text
-            key={id}
-            x={x}
-            y={y}
-            textAnchor="middle"
-            fill={info.color}
-            className={`chart-planet${selected ? ' is-selected' : ''}`}
-            tabIndex={tab}
-            role="button"
-            aria-pressed={selected}
-            aria-label={[
-              v.planets[pid].name,
-              v.signs[varga.planets[pid].sign - 1],
-              isD1 ? `${Math.floor(pos.degreeInSign)}°` : '',
-              pos.retrograde && pid !== 'rahu' && pid !== 'ketu' ? t('table.retrograde') : '',
-              pos.combust ? t('table.combust') : '',
-            ].filter(Boolean).join(', ')}
-            onKeyDown={(e) => activate(e, () => onSelect({ kind: 'planet', id: pid }))}
-            onFocus={() => onHoverPlanet(pid)}
-            onBlur={() => onHoverPlanet(null)}
-            onMouseEnter={() => onHoverPlanet(pid)}
-            onMouseLeave={() => onHoverPlanet(null)}
-            onClick={(e) => { e.stopPropagation(); onSelect({ kind: 'planet', id: pid }); }}
-          >
-            <title>{`${v.planets[pid].name}${pos.retrograde ? t('chart.retrogradeSuffix') : ''}${pos.combust ? t('chart.combustSuffix') : ''}`}</title>
-            {v.planets[pid].short}
-            {isD1 && <tspan className="chart-deg"> {Math.floor(pos.degreeInSign)}°</tspan>}
-            {pos.retrograde && pid !== 'rahu' && pid !== 'ketu' && <tspan className="chart-flag" dy={-5}>{t('chart.retroFlag')}</tspan>}
-            {pos.combust && <tspan className="chart-flag" dy={pos.retrograde && pid !== 'rahu' && pid !== 'ketu' ? 0 : -5}>{t('chart.combustFlag')}</tspan>}
-          </text>
+          <g key={`${over}${id}`} transform={`translate(${x} ${y})`}
+            className={`chart-planet${over ? ' is-overlay' : ''}${selected ? ' is-selected' : ''}`}
+            tabIndex={tab} role="button" aria-pressed={selected} aria-label={label}
+            onKeyDown={(e) => activate(e, open)}
+            onFocus={over ? undefined : () => onHoverPlanet(id)}
+            onBlur={over ? undefined : () => onHoverPlanet(null)}
+            onMouseEnter={over ? undefined : () => onHoverPlanet(id)}
+            onMouseLeave={over ? undefined : () => onHoverPlanet(null)}
+            onClick={open}>
+            <title>{`${full} `}</title>
+            <rect x={-17.6 * s} y={-19.4 * s} width={35.2 * s} height={38.8 * s} fill="transparent" />
+            <g className="chart-orb" transform={`translate(0 ${-6.6 * s})`}>
+              <g>
+                <circle r={r + 1.1} />
+                <image href={grahaArt(id).orb} x={-r} y={-r} width={2 * r} height={2 * r} />
+              </g>
+            </g>
+            <text y={17.2 * s} textAnchor="middle" className="chart-abbr" style={{ fontSize: `calc(${Math.max(10, 11.8 * s)}px * var(--chart-text))` }}>
+              {v.planets[id].short}
+              {deg && <tspan className="chart-deg" style={{ fontSize: `calc(${Math.max(7.6, 9.2 * s)}px * var(--chart-text))` }} dx={-0.8}> {deg}</tspan>}
+            </text>
+            {retro && <Flag x={r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.retroFlag')} />}
+            {combust && <Flag x={-r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.combustFlag')} hot />}
+          </g>
         );
       })}
-    </g>
+    </>
   );
 }
+
+/** A small round mark on a planet's shoulder. */
+const Flag = ({ x, y, text, hot }: { x: number; y: number; text: string; hot?: boolean }) => (
+  <g className={`chart-flag${hot ? ' is-hot' : ''}`} transform={`translate(${x} ${y})`}>
+    <circle r={5.2} />
+    <text y={2.7} textAnchor="middle"> {text}</text>
+  </g>
+);

@@ -57,34 +57,38 @@ export function PredictionLog({ chart, ephemeris, dashas, marks, onChange }: {
     <section className="vt-card" id="vt-predictions">
       <h2>Did it happen?</h2>
       <p className="vt-sub">Mark past windows as delivered or not, and see how often each rule behind them has been right for you. Saved in this browser only.</p>
-      <div className="vt-seg" role="group" aria-label="View" style={{ marginBottom: 10 }}>
-        <button aria-pressed={tab === 'windows'} onClick={() => setTab('windows')}>Past windows</button>
-        <button aria-pressed={tab === 'record'} onClick={() => setTab('record')}>Your record{marks.length ? ` (${marks.length})` : ''}</button>
-      </div>
-
-      {tab === 'windows' && (
-        <>
-          <div className="vt-spread" style={{ marginBottom: 8 }}>
+      <div className="vt-row" style={{ marginBottom: 12 }}>
+        <div className="vt-seg" role="group" aria-label="View">
+          <button aria-pressed={tab === 'windows'} onClick={() => setTab('windows')}>Past windows</button>
+          <button aria-pressed={tab === 'record'} onClick={() => setTab('record')}>Your record{marks.length ? ` (${marks.length})` : ''}</button>
+        </div>
+        {tab === 'windows' && (
+          <>
             <div className="vt-seg" role="group" aria-label="How far back">
               {SPANS.map((s) => <button key={s.years} aria-pressed={years === s.years} onClick={() => { setYears(s.years); setShown(PAGE); }}>{s.label}</button>)}
             </div>
             <label className="vt-check"><input type="checkbox" checked={filter === 'open'} onChange={(e) => setFilter(e.target.checked ? 'open' : 'all')} /> Hide marked</label>
-          </div>
+          </>
+        )}
+      </div>
+
+      {tab === 'windows' && (
+        <>
           {!windows && <p className="vt-muted">Working out the past windows…</p>}
           {windows && !list.length && <p className="vt-muted">{windows.length ? 'Every window in this span is marked. Try a longer span.' : 'No windows stand out in this span.'}</p>}
-          <div className="vt-list">
+          <div className="vt-cards">
             {list.slice(0, shown).map((w) => {
               const m = byId.get(windowId(w));
               return (
-                <div key={windowId(w)} className="vt-item" style={{ cursor: 'default' }}>
+                <div key={windowId(w)} className={`vt-item is-still is-${w.tone}`}>
                   <div className="vt-spread">
-                    <span className="t">{w.tone === 'favourable' ? '▲' : '▼'} {fmtRange(w.start, w.end)}</span>
-                    <span className="vt-score">{signed(w.average)}</span>
+                    <span className="t">{fmtRange(w.start, w.end)}</span>
+                    <span className={`vt-points ${w.tone === 'favourable' ? 'is-good' : 'is-bad'}`}>{w.tone === 'favourable' ? '▲' : '▼'} {signed(w.average)}</span>
                   </div>
                   <div className="d">{w.dashaPath.join(' – ')} dasha · {w.tone === 'favourable' ? 'expected to go well' : 'expected to be hard going'}</div>
                   <div className="vt-row" style={{ marginTop: 6 }} role="group" aria-label={`Outcome for ${fmtRange(w.start, w.end)}`}>
-                    <button className="vt-chip vt-chip-btn" aria-pressed={m?.outcome === 'happened'} style={m?.outcome === 'happened' ? { background: 'var(--good)', color: '#fff' } : undefined} onClick={() => mark(w, m?.outcome === 'happened' ? null : 'happened')}>✓ Happened</button>
-                    <button className="vt-chip vt-chip-btn" aria-pressed={m?.outcome === 'didnt'} style={m?.outcome === 'didnt' ? { background: 'var(--bad)', color: '#fff' } : undefined} onClick={() => mark(w, m?.outcome === 'didnt' ? null : 'didnt')}>✕ Didn’t</button>
+                    <button className="vt-chip vt-chip-btn is-yes" aria-pressed={m?.outcome === 'happened'} onClick={() => mark(w, m?.outcome === 'happened' ? null : 'happened')}>✓ Happened</button>
+                    <button className="vt-chip vt-chip-btn is-no" aria-pressed={m?.outcome === 'didnt'} onClick={() => mark(w, m?.outcome === 'didnt' ? null : 'didnt')}>✕ Didn’t</button>
                   </div>
                 </div>
               );
@@ -107,7 +111,7 @@ function Record({ record, onClear }: { record: ReturnType<typeof predictionRecor
     <>
       <p style={{ margin: '0 0 6px' }}><b>{record.hits} of {record.total}</b> marked windows delivered ({pct(record.rate)}).</p>
       <p className="vt-sub">{toneLine(record.favourable, '▲ favourable')} · {toneLine(record.challenging, '▼ challenging')}</p>
-      <div className="vt-scroll">
+      <div className="vt-scroll" tabIndex={0} role="region" aria-label="Hit rate of each rule">
         <table className="vt-table">
           <thead><tr><th>Rule</th><th>Hits</th><th>Rate</th><th title="90% Wilson interval: with few marks it is wide">Likely range</th></tr></thead>
           <tbody>{record.rules.map((r) => <RuleRow key={r.rule.key} r={r} base={record.rate} />)}</tbody>
@@ -126,7 +130,7 @@ function RuleRow({ r, base }: { r: RuleRecord; base: number }) {
     <tr style={thin ? { opacity: 0.7 } : undefined}>
       <td>{r.rule.label} <span className="vt-muted" style={{ fontSize: 11 }}>{r.rule.family}</span></td>
       <td className="vt-score">{r.hits}/{r.n}</td>
-      <td className="vt-score" style={{ color: better ? 'var(--good)' : worse ? 'var(--bad)' : undefined, fontWeight: better || worse ? 650 : undefined }}>{pct(r.rate)}</td>
+      <td className="vt-score" style={{ color: better ? 'var(--good-ink)' : worse ? 'var(--bad-ink)' : undefined, fontWeight: better || worse ? 650 : undefined }}>{pct(r.rate)}</td>
       <td className="vt-score vt-muted">{pct(r.low)}–{pct(r.high)}</td>
     </tr>
   );

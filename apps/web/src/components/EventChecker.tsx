@@ -6,6 +6,7 @@ import {
 import { lifeEventContext } from '@vedic/timing/engine';
 import type { BirthInput, Chart } from '../types/chart';
 import { newEventId, sortEvents } from '../lib/lifeEvents';
+import { Medal, NamedOrb } from './Orb';
 
 type Ctx = ReturnType<typeof lifeEventContext>;
 
@@ -168,7 +169,7 @@ function EventRow({ check: c, open, onToggle, onEdit, onRemove }: { check: Event
           {c.event.title && <small className="muted"> · {c.signification.label}</small>}
           <small className="muted"> · age {Math.floor(c.age)}</small>
         </span>
-        <span className="ev-chain muted">{vim?.chain.slice(0, 3).map((p) => p.name).join(' – ')}</span>
+        <span className="ev-chain muted"><span className="yd-orbs">{vim?.chain.slice(0, 3).map((p) => <NamedOrb key={p.level} name={p.lord} size={26} />)}</span>{vim?.chain.slice(0, 3).map((p) => p.name).join(' – ')}</span>
         <span className={`ev-fit fit-${c.fitLabel}`} title={c.percentile !== null ? `Lines up better than ${c.percentile}% of the months in this life` : undefined}>
           {FIT_TEXT[c.fitLabel]}{c.percentile !== null && c.fitLabel !== 'weak' && <small> · top {Math.max(1, 100 - c.percentile)}%</small>}
         </span>
@@ -200,7 +201,7 @@ function EventRow({ check: c, open, onToggle, onEdit, onRemove }: { check: Event
               <tbody>
                 {c.transits.map((t) => (
                   <tr key={t.planet} className={`rel-${t.check.relevance}`}>
-                    <td><b>{t.planet}</b>{t.retrograde && <sup title="retrograde"> R</sup>}</td>
+                    <td><NamedOrb name={t.planet} size={24} /> <b>{t.planet}</b>{t.retrograde && <sup title="retrograde"> R</sup>}</td>
                     <td>{signName(t.sign)}</td>
                     <td>{ordinal(t.houseFromLagna)}</td>
                     <td>{ordinal(t.houseFromMoon)}{t.favourableFromMoon ? <span className="good" title="favourable from the Moon (gochara)"> ✓</span> : ''}</td>
@@ -241,6 +242,7 @@ function EventRow({ check: c, open, onToggle, onEdit, onRemove }: { check: Event
 function PeriodChip({ p }: { p: ActivePeriod }) {
   return (
     <div className={`ev-period rel-${p.check.relevance}`}>
+      {p.sign !== undefined ? <Medal sign={p.sign + 1} size={40} /> : <NamedOrb name={p.lord} size={40} />}
       <small>{p.levelName}</small>
       <b>{p.name}{p.sign !== undefined && p.name !== signName(p.sign) ? ` (${signName(p.sign)})` : ''}{p.name !== p.lord && p.sign === undefined ? ` · ${p.lord}` : ''}</b>
       <span className="ev-rel">{REL_LABEL[p.check.relevance]}</span>

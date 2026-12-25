@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MAX_TABS, type Tab } from '../lib/tabs';
+import { Icon } from './Icon';
 
 interface Props {
   tabs: Tab[];
@@ -54,14 +55,14 @@ export function TabBar({ tabs, activeId, busy, onSelect, onNew, onClose, onRenam
                 </button>
               )}
               {active && renaming !== t.id && (
-                <button className="tab-x" onClick={() => startRename(t)} aria-label={`Rename ${t.label}`} title="Rename">✎</button>
+                <button className="tab-x" onClick={() => startRename(t)} aria-label={`Rename ${t.label}`} title="Rename"><Icon name="edit" /></button>
               )}
-              <button className="tab-x" onClick={() => onClose(t.id)} aria-label={`Close ${t.label}`} title="Close tab">✕</button>
+              <button className="tab-x" onClick={() => onClose(t.id)} aria-label={`Close ${t.label}`} title="Close tab"><Icon name="close" /></button>
             </div>
           );
         })}
       </div>
-      <button className="tab-new" onClick={onNew} disabled={tabs.length >= MAX_TABS} title="New chart in a new tab">＋ New</button>
+      <button className="tab-new" onClick={onNew} disabled={tabs.length >= MAX_TABS} title="New chart in a new tab"><Icon name="plus" /> New</button>
     </nav>
   );
 }

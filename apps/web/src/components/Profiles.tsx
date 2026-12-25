@@ -3,6 +3,8 @@ import type { BirthInput } from '../types/chart';
 import { sameBirth, shareUrl, type Profile } from '../lib/profiles';
 import type { Tab } from '../lib/tabs';
 import { DataTools } from './DataTools';
+import { Icon } from './Icon';
+import { SignMedal } from './SignMedal';
 
 const fmtDate = (d: string) => {
   const [y, m, day] = d.split('-').map(Number);
@@ -61,6 +63,7 @@ export function SavedCharts({ profiles, current, busy, onOpen, onEdit, onDelete,
             return (
               <li key={p.id} className={isCurrent ? 'is-current' : ''}>
                 <button type="button" className="saved-open" disabled={busy} onClick={() => onOpen(p)} title={`Open ${p.label}'s chart`}>
+                  <SignMedal input={p.input} size={38} />
                   <b>{p.label}</b>
                   <small className="muted">{fmtDate(p.input.date)} · {p.input.time.slice(0, 5)} · {p.input.place}</small>
                 </button>
@@ -87,6 +90,7 @@ export function SavedCharts({ profiles, current, busy, onOpen, onEdit, onDelete,
             {closed.map((t) => (
               <li key={t.id}>
                 <button type="button" className="saved-open" disabled={busy} onClick={() => onReopen(t)} title={`Reopen ${t.label}`}>
+                  <SignMedal input={t.input} size={38} />
                   <b>{t.label}</b>
                   <small className="muted">
                     {t.input ? `${fmtDate(t.input.date)} · ${t.input.place}` : 'No chart'}
@@ -170,12 +174,12 @@ export function ChartActions({ input, profiles, onSave, onShowSaved, famousId, o
   return (
     <div className="chart-actions" ref={boxRef}>
       <button className="btn-ghost" onClick={onShowSaved}>
-        Saved charts{profiles.length ? ` (${profiles.length})` : ''}
+        <Icon name="folder" /> Saved charts{profiles.length ? ` (${profiles.length})` : ''}
       </button>
       <button className={`btn-ghost ${saved ? 'is-saved' : ''}`} onClick={() => open('save')} aria-expanded={pop === 'save'}>
-        {saved ? '★ Saved' : '☆ Save'}
+        <Icon name="star" /> {saved ? 'Saved' : 'Save'}
       </button>
-      <button className="btn-ghost" onClick={() => open('share')} aria-expanded={pop === 'share'}>Share link</button>
+      <button className="btn-ghost" onClick={() => open('share')} aria-expanded={pop === 'share'}><Icon name="link" /> Share link</button>
 
       {pop === 'save' && (
         <form

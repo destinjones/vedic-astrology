@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Engine, GrahaId, KpChart } from '@vedic/engine';
 import { CITIES, type City } from '../data/cities';
 import { readLastChart } from '../lib/lastChart';
 import { NAKSHATRAS, PLANET_BY_ID, signInfo } from '../data/constants';
 import { searchPlaces } from '../engine';
+import { Orb } from '../components/Orb';
+import { ART, grahaArt } from '../data/art';
+import { onWheel, spread, wedge } from '../lib/chartLayout';
 
 // ------------------------------------------------------------ engine
 
@@ -22,6 +25,43 @@ export function useEngine() {
     return () => { live = false; };
   }, []);
   return { engine, error };
+}
+
+// ------------------------------------------------------------ the page of one tool
+
+/**
+ * A tool's page: its form on the left, the answer on the right, and wide results below.
+ * Until there is an answer the right side explains the method; after that the same words fold up under the form.
+ */
+export function ToolLayout({ title, form, helpTitle, help, beside, children, answer }: {
+  title: string; form: ReactNode; helpTitle: string; help: ReactNode;
+  /** goes under the form */ beside?: ReactNode;
+  /** goes on the right */ answer?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <>
+      <div className="tools-grid">
+        <div className="tools-stack">
+          <section className="card">
+            <div className="card-head"><h3>{title}</h3></div>
+            {form}
+            {answer && <details className="kp-explain"><summary>{helpTitle}</summary>{help}</details>}
+          </section>
+          {beside}
+        </div>
+        <div className="tools-stack">
+          {answer || (
+            <section className="card tools-help">
+              <div className="card-head"><h3>{helpTitle}</h3></div>
+              {help}
+            </section>
+          )}
+        </div>
+      </div>
+      {children}
+    </>
+  );
 }
 
 // ------------------------------------------------------------ places and saved birth
@@ -106,9 +146,14 @@ export function PlaceField({ label, value, onChange }: { label: string; value: P
 // ------------------------------------------------------------ formatting
 
 export const pname = (g: GrahaId) => PLANET_BY_ID[g].name;
-export function Planet({ id, short }: { id: GrahaId; short?: boolean }) {
+export function Planet({ id, short, retrograde }: { id: GrahaId; short?: boolean; retrograde?: boolean }) {
   const p = PLANET_BY_ID[id];
-  return <span className="kp-planet" style={{ '--c': p.color } as React.CSSProperties} title={p.name}><span className="kp-glyph">{p.glyph}</span>{short ? p.abbr : p.name}</span>;
+  return (
+    <span className="kp-planet" title={p.name}>
+      <Orb id={id} size={24} />{short ? p.abbr : p.name}
+      {retrograde && id !== 'rahu' && id !== 'ketu' && <small className="kp-retro" title="Retrograde">R</small>}
+    </span>
+  );
 }
 export const dms = (deg: number) => {
   let s = Math.round(deg * 3600);
@@ -118,7 +163,7 @@ export const dms = (deg: number) => {
 };
 export const signDeg = (lon: number) => {
   const sign = Math.floor(lon / 30) + 1;
-  return `${signInfo(sign).glyph} ${signInfo(sign).short} ${dms(lon - (sign - 1) * 30)}`;
+  return `${signInfo(sign).short} ${dms(lon - (sign - 1) * 30)}`;
 };
 export const nakName = (n: number) => NAKSHATRAS[n - 1].name;
 
@@ -170,7 +215,7 @@ export function KpPlanetTable({ chart }: { chart: KpChart }) {
             const p = chart.planets[g];
             return (
               <tr key={g}>
-                <td><Planet id={g} />{p.retrograde && g !== 'rahu' && g !== 'ketu' && <small className="kp-retro"> R</small>}</td>
+                <td><Planet id={g} retrograde={p.retrograde} /></td>
                 <td className="mono">{signDeg(p.longitude)}</td>
                 <td>{p.house}</td>
                 <td>{nakName(p.nakshatra)}</td>
@@ -271,53 +316,53 @@ export function RulingPlanets({ chart }: { chart: KpChart }) {
   );
 }
 
-/** A simple Placidus wheel: unequal houses drawn from the real cusps, ascendant on the left */
+/** The gold zodiac wheel with the chart's own unequal houses in its middle. The ascendant is on the left. */
 export function KpWheel({ chart, highlight }: { chart: KpChart; highlight?: number }) {
-  const size = 360, c = size / 2, R = 170, r1 = 132, r0 = 58;
-  const asc = chart.cusps[0].longitude;
-  // ascendant at 9 o'clock, zodiac counter-clockwise
-  const ang = (lon: number) => Math.PI - ((lon - asc) * Math.PI) / 180;
-  const pt = (lon: number, r: number) => [c + r * Math.cos(ang(lon)), c - r * Math.sin(ang(lon))] as const;
-  const arc = (a: number, b: number, ro: number, ri: number) => {
-    const span = ((b - a) % 360 + 360) % 360;
-    const large = span > 180 ? 1 : 0;
-    const [x1, y1] = pt(a, ro), [x2, y2] = pt(b, ro), [x3, y3] = pt(b, ri), [x4, y4] = pt(a, ri);
-    return `M${x1},${y1} A${ro},${ro} 0 ${large} 0 ${x2},${y2} L${x3},${y3} A${ri},${ri} 0 ${large} 1 ${x4},${y4} Z`;
-  };
-  // spread planets that sit close together
-  const placed = ORDER.map((g) => ({ g, lon: chart.planets[g].longitude })).sort((a, b) => a.lon - b.lon);
-  const rad: Record<string, number> = {};
-  placed.forEach((p, i) => {
-    const prev = placed[i - 1];
-    const close = prev && Math.abs(p.lon - prev.lon) < 7;
-    rad[p.g] = close && rad[prev.g] === 112 ? 90 : 112;
-  });
+  const rim = 157;
+  const k = rim / ART.radii.rim;
+  const inner = Math.min(ART.radii.rashiInner, ART.radii.nakshatraInner) * k;
+  const hub = 30;
+  const turn = chart.cusps[0].longitude - 180;
+  const polar = onWheel(turn);
+  const plate = (20.4 / 20) * rim * 2;
+  const around = spread(ORDER.map((g) => chart.planets[g].longitude), 10.8);
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="kp-wheel" role="img" aria-label="KP bhava wheel">
-      <circle cx={c} cy={c} r={R} className="kp-wheel-ring" />
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = chart.cusps[i].longitude, b = chart.cusps[(i + 1) % 12].longitude;
-        const span = ((b - a) % 360 + 360) % 360;
-        const [lx, ly] = pt(a + span / 2, (R + r1) / 2);
+    <svg viewBox="0 0 400 400" className="wheel-svg wheel-art kp-wheel" role="img" aria-label={`KP chart, ${signInfo(Math.floor(chart.cusps[0].longitude / 30) + 1).name} rising`}>
+      <g transform={`rotate(${turn} 200 200)`}>
+        <image href={ART.wheelDisc} x={200 - plate / 2} y={200 - plate / 2} width={plate} height={plate} />
+      </g>
+      <circle cx={200} cy={200} r={inner} className="kp-wheel-floor" />
+      {chart.cusps.map((c, i) => {
+        const span = (chart.cusps[(i + 1) % 12].longitude - c.longitude + 360) % 360;
+        const [x, y] = polar(c.longitude + span / 2, inner * 0.72);
         return (
-          <g key={i}>
-            <path d={arc(a, b, R, r0)} className={`kp-wheel-house ${highlight === i + 1 ? 'is-hl' : ''}`} />
-            <text x={lx} y={ly} className="kp-wheel-num" textAnchor="middle" dominantBaseline="middle">{i + 1}</text>
+          <g key={c.house}>
+            <path d={wedge(polar, c.longitude, c.longitude + span, hub, inner)} className={`kp-wheel-house${highlight === c.house ? ' is-hl' : ''}`} />
+            <text x={x} y={y} className="kp-wheel-num" textAnchor="middle" dominantBaseline="central">{c.house}</text>
           </g>
         );
       })}
-      {chart.cusps.map((cu) => {
-        const [x1, y1] = pt(cu.longitude, r0), [x2, y2] = pt(cu.longitude, R + 6);
-        return <line key={cu.house} x1={x1} y1={y1} x2={x2} y2={y2} className={cu.house % 3 === 1 ? 'kp-wheel-angle' : 'kp-wheel-cusp'} />;
+      {chart.cusps.map((c) => {
+        const [x1, y1] = polar(c.longitude, hub);
+        const [x2, y2] = polar(c.longitude, c.house % 3 === 1 ? rim + 3 : inner);
+        return <line key={c.house} x1={x1} y1={y1} x2={x2} y2={y2} className={c.house % 3 === 1 ? 'kp-wheel-angle' : 'kp-wheel-cusp'} />;
       })}
-      {ORDER.map((g) => {
-        const [x, y] = pt(chart.planets[g].longitude, rad[g]);
+      <circle cx={200} cy={200} r={hub} className="kp-wheel-hub" />
+      {ORDER.map((g, i) => {
         const p = PLANET_BY_ID[g];
-        return <text key={g} x={x} y={y} className="kp-wheel-planet" fill={p.color} textAnchor="middle" dominantBaseline="middle"><title>{p.name} {signDeg(chart.planets[g].longitude)}</title>{p.abbr}</text>;
+        const lon = chart.planets[g].longitude;
+        const [x, y] = polar(around[i], 180);
+        const r = 15;
+        return (
+          <g key={g} className="wheel-planet">
+            <path className="wheel-tie" d={`M${polar(lon, rim * 0.985)} L${polar(lon, rim * 1.035)} L${x},${y}`} />
+            <circle cx={x} cy={y} r={r + 1.2} />
+            <image href={grahaArt(g).orb} x={x - r} y={y - r} width={2 * r} height={2 * r} />
+            <text className="chart-abbr" x={x} y={y + r + 3} textAnchor="middle">{p.abbr}</text>
+            <title>{`${p.name} ${signDeg(lon)}, house ${chart.planets[g].house}`}</title>
+          </g>
+        );
       })}
-      <circle cx={c} cy={c} r={r0} className="kp-wheel-core" />
-      <text x={c} y={c - 6} textAnchor="middle" className="kp-wheel-title">KP</text>
-      <text x={c} y={c + 12} textAnchor="middle" className="kp-wheel-sub">{chart.houseSystem}</text>
     </svg>
   );
 }

@@ -16,11 +16,22 @@ import {
   COUNTRY_NAMES, birthParams, compareHash, famousCharts, parseCompareHash, parsePastedLink, sameBirth, savedCharts,
   toChartInput, type SourceChart,
 } from './sources';
+import { Glyph } from '../components/Glyph';
+import { Medal, Orb } from '../components/Orb';
+import { sceneArt, type SceneName } from '../data/art';
+import { PageBar, PageHero } from '../components/PageHead';
 
 const MAX = 4;
 const STORE_KEY = 'vedic.compare.v1';
 const LETTERS = ['A', 'B', 'C', 'D'];
 const SLOT_COLORS = ['#e8b65a', '#b48cff', '#5ec8ff', '#ff8fa3'];
+
+/** Pairs from the famous charts library to begin with. */
+const PAIRS: { ids: [string, string]; scene: SceneName; title: string; who: string }[] = [
+  { ids: ['bob-dylan', 'paul-mccartney'], scene: 'yoga', title: 'Two songwriters', who: 'Bob Dylan and Paul McCartney' },
+  { ids: ['queen-elizabeth-ii', 'king-charles-iii'], scene: 'dasha', title: 'Mother and son', who: 'Queen Elizabeth II and King Charles III' },
+  { ids: ['india-1947', 'usa-1776'], scene: 'dawn', title: 'Two nations', who: 'India in 1947 and the United States in 1776' },
+];
 
 interface Entry {
   key: string;
@@ -83,12 +94,7 @@ export default function CompareApp() {
   useEffect(() => {
     const ids = famousIds;
     if (!ids.length) return;
-    void famousCharts().then((list) => {
-      for (const id of ids) {
-        const hit = list.find((f) => f.id === `famous:${id}`);
-        if (hit) add(hit.input);
-      }
-    });
+    addFamous(ids);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -100,6 +106,12 @@ export default function CompareApp() {
       return next;
     });
   };
+  const addFamous = (ids: readonly string[]) => void famousCharts().then((list) => {
+    for (const id of ids) {
+      const hit = list.find((f) => f.id === `famous:${id}`);
+      if (hit) add(hit.input);
+    }
+  });
   const remove = (key: string) => setEntries((list) => list.filter((e) => e.key !== key));
   const move = (key: string, dir: -1 | 1) => setEntries((list) => {
     const i = list.findIndex((e) => e.key === key);
@@ -114,17 +126,22 @@ export default function CompareApp() {
 
   return (
     <div className="app compare-app">
-      <div className="starfield" aria-hidden />
-      <header className="topbar">
-        <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
-          <div>
-            <h1>Compare charts</h1>
-            <p>Side by side, and one chart read against another</p>
-          </div>
-        </a>
-        <a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Open the explorer</a>
-      </header>
+      <PageBar><a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Birth chart</a></PageBar>
+      <PageHero scene="houses" eyebrow="Side by side" title="Compare charts">
+        Put up to {MAX} charts next to each other, then lay one over another to see how two people meet.
+      </PageHero>
+
+      {entries.length === 0 && (
+        <section className="cmp-pairs" aria-label="Pairs to start with">
+          {PAIRS.map((p) => (
+            <button key={p.title} className="card cmp-pair" onClick={() => addFamous(p.ids)}>
+              <img src={sceneArt(p.scene, true)} alt="" width={800} height={500} loading="lazy" decoding="async" />
+              <b>{p.title}</b>
+              <span>{p.who}</span>
+            </button>
+          ))}
+        </section>
+      )}
 
       <section className="card cmp-picker">
         <div className="card-head">
@@ -134,10 +151,13 @@ export default function CompareApp() {
         <div className="cmp-slots">
           {entries.map((e, n) => (
             <div key={e.key} className="cmp-slot" style={{ '--slot': SLOT_COLORS[n] } as React.CSSProperties}>
-              <span className="cmp-letter">{LETTERS[n]}</span>
+              <span className="cmp-face">
+                {e.chart && <Medal sign={e.chart.ascendant.sign} size={52} />}
+                <span className="cmp-letter">{LETTERS[n]}</span>
+              </span>
               <div className="cmp-slot-text">
                 <b>{nameOf(e.input, n)}</b>
-                <small className="muted">{e.input.date} · {e.input.time} · {e.input.place}</small>
+                <small className="muted">{e.input.date} · {e.input.time}<br />{e.input.place}</small>
               </div>
               <div className="cmp-slot-actions">
                 <button className="icon-btn" aria-label={`Move ${nameOf(e.input, n)} left`} disabled={n === 0} onClick={() => move(e.key, -1)}>‹</button>
@@ -155,10 +175,6 @@ export default function CompareApp() {
         </div>
         {adding && entries.length < MAX && <AddPanel onAdd={add} taken={entries.map((e) => e.input)} />}
       </section>
-
-      {entries.length === 0 && (
-        <p className="cmp-empty muted">Pick two or more charts above: from your saved charts, the famous charts library, a share link, or new birth details.</p>
-      )}
 
       {entries.length > 0 && (
         <>
@@ -334,19 +350,21 @@ function CompareTable({ entries, vargaId, highlight }: { entries: Entry[]; varga
           <thead>
             <tr>
               <th />
-              {entries.map((e, n) => <th key={e.key} style={{ color: SLOT_COLORS[n] }}>{LETTERS[n]} · {nameOf(e.input, n)}</th>)}
+              {entries.map((e, n) => (
+                <th key={e.key} style={{ '--slot': SLOT_COLORS[n] } as React.CSSProperties}><span className="cmp-letter">{LETTERS[n]}</span> {nameOf(e.input, n)}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             <tr className={shared(ascSigns) ? 'is-shared-row' : ''}>
               <th>Lagna</th>
-              {vargas.map((v, n) => <td key={n} className={cell(v?.ascSign, ascSigns) ? 'is-shared' : ''}>{v ? `${signInfo(v.ascSign).glyph} ${signInfo(v.ascSign).name}` : '…'}</td>)}
+              {vargas.map((v, n) => <td key={n} className={cell(v?.ascSign, ascSigns) ? 'is-shared' : ''}>{v ? <><Glyph sign={v.ascSign} /> {signInfo(v.ascSign).name}</> : '…'}</td>)}
             </tr>
             {PLANETS.map((pl) => {
               const signs = vargas.map((v) => v?.planets[pl.id]?.sign);
               return (
                 <tr key={pl.id} className={`${shared(signs) ? 'is-shared-row' : ''}${highlight === pl.id ? ' is-focus' : ''}`}>
-                  <th><span className="pt-glyph" style={{ color: pl.color }}>{pl.glyph}</span>{pl.name}</th>
+                  <th><Orb id={pl.id} size={26} /> {pl.name}</th>
                   {vargas.map((v, n) => {
                     const c = charts[n];
                     if (!v || !c) return <td key={n}>…</td>;
@@ -356,9 +374,9 @@ function CompareTable({ entries, vargaId, highlight }: { entries: Entry[]; varga
                     const tone = dignityTone(dig);
                     return (
                       <td key={n} className={cell(vp.sign, signs) ? 'is-shared' : ''}>
-                        {signInfo(vp.sign).glyph} {signInfo(vp.sign).name} <span className="muted">· H{vp.house}</span>
+                        <Glyph sign={vp.sign} /> {signInfo(vp.sign).name} <span className="muted">· H{vp.house}</span>
                         {vargaId === 'D1' && <span className="muted"> · {Math.floor(pos.degreeInSign)}°</span>}
-                        {pos.retrograde && pl.id !== 'rahu' && pl.id !== 'ketu' && <span className="chart-flag"> R</span>}
+                        {pos.retrograde && pl.id !== 'rahu' && pl.id !== 'ketu' && <span className="chip cmp-dig" title="Retrograde">R</span>}
                         {(dig === 'Exalted' || dig === 'Debilitated' || dig === 'Own sign' || dig === 'Moolatrikona') && <span className={`chip chip-${tone} cmp-dig`}>{dig}</span>}
                       </td>
                     );
@@ -461,7 +479,7 @@ function SynastrySection({ entries, style }: { entries: Entry[]; style: ChartSty
               : <SouthChart chart={hc} varga={d1} selection={null} hoverPlanet={null} onSelect={noop} onHoverPlanet={noop} overlay={overlay} />}
           </div>
           <p className="legend muted">
-            <span className="cmp-key">Upright</span> {hostName}'s planets · <span className="cmp-key cmp-key-overlay">underlined</span> {guestName}'s planets. Click one of {guestName}'s planets to read it.
+            <span className="cmp-key" aria-hidden /> Gold ring: {hostName}'s planets. <span className="cmp-key cmp-key-overlay" aria-hidden /> Dashed ring: {guestName}'s planets. Click one of those to read it.
           </p>
         </div>
 
@@ -524,7 +542,7 @@ function OverlayItem({ o, active, onPick }: { o: HouseOverlay; active: boolean; 
   return (
     <li data-planet={o.planet} className={`cmp-overlay${active ? ' is-active' : ''}`}>
       <button className="cmp-overlay-head" onClick={onPick ?? (() => setOpen((x) => !x))} aria-expanded={shown}>
-        <span className="pt-glyph" style={{ color: info.color }}>{info.glyph}</span>
+        <Orb id={o.planet} size={30} />
         <b>{info.name} in the {ordinal(o.house)}</b>
         <span className={`chip chip-${TONE_CLASS[o.tone]}`}>{o.tone === 'benefic' ? 'supportive' : o.tone === 'challenging' ? 'needs care' : 'mixed'}</span>
       </button>
@@ -538,9 +556,9 @@ function ContactItem({ c }: { c: CrossContact }) {
   return (
     <li className="cmp-contact">
       <span className="cmp-contact-glyphs">
-        <span style={{ color: PLANET_BY_ID[c.a].color }}>{PLANET_BY_ID[c.a].glyph}</span>
+        <Orb id={c.a} size={30} />
         <span className="muted">{c.kind === 'conjunction' ? '☌' : c.kind === 'mutual aspect' ? '⇄' : c.from === 'a' ? '→' : '←'}</span>
-        <span style={{ color: PLANET_BY_ID[c.b].color }}>{PLANET_BY_ID[c.b].glyph}</span>
+        <Orb id={c.b} size={30} />
       </span>
       <div>
         <b>{c.title}</b> <span className={`chip chip-${TONE_CLASS[c.tone]}`}>{c.kind}</span>

@@ -11,6 +11,7 @@ import AyanamsaDiffView from './AyanamsaDiffView';
 import ChartStory from './ChartStory';
 import { RarityCard, SadeSatiCard, TodayCard } from './ForYou';
 import { CalendarFeed, PosterMaker, TimeCapsule } from './Keepsakes';
+import { CardScene } from '../components/Orb';
 import './personal.css';
 
 export type PersonalPart = 'today' | 'slider' | 'story' | 'ayanamsa' | 'keepsakes';
@@ -61,8 +62,8 @@ export default function Personal({ part, chart, report, style = 'north', onSelec
         <div className="ks-grid">
           <section className="card" id="poster"><div className="card-head"><h3>Your chart as a poster</h3></div><PosterMaker chart={chart} /></section>
           <div className="ks-col">
-            <section className="card" id="capsule"><div className="card-head"><h3>Time capsule</h3><span className="muted">seal a prediction, score it later</span></div><TimeCapsule chart={chart} /></section>
-            <section className="card" id="calendar"><div className="card-head"><h3>Panchanga in your calendar</h3></div><CalendarFeed chart={chart} /></section>
+            <section className="card" id="capsule"><CardScene name="trails" /><div className="card-head"><h3>Time capsule</h3><span className="muted">seal a prediction, score it later</span></div><TimeCapsule chart={chart} /></section>
+            <section className="card" id="calendar"><CardScene name="moons" /><div className="card-head"><h3>Panchanga in your calendar</h3></div><CalendarFeed chart={chart} /></section>
           </div>
         </div>
       );

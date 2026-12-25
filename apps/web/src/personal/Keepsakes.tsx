@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CAPSULE_SCORES, capsuleRecord, capsuleState, FEED_CITIES, openCapsule, panchangaDays, panchangaIcs, parseCapsules,
-  posterSvg, scoreCapsule, sealCapsule, untilText, verifyCapsule, type Capsule, type CapsuleScore,
+  posterSvg, scoreCapsule, sealCapsule, untilText, verifyCapsule, type Capsule, type CapsuleScore, type PosterArt,
 } from '@vedic/personal';
-import type { BirthInput, Chart } from '../types/chart';
+import type { BirthInput, Chart, PlanetId } from '../types/chart';
+import { ART, grahaArt, rashiArt } from '../data/art';
+import { selfContained } from '../export/inline';
+import { svgToPng } from '../export/raster';
+import { Icon } from '../components/Icon';
 
 function download(data: BlobPart, type: string, name: string) {
   const a = document.createElement('a');
@@ -16,27 +20,29 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 /* ---------- poster ---------- */
 
+const POSTER_ART = { sky: ART.nebula, wheel: ART.wheelDisc, planet: (id: PlanetId) => grahaArt(id).orb, sign: (n: number) => rashiArt(n, true) };
+
 export function PosterMaker({ chart }: { chart: Chart }) {
   const ec = chart.engineContext!.chart;
   const [title, setTitle] = useState(chart.input.name ?? '');
   const [birthData, setBirthData] = useState(false);
   const [degrees, setDegrees] = useState(true);
-  const svg = useMemo(() => posterSvg(ec, { title, showBirthData: birthData, showDegrees: degrees }), [ec, title, birthData, degrees]);
-  const src = useMemo(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, [svg]);
+  const [busy, setBusy] = useState(false);
+  const draw = (art: PosterArt) => posterSvg(ec, { title, showBirthData: birthData, showDegrees: degrees, art });
   const name = `${slug(title || chart.input.name || 'my')}-chart-poster`;
-  const png = () => {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = 2400; c.height = 3200;
-      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob((b) => b && download(b, 'image/png', `${name}.png`), 'image/png');
-    };
-    img.src = src;
+  const save = async (type: 'png' | 'svg') => {
+    setBusy(true);
+    const svg = draw({ ...POSTER_ART, wheel: ART.wheelTop });
+    try {
+      if (type === 'png') download(await svgToPng(svg, 2400, 3200), 'image/png', `${name}.png`);
+      else download(await selfContained(svg), 'image/svg+xml', `${name}.svg`);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <div className="ks-poster">
-      <img src={src} alt={`Generative poster drawn from this chart's planetary degrees: petals turned to the ascendant, one curve per planet and a constellation joining them.`} width={300} height={400} />
+      <div className="ks-print" role="img" aria-label="Poster drawn from this chart: a gold zodiac turned to the ascendant, the planets at their degrees and a mandala with one curve for each planet." dangerouslySetInnerHTML={{ __html: draw(POSTER_ART) }} />
       <div className="ks-form">
         <p className="muted">One poster per chart, drawn only from its own degrees. Born four minutes later, it would look different.</p>
         <label className="field"><span>Title</span><input value={title} maxLength={40} onChange={(e) => setTitle(e.target.value)} placeholder="Your name, or leave blank" /></label>
@@ -44,8 +50,8 @@ export function PosterMaker({ chart }: { chart: Chart }) {
         <label className="ks-check"><input type="checkbox" checked={birthData} onChange={(e) => setBirthData(e.target.checked)} /> Print birth date, time and place</label>
         {birthData && <p className="ks-warn">Anyone you share it with can cast your chart from this.</p>}
         <div className="ks-actions">
-          <button className="btn-primary" onClick={png}>Download PNG</button>
-          <button className="btn-ghost" onClick={() => download(svg, 'image/svg+xml', `${name}.svg`)}>SVG</button>
+          <button className="btn-primary" disabled={busy} onClick={() => void save('png')}>{busy ? 'Drawing it…' : 'Download PNG'}</button>
+          <button className="btn-ghost" disabled={busy} onClick={() => void save('svg')}>SVG</button>
         </div>
       </div>
     </div>
@@ -131,7 +137,7 @@ export function TimeCapsule({ chart }: { chart: Chart }) {
           return (
             <li key={c.id} className={`ks-item is-${state}`}>
               <div className="ks-item-head">
-                <b>{state === 'sealed' ? '🔒 Sealed' : state === 'ready' ? '🔓 Ready to open' : state === 'open' ? 'Opened' : `Scored: ${CAPSULE_SCORES[c.score!]}`}</b>
+                <b>{state === 'sealed' ? <><Icon name="lock" /> Sealed</> : state === 'ready' ? <><Icon name="unlock" /> Ready to open</> : state === 'open' ? 'Opened' : `Scored: ${CAPSULE_SCORES[c.score!]}`}</b>
                 <span className="muted">sealed {c.sealedAt.slice(0, 10)}{c.context ? `, in ${c.context}` : ''} · {state === 'sealed' ? `opens ${untilText(c.opensAt)}` : `opened ${c.openedAt?.slice(0, 10) ?? 'now'}${c.openedEarly ? ' (early)' : ''}`}</span>
                 {valid[c.id] === false && <span className="ks-warn">seal broken</span>}
               </div>

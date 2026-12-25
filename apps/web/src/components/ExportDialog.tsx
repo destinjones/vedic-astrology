@@ -8,7 +8,7 @@ import { useI18n } from '../i18n';
 import { chartSvg, type ChartLabels, type ExportTheme } from '../export/chartSvg';
 import { CARD_SIZE, shareCardSvg, shareText, type CardFormat } from '../export/shareCard';
 import { downloadBlob, shareFile, slug, svgBlob, svgToPng } from '../export/raster';
-import { withFonts } from '../export/fonts';
+import { selfContained } from '../export/inline';
 import { drawSticker, stickerPack, STICKER_ORDER } from '../export/stickers';
 import { PLANET_BY_ID, signInfo } from '../data/constants';
 
@@ -105,7 +105,7 @@ export function ExportDialog({ chart, varga, style, notes, knowledge, initialTab
               <label className="check"><input type="checkbox" checked={prefs.withNotes} disabled={!notes.length} onChange={(e) => set('withNotes', e.target.checked)} /> Include my chart notes{notes.length ? ` (${notes.length})` : ' (none yet)'}</label>
               <div className="pop-row">
                 <button className="btn-primary" disabled={!!busy} onClick={() => guard('Making PNG…', async () => { downloadBlob(await svgToPng(image.svg, image.width, image.height), `${base}.png`); setStatus('PNG downloaded.'); })}>{busy ?? 'Download PNG'}</button>
-                <button className="btn-ghost" onClick={async () => { downloadBlob(svgBlob(await withFonts(image.svg)), `${base}.svg`); setStatus('SVG downloaded.'); }}>Download SVG</button>
+                <button className="btn-ghost" onClick={async () => { downloadBlob(svgBlob(await selfContained(image.svg)), `${base}.svg`); setStatus('SVG downloaded.'); }}>Download SVG</button>
               </div>
               <button className="btn-ghost sm" onClick={() => guard('Copying…', async () => {
                 const png = await svgToPng(image.svg, image.width, image.height);
@@ -156,13 +156,13 @@ export function ExportDialog({ chart, varga, style, notes, knowledge, initialTab
   );
 }
 
-/** An object URL for an SVG with the export fonts inside, so the preview matches the download. */
+/** An object URL for an SVG with its fonts and pictures inside, so the preview matches the download. */
 function useSvgUrl(svg: string): string | undefined {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
     let live = true;
     let made: string | undefined;
-    void withFonts(svg).then((s) => { if (!live) return; made = URL.createObjectURL(svgBlob(s)); setUrl(made); });
+    void selfContained(svg).then((s) => { if (!live) return; made = URL.createObjectURL(svgBlob(s)); setUrl(made); });
     return () => { live = false; if (made) URL.revokeObjectURL(made); };
   }, [svg]);
   return url;
@@ -220,7 +220,7 @@ function StickerTab({ label, onLabel }: { label: boolean; onLabel: (b: boolean) 
 
   return (
     <div className="sticker-tab">
-      <p className="muted">The nine grahas from the app's Blender renders, cut out as 512×512 stickers for WhatsApp, Telegram and Signal. The download has PNG and WebP copies and a short how-to for each app.</p>
+      <p className="muted">The nine grahas as round 512×512 stickers for WhatsApp, Telegram and Signal. The download has PNG and WebP copies and a short how-to for each app.</p>
       <ul className="sticker-grid">
         {STICKER_ORDER.map((id) => (
           <li key={id}>

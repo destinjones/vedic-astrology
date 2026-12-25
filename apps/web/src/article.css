@@ -1,0 +1,21 @@
+/* Pages of reading: learn, how it works, privacy, credits, accuracy and limitations. */
+@import './site.css';
+@import './hero.css';
+
+.page { max-width: 1200px; margin: 0 auto; padding: 6px clamp(14px, 3.4vw, 40px) 80px; }
+
+/* what follows it */
+.page-body { margin-top: 44px; }
+.page-body > :first-child { margin-top: 0; }
+.page-body > :is(p, ul, ol) { max-width: 76ch; }
+.page-body h2 { margin: 56px 0 18px; font-size: clamp(28px, 3vw, 37px); }
+.page-body h3 { margin: 26px 0 8px; font-size: 23px; }
+.page-body li::marker { color: var(--accent); }
+.page-body .lede { font-size: 20px; line-height: 1.6; color: #e2dbf4; }
+
+/* a rule quoted from a text */
+.rule { padding: 18px 24px; border-left: 3px solid var(--accent); border-radius: 4px 16px 16px 4px; background: var(--well); font: 500 21px/1.5 var(--serif); }
+
+@media (max-width: 760px) {
+  .page-body h2 { margin-top: 44px; }
+}

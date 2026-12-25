@@ -1,0 +1,61 @@
+/* What the pages around the app share: the front page, learn, how it works, privacy and credits. */
+@import './tokens.css';
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--sans); overflow-x: hidden; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--accent); }
+a:hover { color: var(--gold-hi); }
+:is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.08; text-wrap: balance; }
+code { font-size: 0.9em; }
+.fine { font-size: 14px; color: var(--muted); }
+.eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+
+/* the painted night stays put while the page moves over it */
+.night { position: fixed; inset: 0; z-index: -2; }
+.night img { width: 100%; height: 100%; object-fit: cover; }
+.night::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 32, 0.3), rgba(10, 8, 32, 0.72)); }
+
+/* a gold rule with a diamond in it, under the main headings */
+:is(.ruled, .page-body > h2)::after { content: ''; display: block; max-width: 260px; height: 9px; margin-top: 18px; background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='9'%3E%3Cpath d='M0 4.5h59' stroke='%23ecc06c' stroke-width='2'/%3E%3Cpath d='M69.500 0 74 4.500 69.500 9 65 4.500z' fill='%23ffe9b4'/%3E%3C/svg%3E") left center / 74px 9px no-repeat,
+  linear-gradient(90deg, var(--line), transparent) 80px center / calc(100% - 80px) 1px no-repeat; }
+.ruled.is-centred::after { margin-inline: auto; background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.500 0 9 4.500 4.500 9 0 4.500z' fill='%23ffe9b4'/%3E%3C/svg%3E") center / 9px 9px no-repeat,
+  linear-gradient(90deg, transparent, var(--accent)) left center / calc(50% - 12px) 2px no-repeat, linear-gradient(90deg, var(--accent), transparent) right center / calc(50% - 12px) 2px no-repeat; }
+
+/* the bar across the top */
+.nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 24px; padding: 18px clamp(16px, 5vw, 64px); font-size: 15.5px; }
+.nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+.nav-links a { color: var(--text); text-decoration: none; opacity: 0.88; }
+.nav-links a:hover { opacity: 1; color: var(--gold-hi); }
+.wordmark { display: inline-flex; align-items: center; gap: 12px; font: 700 25px/1 var(--serif); color: var(--text); text-decoration: none; }
+.wordmark::before { content: ''; width: 44px; height: 44px; border-radius: 50%; background: url('./brand.webp') center / cover; box-shadow: 0 0 26px rgba(236, 192, 108, 0.42); }
+.nav-links a.nav-cta { padding: 9px 18px; border-radius: 11px; border: 1px solid var(--line); background: rgba(10, 6, 34, 0.55); color: var(--gold-hi); opacity: 1; }
+.nav-links a.nav-cta:hover { border-color: var(--accent); }
+
+.cta { display: inline-block; padding: 16px 32px; border-radius: 14px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 44px -10px rgba(236, 192, 108, 0.6); transition: transform 0.15s, filter 0.15s; }
+.cta:hover { color: var(--ink); transform: translateY(-2px); filter: brightness(1.06); }
+.cta.ghost { color: var(--text); background: rgba(12, 8, 40, 0.62); box-shadow: inset 0 0 0 1px var(--line); }
+.cta.ghost:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* night glass with an edge lit from above */
+.panel { background: var(--card); border: 1px solid transparent; border-radius: var(--radius); box-shadow: var(--lift); }
+
+.foot { padding: 34px clamp(16px, 5vw, 64px) 44px; border-top: 1px solid var(--line); background: rgba(8, 5, 28, 0.72); font-size: 14px; color: var(--muted); }
+.foot p, .foot nav { max-width: 90ch; margin: 0 auto 12px; text-align: center; }
+.foot b { color: var(--text); }
+
+@media (max-width: 640px) {
+  .nav { padding-block: 14px; font-size: 14.5px; }
+  .nav::after { content: ''; order: 1; flex-basis: 100%; }
+  .nav-links { display: contents; }
+  .nav-links a { order: 2; }
+  .nav-links a.nav-cta { order: 0; padding: 8px 14px; }
+  .wordmark { font-size: 21px; gap: 9px; }
+  .wordmark::before { width: 36px; height: 36px; }
+}

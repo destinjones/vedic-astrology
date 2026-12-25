@@ -2,10 +2,12 @@ import { useState } from 'react';
 import type { Chart, PlanetId } from '../types/chart';
 import type { Selection } from '../types/ui';
 import { useI18n } from '../i18n';
-import { grahaArt, nakshatraArt, rashiArt } from '../data/art';
+import { ART, grahaArt, nakshatraArt, rashiArt, sceneArt } from '../data/art';
 import { NAKSHATRAS, PLANETS, SIGNS } from '../data/constants';
 import { CHAPTER_THEME, HOUSE_AREA, ordinal, PLANET_ROLE, SIGN_TRAITS } from '../lib/plain';
 import type { ChapterId } from '../lib/chapters';
+import { NakshatraWheel } from '../components/NakshatraWheel';
+import { Orb } from '../components/Orb';
 import './overview.css';
 
 interface Props {
@@ -18,6 +20,11 @@ interface Props {
 /** Life areas shown as strength bars: the house each one reads from. */
 const AREAS: [string, number][] = [['Yourself', 1], ['Money', 2], ['Home', 4], ['Love', 7], ['Luck', 9], ['Career', 10]];
 
+const longDate = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+
 /** The first page of a chart: who you are, in plain words, with everything tappable. */
 export function Overview({ chart, onRead, onGo }: Props) {
   const { v } = useI18n();
@@ -27,6 +34,7 @@ export function Overview({ chart, onRead, onGo }: Props) {
   const picked = chart.planets.find((p) => p.id === planet)!;
   const strength = chart.engineContext?.chart.strength;
   const shad = strength && planet !== 'rahu' && planet !== 'ketu' ? strength.shadbala.planets[planet] : null;
+  const sign = (n: number) => v.signs[n - 1];
 
   const trio = [
     { key: 'asc', label: 'Rising sign', sub: 'How you meet the world', sign: chart.ascendant.sign, select: { kind: 'asc' } as Selection },
@@ -46,23 +54,38 @@ export function Overview({ chart, onRead, onGo }: Props) {
 
   return (
     <div className="ov" id="overview">
-      <section className="ov-trio" aria-label="Your three main signs">
-        {trio.map((c) => (
-          <button key={c.key} type="button" className="ov-sign" onClick={() => onRead(c.select)}>
-            <img src={rashiArt(c.sign)} alt="" width={132} height={132} />
-            <small>{c.label}</small>
-            <b>{v.signs[c.sign - 1]}</b>
-            <em>{c.sub}</em>
-            <span>{SIGN_TRAITS[c.sign - 1]}</span>
-          </button>
-        ))}
-        <button type="button" className="ov-sign ov-star" onClick={() => onRead({ kind: 'nakshatra', num: moon.nakshatra })}>
-          <img src={nakshatraArt(moon.nakshatra)} alt="" width={132} height={132} />
-          <small>Birth star</small>
-          <b>{v.nakshatras[moon.nakshatra - 1]}</b>
-          <em>Your Moon's nakshatra</em>
-          <span>{NAKSHATRAS[moon.nakshatra - 1].theme.toLowerCase()}</span>
-        </button>
+      <section className="ov-hero" aria-label="You at a glance">
+        <picture>
+          <source media="(max-width: 1100px)" srcSet={ART.birthTall} />
+          <img className="ov-hero-art" src={ART.birth} alt="" decoding="async" />
+        </picture>
+        <div className="ov-intro">
+          <small className="kicker">{longDate(chart.input.date)} · {chart.input.time.slice(0, 5)} · {chart.input.place}</small>
+          <h2>{chart.input.name ? `The sky of ${chart.input.name}` : 'The sky you were born under'}</h2>
+          <p>{sign(chart.ascendant.sign)} was rising in the east, the Moon was in {sign(moon.sign)} and the Sun in {sign(sun.sign)}. Tap anything to see what it says about you.</p>
+          <div className="ov-trio">
+            {trio.map((c) => (
+              <button key={c.key} type="button" className="ov-sign" onClick={() => onRead(c.select)}>
+                <img src={rashiArt(c.sign)} alt="" width={112} height={112} />
+                <small>{c.label}</small>
+                <b>{sign(c.sign)}</b>
+                <span>{SIGN_TRAITS[c.sign - 1]}</span>
+                <em>{c.sub}</em>
+              </button>
+            ))}
+            <button type="button" className="ov-sign ov-star" onClick={() => onRead({ kind: 'nakshatra', num: moon.nakshatra })}>
+              <img src={nakshatraArt(moon.nakshatra)} alt="" width={112} height={112} />
+              <small>Birth star</small>
+              <b>{v.nakshatras[moon.nakshatra - 1]}</b>
+              <span>{NAKSHATRAS[moon.nakshatra - 1].theme.toLowerCase()}</span>
+              <em>Your Moon's nakshatra</em>
+            </button>
+          </div>
+        </div>
+        <div className="ov-wheel">
+          <NakshatraWheel chart={chart} mode="art" selection={{ kind: 'planet', id: planet }} onHoverPlanet={() => {}}
+            onSelect={(s) => (s.kind === 'planet' ? setPlanet(s.id) : onRead(s))} />
+        </div>
       </section>
 
       <section className="card ov-planets">
@@ -71,40 +94,40 @@ export function Overview({ chart, onRead, onGo }: Props) {
           {PLANETS.map((p, i) => (
             <button key={p.id} type="button" className="ov-orb" aria-pressed={p.id === planet} onClick={() => setPlanet(p.id)}
               style={{ '--glow': grahaArt(p.id).glow, '--i': i } as React.CSSProperties}>
-              <img src={grahaArt(p.id).image} alt="" width={72} height={72} />
+              <Orb id={p.id} size={84} />
               <span>{v.planets[p.id].name}</span>
             </button>
           ))}
         </div>
         <div className="ov-story" aria-live="polite" key={planet}>
+          <img className="ov-story-art" src={grahaArt(planet).banner} alt="" decoding="async" />
           <h4>{PLANET_ROLE[planet].title}: {PLANET_ROLE[planet].about}</h4>
           <p>
-            Your {v.planets[planet].name} is in <b>{v.signs[picked.sign - 1]}</b>, so it works in a way that is {SIGN_TRAITS[picked.sign - 1]}.
+            Your {v.planets[planet].name} is in <b>{sign(picked.sign)}</b>, so it works in a way that is {SIGN_TRAITS[picked.sign - 1]}.
             It sits in your <b>{ordinal(picked.house)} house</b>, so you feel it most around {HOUSE_AREA[picked.house - 1]}.
             {picked.retrograde && planet !== 'rahu' && planet !== 'ketu' ? ' It was moving backwards when you were born, which turns its energy inward.' : ''}
           </p>
           {shad && (
             <div className="ov-meter">
               <span>Strength</span>
-              <meter min={0} max={2} low={1} optimum={2} value={Math.min(2, shad.ratio)} aria-label={`${v.planets[planet].name} strength`} />
+              <i role="img" aria-label={`${v.planets[planet].name} strength: ${Math.round(shad.ratio * 100)}% of the classical minimum`}><i style={{ width: `${Math.min(100, shad.ratio * 50)}%` }} /></i>
               <b>{shad.strong ? 'strong' : 'needs support'}</b>
-              <small className="muted">{Math.round(shad.ratio * 100)}% of the classical minimum</small>
+              <small>{Math.round(shad.ratio * 100)}% of the classical minimum</small>
             </div>
           )}
-          <button type="button" className="btn-ghost" onClick={() => onRead({ kind: 'planet', id: planet })}>Read the full reading →</button>
+          <button type="button" className="btn-primary" onClick={() => onRead({ kind: 'planet', id: planet })}>Read the full reading →</button>
         </div>
       </section>
 
       <div className="ov-pair">
         {maha && (
           <section className="card ov-now">
-            <div className="card-head"><h3>The chapter you're in</h3><span className="muted">{year(maha.start)} to {year(maha.end)}</span></div>
-            <p className="ov-big" style={{ '--glow': grahaArt(maha.lord).glow } as React.CSSProperties}>
-              <img src={grahaArt(maha.lord).image} alt="" width={64} height={64} />
-              <span>A <b>{v.planets[maha.lord].name}</b> chapter: {CHAPTER_THEME[maha.lord]}.</span>
-            </p>
+            <img className="ov-now-art" src={grahaArt(maha.lord).banner} alt="" loading="lazy" decoding="async" />
+            <div className="card-head"><h3>The chapter you're in</h3></div>
+            <p className="ov-big">A <b>{v.planets[maha.lord].name}</b> chapter: {CHAPTER_THEME[maha.lord]}.</p>
             <div className="ov-progress" role="progressbar" aria-label="How far through this chapter you are" aria-valuenow={Math.round(done)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${done}%` }} /></div>
-            {antar && <p className="muted">Right now, inside it: a {v.planets[antar.lord].name} sub-chapter about {CHAPTER_THEME[antar.lord]}, until {year(antar.end)}.</p>}
+            <p className="ov-years"><span>{year(maha.start)}</span><span>{Math.round(done)}% through</span><span>{year(maha.end)}</span></p>
+            {antar && <p className="ov-sub"><Orb id={antar.lord} size={34} /> <span>Right now, inside it: a {v.planets[antar.lord].name} sub-chapter about {CHAPTER_THEME[antar.lord]}, until {year(antar.end)}.</span></p>}
             <button type="button" className="btn-ghost" onClick={() => onGo('timing')}>See your good and hard times →</button>
           </section>
         )}
@@ -116,7 +139,7 @@ export function Overview({ chart, onRead, onGo }: Props) {
                 title={`${ordinal(b.rank)} strongest of your twelve houses. Tap to read about the ${ordinal(b.house)} house.`}>
                 <span>{b.label}</span>
                 <i><i style={{ width: `${((13 - b.rank) / 12) * 100}%` }} /></i>
-                <small>#{b.rank} of 12</small>
+                <small>{ordinal(b.rank)} of 12</small>
               </button>
             ))}
             <p className="muted">Of these six, <b>{best.label.toLowerCase()}</b> has the strongest house behind it.</p>
@@ -125,9 +148,17 @@ export function Overview({ chart, onRead, onGo }: Props) {
       </div>
 
       <section className="ov-next" aria-label="Where to go next">
-        <button type="button" onClick={() => onGo('play')}><b>Play with your sky</b><span>Quiz yourself, move your birth time, fly through 3D planets</span></button>
-        <button type="button" onClick={() => onGo('timing')}><b>See your timeline</b><span>Good years, hard years and every retrograde</span></button>
-        <button type="button" onClick={() => onRead({ kind: 'asc' })}><b>Explore the chart</b><span>All {SIGNS.length} houses and 16 divisional charts</span></button>
+        {([
+          ['parade', 'Play with your sky', 'Quiz yourself, move your birth time, fly through 3D planets', () => onGo('play')],
+          ['dasha', 'See your timeline', 'Good years, hard years and every retrograde', () => onGo('timing')],
+          ['houses', 'Explore the chart', `All ${SIGNS.length} houses and 16 divisional charts`, () => onRead({ kind: 'asc' })],
+        ] as const).map(([scene, title, text, go]) => (
+          <button key={scene} type="button" onClick={go}>
+            <img src={sceneArt(scene)} alt="" loading="lazy" decoding="async" />
+            <b>{title}</b>
+            <span>{text}</span>
+          </button>
+        ))}
       </section>
     </div>
   );

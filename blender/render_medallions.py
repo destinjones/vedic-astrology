@@ -1,92 +1,95 @@
-"""Render a gold-and-enamel medallion per rashi and nakshatra for UI cards and detail panels."""
-import math
+"""Render the medallions: struck gold and enamel, one per sign and one per nakshatra.
+
+    python render_medallions.py 640 64                   # size, samples
+    python render_medallions.py 640 64 simha,rohini      # only these
+
+A sign carries its glyph over the real stars of its constellation, on enamel in the colour of its
+element. A nakshatra carries its traditional symbol, on enamel in the colour of the planet that rules it.
+"""
+import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "paint"))
 
-import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 
-from common import (NAKSHATRAS, RASHIS, SERIF, SYMBOL, add_area_light, add_camera, add_sun_light, args, black_world,
-                    enamel_material, ensure_dir, gold_material, reset_scene, set_output, setup_cycles, slug,
-                    text_gold_material, text_mesh)  # noqa: E402
-from wheel import annulus_sector  # noqa: E402
+import coin  # noqa: E402
+from common import (NAKSHATRAS, RASHIS, ROOT, add_camera, args, ensure_dir, render_webp, reset_scene, setup_cycles,
+                    slug)  # noqa: E402
+from gold import gem, gold_and_enamel, height_mesh, star_material, studio  # noqa: E402
+from noise import lin  # noqa: E402
+from shapes import load  # noqa: E402
+
+GRID = 1000
+ZODIAC = ["Ari", "Tau", "Gem", "Cnc", "Leo", "Vir", "Lib", "Sco", "Sgr", "Cap", "Aqr", "Psc"]
+ELEMENTS = ["fire", "earth", "air", "water"]
 
 
-def blank(size, samples):
+def strike(steps, colours, seed, size, samples, path, stars=None, scale=2.95, weight=0.0):
     scene = reset_scene()
     setup_cycles(scene, size, size, samples=samples, transparent=True)
-    black_world(scene, strength=0.55, color=(0.2, 0.23, 0.42))
-    add_camera(scene, (0, 0, 20), (0, 0, 0), ortho_scale=7.1)
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.cycles.max_bounces = 6
+    add_camera(scene, (0, 0, 20), (0, 0, 0), ortho_scale=coin.SPAN)
     scene.camera.rotation_euler = (0, 0, 0)
-    add_sun_light(scene, (35, 12, 40), energy=3.2, color=(1.0, 0.95, 0.86), angle_deg=18)
-    add_area_light(scene, (-7, 6, 8), (0, 0, 0), energy=90, size=8, color=(0.72, 0.8, 1.0))
-    add_area_light(scene, (7, -6, 6), (0, 0, 0), energy=110, size=6, color=(1.0, 0.8, 0.58))
-    return scene
+    studio(scene)
 
-
-def medallion(scene, plate_color, ticks):
-    gold = gold_material("Gold")
-    soft = gold_material("GoldSoft", color="#c4913a", roughness=0.42)
-    plate = enamel_material("Plate", plate_color)
-    night = enamel_material("Night", "#090c22", roughness=0.4)
-    annulus_sector(scene, "back", 0.0001, 3.5, 0, 360, -0.3, -0.05, night, seg_per_deg=1.5)
-    annulus_sector(scene, "rim", 3.1, 3.5, 0, 360, -0.05, 0.28, gold, seg_per_deg=1.5, bevel=0.05)
-    annulus_sector(scene, "inner", 2.84, 2.94, 0, 360, -0.05, 0.16, soft, seg_per_deg=1.5, bevel=0.02)
-    annulus_sector(scene, "plate", 0.0001, 2.84, 0, 360, -0.05, 0.06, plate, seg_per_deg=1.5)
-    annulus_sector(scene, "track", 2.94, 3.1, 0, 360, -0.05, 0.02, night, seg_per_deg=1.5)
-    for i in range(ticks):
-        a = i * 360.0 / ticks
-        half = math.degrees(0.022 / 3.0)
-        annulus_sector(scene, f"tick{i}", 2.94, 3.1, a - half, a + half, -0.05, 0.14, soft)
-    return gold
-
-
-def fit_size(text, width, base, per_char=0.56):
-    return min(base, width / (per_char * max(1, len(text))))
-
-
-def render(scene, path):
-    set_output(scene, path, fmt="WEBP", quality=90, alpha=True)
-    bpy.ops.render.render(write_still=True)
-    print("RENDERED", path, flush=True)
-
-
-def rashi(i, data, out, size, samples):
-    key, name, western, glyph = data
-    scene = blank(size, samples)
-    medallion(scene, "#10204d" if i % 2 == 0 else "#172a60", 30)
-    label = text_gold_material()
-    text_mesh(scene, glyph, SYMBOL, 2.5, location=(0, 0.42, 0.06), extrude=0.05, material=label)
-    text_mesh(scene, name, SERIF, fit_size(name, 3.7, 0.62), location=(0, -1.25, 0.06), extrude=0.018, material=label)
-    text_mesh(scene, western, SERIF, 0.3, location=(0, -1.95, 0.06), extrude=0.01, material=label)
-    render(scene, os.path.join(out, f"{key}.webp"))
-
-
-def nakshatra(i, name, out, size, samples):
-    scene = blank(size, samples)
-    medallion(scene, "#1f1138" if i % 2 == 0 else "#2a1747", 27)
-    label = text_gold_material()
-    text_mesh(scene, str(i + 1), SERIF, 1.9, location=(0, 0.72, 0.06), extrude=0.05, material=label)
-    parts = name.split(" ")
-    if len(parts) == 1:
-        text_mesh(scene, name, SERIF, fit_size(name, 4.2, 0.66), location=(0, -1.1, 0.06), extrude=0.018, material=label)
-    else:
-        text_mesh(scene, parts[0], SERIF, 0.46, location=(0, -0.72, 0.06), extrude=0.016, material=label)
-        text_mesh(scene, parts[1], SERIF, fit_size(parts[1], 4.1, 0.6), location=(0, -1.45, 0.06), extrude=0.018, material=label)
-    render(scene, os.path.join(out, f"{slug(name)}.webp"))
+    c, h, gold, rr, px = coin.blank(GRID)
+    x, y = c.grid()
+    studs = []
+    if stars:
+        segs, points = stars
+        lines = np.zeros((GRID, GRID), np.uint8)
+        for seg in segs:
+            np.maximum(lines, c.stroke([seg], 0.032), out=lines)
+        on = lines > 0
+        h[on] = np.maximum(h[on], 0.03)
+        gold[on] = np.maximum(gold[on], lines[on] / 255.0 * 0.85)
+        studs = points
+    coin.emboss(c, h, gold, px, steps, 0, 0, scale, 0.34, weight)
+    h = coin.soften(h, 0.7)
+    tint = np.clip(1 - (rr / 2.45) ** 1.25, 0, 1) ** 1.15
+    tint[rr > 2.3] = 0.16
+    pattern = coin.guilloche(rr, np.arctan2(y, x), seed)
+    pattern[rr > 2.3] = 0
+    obj = height_mesh(scene, "coin", h, coin.SPAN)
+    edge, middle = (np.array(lin(v), np.float32) for v in colours)
+    obj.data.materials.append(gold_and_enamel(np.clip(gold, 0, 1), pattern, edge + (middle - edge) * tint[..., None]))
+    if studs:
+        mat = star_material()
+        for (sx, sy), mag in studs:
+            # skip stars the glyph covers
+            i, j = int((sx / coin.SPAN + 0.5) * GRID), int((0.5 - sy / coin.SPAN) * GRID)
+            if h[j, i] < 0.10:
+                gem(scene, sx, sy, 0.05, max(0.030, 0.080 - 0.011 * mag), mat)
+    render_webp(scene, path, quality=82, contrast=1.28, saturation=1.12, size=512)
 
 
 def main():
     argv = args()
-    size = int(argv[0]) if argv else 512
-    samples = int(argv[1]) if len(argv) > 1 else 96
-    r_out = ensure_dir("rashis")
-    n_out = ensure_dir("nakshatras")
-    for i, data in enumerate(RASHIS):
-        rashi(i, data, r_out, size, samples)
+    size = int(argv[0]) if argv else 640
+    samples = int(argv[1]) if len(argv) > 1 else 64
+    only = set(argv[2].split(",")) if len(argv) > 2 else None
+    symbols = load()
+    with open(os.path.join(ROOT, "packages", "sky", "src", "data", "stars.json"), encoding="utf-8") as fh:
+        sky = json.load(fh)
+    figures = {f["id"]: f for f in sky["constellations"]}
+    r_out, n_out = ensure_dir("rashis"), ensure_dir("nakshatras")
+    for i, (key, _name, _western, _glyph) in enumerate(RASHIS):
+        if only and key not in only:
+            continue
+        lines = figures[ZODIAC[i]]["lines"]
+        ends = {tuple(p) for seg in lines for p in seg}
+        near = [(s[0], s[1], s[2]) for s in sky["stars"] if any(abs(s[0] - e[0]) < 0.25 and abs(s[1] - e[1]) < 0.25 for e in ends)]
+        strike(symbols["signs"][i], coin.ELEMENT[ELEMENTS[i % 4]], i, size, samples, os.path.join(r_out, f"{key}.webp"),
+               stars=coin.constellation(lines, near, 4.2), scale=3.25, weight=0.05)
     for i, name in enumerate(NAKSHATRAS):
-        nakshatra(i, name, n_out, size, samples)
+        if only and slug(name) not in only:
+            continue
+        strike(symbols["nakshatras"][i], coin.LORD[i % 9], i, size, samples, os.path.join(n_out, f"{slug(name)}.webp"), scale=3.45)
 
 
 main()

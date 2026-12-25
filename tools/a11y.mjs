@@ -12,7 +12,11 @@ import { AxeBuilder } from '@axe-core/playwright';
 
 const BASELINE = join(dirname(fileURLToPath(import.meta.url)), 'a11y-baseline.json');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-const PAGES = ['', 'compare/', 'match/', 'family/', 'tools/', 'app/#sample'];
+const PAGES = [
+  '', 'compare/', 'match/', 'family/', 'tools/', 'app/#sample', 'study/', 'check/', 'intake/', 'embed/#famous=bob-dylan',
+  'learn/', 'learn/yogas/', 'learn/planets/saturn/', 'learn/houses/7th-house/', 'learn/glossary/',
+  'how-it-works/', 'privacy/', 'credits/', 'accuracy/', 'limitations/',
+];
 
 async function openEverySection(page) {
   await page.waitForSelector('.chapter-nav', { timeout: 60000 });
@@ -36,7 +40,8 @@ export async function checkA11y(browser, origin, base) {
   const detail = {};
   try {
     for (const p of PAGES) {
-      await page.goto(`${origin}${base}${p}`, { waitUntil: 'networkidle' });
+      await page.goto(`${origin}${base}${p}`, { waitUntil: 'networkidle', timeout: 60000 })
+        .catch((e) => { throw new Error(`${p || 'landing'}: ${e.message}`); });
       if (p.startsWith('app/')) await openEverySection(page);
       const { violations } = await new AxeBuilder({ page }).withTags(TAGS).exclude('canvas').analyze();
       for (const v of violations.filter((x) => x.impact === 'critical' || x.impact === 'serious')) {

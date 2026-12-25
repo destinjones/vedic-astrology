@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { localToUtc, panchangaAt, type Chart, type Engine, type PanchangaAt } from '@vedic/engine';
 import { PLANET_BY_ID } from '../data/constants';
+import { CardScene, MoonPhase } from './Orb';
 
 const VARA_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -75,24 +76,36 @@ export function PanchangaCard({ engine, chart }: { engine: Engine; chart: Chart 
 
   return (
     <section className="card" id="panchanga">
+      <CardScene name="moons" wide />
       <div className="card-head">
         <h3>Panchanga</h3>
         <span className="muted">tithi, vara, nakshatra, yoga and karana · times in {tz}</span>
       </div>
       <div className="pc-grid">
         <div>
-          <h4 className="sb-title">At birth</h4>
-          <p className="sb-note muted">Sunrise {fmtIn(tz, birth.sunrise, false)}, sunset {fmtIn(tz, birth.sunset, false)}. The vara is the weekday of the sunrise before birth, so a birth before dawn keeps the previous day.</p>
+          <div className="pc-head">
+            {/* a karana is six degrees of the Moon's distance from the Sun */}
+            <MoonPhase angle={(birth.karana - 0.5) * 6} />
+            <div>
+              <h4 className="sb-title">At birth</h4>
+              <p className="sb-note muted">Sunrise {fmtIn(tz, birth.sunrise, false)}, sunset {fmtIn(tz, birth.sunset, false)}. The vara is the weekday of the sunrise before birth, so a birth before dawn keeps the previous day.</p>
+            </div>
+          </div>
           <Limbs p={birth} tz={tz} />
         </div>
         <div>
-          <h4 className="sb-title">On any date</h4>
-          <div className="pc-pick">
-            <label className="field">Date <input type="date" value={when.date} onChange={(e) => setWhen({ ...when, date: e.target.value })} /></label>
-            <label className="field">Time <input type="time" value={when.time} onChange={(e) => setWhen({ ...when, time: e.target.value })} /></label>
-            <button type="button" className="btn-ghost" onClick={() => setWhen(localNow(tz))}>Now</button>
+          <div className="pc-head">
+            <MoonPhase angle={any ? (any.karana - 0.5) * 6 : 180} />
+            <div>
+              <h4 className="sb-title">On any date</h4>
+              <div className="pc-pick">
+                <label className="field">Date <input type="date" value={when.date} onChange={(e) => setWhen({ ...when, date: e.target.value })} /></label>
+                <label className="field">Time <input type="time" value={when.time} onChange={(e) => setWhen({ ...when, time: e.target.value })} /></label>
+                <button type="button" className="btn-ghost" onClick={() => setWhen(localNow(tz))}>Now</button>
+              </div>
+              <p className="sb-note muted">At {chart.meta.input.place.name ?? 'the birth place'}{any ? `. Sunrise ${fmtIn(tz, any.sunrise, false)}, sunset ${fmtIn(tz, any.sunset, false)}.` : '.'}</p>
+            </div>
           </div>
-          <p className="sb-note muted">At {chart.meta.input.place.name ?? 'the birth place'}{any ? `. Sunrise ${fmtIn(tz, any.sunrise, false)}, sunset ${fmtIn(tz, any.sunset, false)}.` : '.'}</p>
           {any ? <Limbs p={any} tz={tz} /> : <p className="muted">Enter a date to see its panchanga.</p>}
         </div>
       </div>

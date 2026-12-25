@@ -96,7 +96,7 @@ export function chartCommands(s: ChartCommandState): Command[] {
     ...PLANETS.map((p): Command => ({
       id: `planet.${p.id}`,
       group: 'Placements',
-      title: `${p.glyph} ${p.name}`,
+      title: p.name,
       hint: p.sanskrit,
       keywords: `${p.sanskrit} ${p.abbr} planet graha ${p.karaka}`,
       active: s.selection?.kind === 'planet' && s.selection.id === p.id,

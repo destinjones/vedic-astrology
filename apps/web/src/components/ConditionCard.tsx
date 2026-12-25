@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { chartFlags, computeAvasthas, computeAyurdaya, type Chart } from '@vedic/engine';
 import { PLANET_BY_ID } from '../data/constants';
+import { Orb } from './Orb';
 
 const BALADI: Record<string, string> = { bala: 'Bala · infant', kumara: 'Kumara · youth', yuva: 'Yuva · adult', vriddha: 'Vriddha · old', mrita: 'Mrita · dead' };
 const JAGRAT: Record<string, string> = { jagrat: 'Jagrat · awake', swapna: 'Swapna · dreaming', sushupti: 'Sushupti · asleep' };
@@ -44,7 +45,7 @@ export function ConditionCard({ chart }: { chart: Chart }) {
               const info = PLANET_BY_ID[a.planet];
               return (
                 <tr key={a.planet}>
-                  <th scope="row"><span className="pt-glyph" style={{ color: info.color }} aria-hidden>{info.glyph}</span>{info.name}</th>
+                  <th scope="row"><Orb id={a.planet} size={26} /> {info.name}</th>
                   <td><span className={`chip chip-${tone(a.baladiFactor)}`}>{BALADI[a.baladi]}</span></td>
                   <td><span className={`chip chip-${tone(a.jagradadiFactor)}`}>{JAGRAT[a.jagradadi]}</span></td>
                   <td>

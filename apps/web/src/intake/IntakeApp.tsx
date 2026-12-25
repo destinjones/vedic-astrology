@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { BirthInput } from '../types/chart';
 import { BirthForm } from '../components/BirthForm';
-import { ART } from '../data/art';
 import { TrustFooter } from '../trust/TrustFooter';
 import { MAX_QUESTIONS, parseRequest, replyLink, replyMessage, splitQuestions, type IntakeReply } from '../lib/intake';
+import { PageBar, PageHero } from '../components/PageHead';
 
 const BLANK: BirthInput = { name: '', date: '', time: '', place: '', latitude: NaN, longitude: NaN, timezone: '', ayanamsa: 'lahiri' };
 
@@ -39,29 +39,14 @@ export default function IntakeApp() {
 
   return (
     <div className="app intake-app">
-      <div className="backdrop backdrop-cosmos" aria-hidden style={{ '--bg-desktop': `url("${ART.cosmosDesktop}")`, '--bg-mobile': `url("${ART.cosmosMobile}")` } as React.CSSProperties} />
-      <div className="starfield" aria-hidden />
-      <header className="topbar">
-        <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
-          <div>
-            <p className="brand-title">Jyotisha Explorer</p>
-            <p>Birth details for your reading</p>
-          </div>
-        </a>
-      </header>
+      <PageBar />
+      <PageHero scene="dawn" eyebrow="Before your reading" title={req.from ? `${req.from} asked for your birth details` : 'Send your birth details to your astrologer'}>
+        {req.message && <blockquote className="intake-note">{req.message}</blockquote>}
+        Fill this in and you will get a link to send back to {astrologer}. Nothing is uploaded or stored anywhere: your answers are
+        only inside the link, and only the person you send it to can read them.
+      </PageHero>
 
       <main className="intake-page">
-        <section className="intake-hero">
-          <p className="eyebrow">Before your reading</p>
-          <h1>{req.from ? `${req.from} asked for your birth details` : 'Send your birth details to your astrologer'}</h1>
-          {req.message && <blockquote className="intake-note">{req.message}</blockquote>}
-          <p className="muted">
-            Fill this in and you will get a link to send back to {astrologer}. Nothing is uploaded or stored anywhere:
-            your answers are only inside the link, and only the person you send it to can read them.
-          </p>
-        </section>
-
         <section className="card intake-card">
           <div className="card-head"><h3>1. Your questions</h3><span className="muted">optional</span></div>
           <label className="field">

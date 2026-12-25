@@ -3,7 +3,8 @@ import {
   AREAS, AREA_LABEL, allPredictions, dueForCheck, invoiceTotals, invoicesCsv, money, newId, nextCheckIn, predictionsCsv, safeLink, score, today,
   type Business, type Invoice, type PredictionArea, type Score,
 } from '../lib/practice';
-import { downloadFile, printHtml, trackRecordHtml } from '../lib/practicePrint';
+import { downloadFile, trackRecordHtml } from '../lib/practicePrint';
+import { printHtml } from '../lib/printPage';
 import { usePractice } from '../lib/usePractice';
 import type { LogEntry, Outcome, Tab } from '../lib/tabs';
 import './practice.css';
@@ -116,7 +117,7 @@ function TrackRecord({ tabs, archived, onPatch, onOpen }: Omit<Props, 'onClose'>
         </label>
         <span className="grow" />
         <label className="small"><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} /> Client names on the printout</label>
-        <button type="button" className="btn-ghost" onClick={() => printHtml(trackRecordHtml(inArea, s, practice.business, { names }))}>Print track record</button>
+        <button type="button" className="btn-ghost" onClick={() => void printHtml(trackRecordHtml(inArea, s, practice.business, { names }))}>Print track record</button>
         <button type="button" className="btn-ghost" onClick={() => downloadFile(predictionsCsv(inArea), `predictions-${today()}.csv`, 'text/csv')}>CSV</button>
       </div>
 

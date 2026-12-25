@@ -4,30 +4,40 @@
 .jm-note { margin: 4px 0 10px; font-size: 13.5px; }
 .jm-table-wrap { overflow-x: auto; margin-top: 8px; }
 .jm-karakas tbody tr { cursor: default; }
-.jm-karakas tr.is-ak td { background: rgba(232, 182, 90, .08); }
+.jm-karakas tr.is-ak td { background: rgba(236, 192, 108, .08); }
 .jm-wrap { white-space: normal !important; min-width: 180px; }
-.jm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+.jm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 30px; align-items: start; margin-bottom: 14px; }
 @media (max-width: 860px) { .jm-split { grid-template-columns: 1fr; } }
-.jm-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, minmax(78px, auto)); gap: 4px; max-width: 440px; }
-.jm-cell { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 6px; text-align: left;
-  border: 1px solid var(--line-soft); border-radius: 8px; background: linear-gradient(135deg, var(--chart-bg-a), var(--chart-bg-b)); transition: border-color .12s, background .12s; }
-.jm-cell:hover { border-color: var(--line); }
-.jm-cell.is-lagna { border-color: var(--accent); }
-.jm-cell.is-focus { background: rgba(232, 182, 90, .2); border-color: var(--accent); }
-.jm-cell.is-aspected { background: rgba(180, 140, 255, .18); border-color: var(--accent-2); }
-.jm-sign { font-size: 11px; color: var(--muted); }
+.jm-readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 10px; align-items: start; margin-top: 12px; }
+.jm-readings .reading-block { margin: 0; }
+/* set in the same jewelled plate and gold frame as the birth chart */
+.jm-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, minmax(112px, auto)); max-width: 600px; background: #100b30 center / cover; border: 3px solid #bf8a3a; outline: 1px solid #ffe5a8; outline-offset: -2px; }
+.jm-cell { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 8px; text-align: left; color: var(--text); border: 1px solid rgba(236, 192, 108, 0.55); transition: background .15s; cursor: pointer; }
+.jm-cell:hover { background: rgba(255, 160, 100, 0.14); }
+.jm-cell.is-lagna { background: rgba(255, 150, 90, 0.13); }
+.jm-cell.is-focus { background: rgba(255, 140, 80, 0.28); }
+.jm-cell.is-aspected { background: rgba(185, 157, 255, 0.26); }
+.jm-sign { padding: 0; border: 0; background: none; font: 600 12.5px/1.4 var(--sans); text-align: left; color: var(--gold-hi); cursor: inherit; }
+.jm-sign .glyph { color: var(--accent); }
 .jm-sign em { font-style: normal; color: var(--accent); }
 .jm-padas { display: flex; flex-wrap: wrap; gap: 3px; }
-.jm-padas b { font-size: 11px; font-weight: 600; padding: 0 5px; border-radius: 5px; background: rgba(255, 255, 255, .07); }
-.jm-padas b.is-key { background: var(--accent); color: #1a1206; }
-.jm-occ { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 12.5px; font-weight: 600; margin-top: auto; }
-.jm-occ sub { font-size: 9px; font-weight: 500; color: var(--muted); margin-left: 1px; }
-.jm-center { grid-column: 2 / 4; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 8px; }
-.jm-center b { font: 600 18px var(--serif); }
-.jm-center small { color: var(--muted); font-size: 12px; }
+.jm-padas b { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background: rgba(8, 6, 26, 0.72); border: 1px solid var(--line-soft); }
+.jm-padas b.is-key { background: var(--gold); border-color: transparent; color: var(--ink); }
+.jm-occ { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: auto; font-size: 12px; font-weight: 600; line-height: 1.15; }
+.jm-occ > span { display: grid; justify-items: center; gap: 2px; text-shadow: 0 0 4px #100b30, 0 0 2px #100b30; }
+.jm-occ small { font-size: 10.5px; font-weight: 500; color: #d5cdec; }
+.jm-center { grid-column: 2 / 4; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 14px; border: 1px solid rgba(236, 192, 108, 0.55); }
+.jm-center b { font: 600 24px/1.2 var(--serif); }
+.jm-center small { color: #d5cdec; font-size: 13px; }
+@media (max-width: 520px) {
+  .jm-grid { grid-template-rows: repeat(4, minmax(92px, auto)); margin: 0 -14px; }
+  .jm-cell { padding: 5px; }
+  .jm-occ { gap: 3px 5px; }
+  .jm-occ .orb { width: 22px; height: 22px; }
+}
 .jm-padlist { margin-top: 10px; font-size: 13.5px; }
 .jm-padlist summary { cursor: pointer; color: var(--accent); }
 .jm-padlist ul { padding-left: 18px; margin: 8px 0; }
 .jm-padlist li { margin: 3px 0; }
-.jm-bar .dasha-seg span { font-size: 11px; }
+.jm-bar .dasha-seg span { font-size: 12px; }
 .jaimini .dasha-detail .reading-block { margin-bottom: 10px; }

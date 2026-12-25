@@ -55,7 +55,7 @@ export function DisplaySettings({ showChartTable = true }: { showChartTable?: bo
   return (
     <div className="display-menu" ref={wrap}>
       <button ref={button} type="button" className="btn-ghost" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)} title="Motion, contrast, text size, reading font and Sanskrit terms">
-        <span aria-hidden>Aa</span> Display
+        <span aria-hidden>Aa</span> <span className="btn-word">Display</span>
       </button>
       {open && (
         <div className="display-panel" id={panelId} role="dialog" aria-label="Display settings">

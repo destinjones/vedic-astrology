@@ -7,7 +7,8 @@ import {
   canStation, DEFAULT_YEARS, EXAMPLE_QUESTIONS, NATAL_POINTS, parseTransitQuestion, resolveQuestion, searchTransits,
 } from '../src/search';
 import { SPECIAL_ASPECTS } from '../src/classical';
-import { fmtDate, fmtRange, GLYPH } from './scale';
+import { PlanetMark } from './portrait';
+import { fmtDate, fmtRange } from './scale';
 
 type Event = 'conjunction' | 'opposition' | 'special' | 'any' | 'return' | 'sign' | 'house' | 'ingress' | 'station-r' | 'station-d';
 
@@ -146,7 +147,7 @@ export function TransitSearch({ chart, ephemeris, result, onResult, onPick, pick
         />
         <button type="submit" className="vt-btn" disabled={busy || !text.trim()}>Search</button>
       </form>
-      <div className="vt-chips" style={{ marginTop: 8 }}>
+      <div className="vt-chips">
         {EXAMPLE_QUESTIONS.slice(0, 6).map((q) => (
           <button key={q} type="button" className="vt-chip vt-chip-btn" onClick={() => ask(q)}>{q}</button>
         ))}
@@ -156,7 +157,7 @@ export function TransitSearch({ chart, ephemeris, result, onResult, onPick, pick
         <span className="vt-muted">Or build it:</span>
         <span>When does</span>
         <select aria-label="Transiting planet" value={form.planet} onChange={(e) => setPlanet(e.target.value as Planet)}>
-          {PLANETS.map((p) => <option key={p} value={p}>{GLYPH[p]} {p}</option>)}
+          {PLANETS.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
         <select aria-label="Event" value={form.event} onChange={(e) => setForm({ ...form, event: e.target.value as Event })}>
           {eventsFor(form.planet).map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
@@ -184,7 +185,7 @@ export function TransitSearch({ chart, ephemeris, result, onResult, onPick, pick
         <select aria-label="Years to search" value={form.years} onChange={(e) => setForm({ ...form, years: +e.target.value })}>
           {[...new Set([1, 2, 3, 5, 10, 20, 30, 60, DEFAULT_YEARS[form.planet], form.years])].sort((a, b) => a - b).map((y) => <option key={y} value={y}>{y} {y === 1 ? 'year' : 'years'}</option>)}
         </select>
-        <button type="submit" className="vt-btn" disabled={busy}>Find dates</button>
+        <button type="submit" className="vt-btn is-quiet" disabled={busy}>Find dates</button>
       </form>
 
       {busy && <p className="vt-muted" role="status">Searching…</p>}
@@ -201,7 +202,7 @@ export function TransitSearch({ chart, ephemeris, result, onResult, onPick, pick
             {result.hits.map((h) => (
               <button key={h.id} type="button" className="vt-item" aria-pressed={picked?.id === h.id} onClick={() => onPick(h)}>
                 <div className="vt-spread">
-                  <span className="t">{GLYPH[h.planet]} {h.title}</span>
+                  <span className="t vt-who"><PlanetMark planet={h.planet} size={26} />{h.title}</span>
                   <span className="vt-score">{fmtDate(h.date)} <span className="vt-muted" style={{ fontSize: 11 }}>{timeOf(h.date)}</span></span>
                 </div>
                 <div className="d">{h.detail}</div>

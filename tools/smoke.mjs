@@ -213,7 +213,7 @@ try {
   await page.locator('.annot-form textarea').fill('Smoke test note');
   await page.getByRole('button', { name: 'Add note' }).click();
   if ((await page.locator('#chart .annot-pin').count()) !== 1) problems.push('chart notes: the pin did not appear on the chart');
-  await page.getByRole('button', { name: /^⤓ Export$/ }).click();
+  await page.locator('#chart').getByRole('button', { name: 'Export', exact: true }).click();
   const [png] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('.export-dialog').getByRole('button', { name: 'Download PNG' }).click()]);
   const pngBytes = readFileSync(await png.path());
   if (pngBytes.subarray(1, 4).toString() !== 'PNG' || pngBytes.length < 50_000) problems.push(`chart export: PNG looks wrong (${pngBytes.length} bytes)`);
@@ -256,6 +256,7 @@ try {
   const ogJpg = await fetch(`${url}${BASE}og/indira-gandhi.jpg`);
   if (!ogJpg.ok) problems.push('link preview image og/indira-gandhi.jpg is missing');
   // axe-core on every page, with every section of the chart opened (see tools/a11y.mjs)
+  await Promise.all([page, fresh, embed].map((p) => p.close())); // an open chart would compete with it for the processor
   problems.push(...(await checkA11y(browser, url, BASE)).problems);
 } catch (e) {
   // a step that throws still reports what went wrong before it

@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AyanamsaId, Chart, PlanetId } from '@vedic/engine';
-import { ART } from '../data/art';
-import { signInfo } from '../data/constants';
+import type { AyanamsaId, Chart, GrahaId, PlanetId } from '@vedic/engine';
+import { PLANET_BY_ID, signInfo } from '../data/constants';
+import { Orb } from '../components/Orb';
 import { PlaceField, loadPlace, loadSavedBirth, useEngine, type Place } from '../tools/shared';
 import { TrustFooter } from '../trust/TrustFooter';
+import { PageBar, PageHero } from '../components/PageHead';
 
 type Body = 'asc' | PlanetId;
+/** The nine the app has portraits of; the ascendant and the outer planets have none. */
+const isGraha = (b: Body): b is GrahaId => b in PLANET_BY_ID;
 type Zodiac = 'sidereal' | 'tropical';
 type Engine = NonNullable<ReturnType<typeof useEngine>['engine']>;
 type Interop = Pick<typeof import('@vedic/engine'), 'parseLongitude' | 'parsePositionTable' | 'deltaArcminutes'>;
@@ -87,29 +90,18 @@ export default function CheckApp() {
 
   return (
     <div className="app tools-app check-app">
-      <div className="backdrop backdrop-cosmos" aria-hidden style={{ '--bg-desktop': `url("${ART.cosmosDesktop}")`, '--bg-mobile': `url("${ART.cosmosMobile}")` } as React.CSSProperties} />
-      <div className="starfield" aria-hidden />
-      <header className="topbar">
-        <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
-          <div><h1>Jyotisha Explorer</h1><p>Check us against another program</p></div>
-        </a>
-        <a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Birth chart</a>
-      </header>
+      <PageBar><a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Birth chart</a></PageBar>
+      <PageHero scene="rings" eyebrow="Check our numbers" title="Don’t take our word for it">
+        Cast the same birth in Astro.com, Jagannatha Hora, Parashara’s Light or any program you trust. Paste its positions here and
+        see how far ours are from theirs, in arc minutes. Below the table, every step of our arithmetic is shown for one planet, so
+        you can redo it by hand.
+      </PageHero>
 
       <main className="check-main">
-        <section className="card">
-          <h2 className="check-title">Don't take our word for it.</h2>
-          <p className="check-lede">
-            Cast the same birth in Astro.com, Jagannatha Hora, Parashara's Light or any program you trust. Paste its positions here and
-            see how far ours are from theirs, in arc minutes (a sixtieth of a degree). Below the table, every step of our arithmetic is
-            shown for one planet, so you can redo it by hand.
-          </p>
-        </section>
-
         <div className="tools-grid">
-          <section className="card tools-form">
-            <h3>The birth</h3>
+          <section className="card">
+            <div className="card-head"><h3>The birth</h3></div>
+            <div className="check-form">
             <label className="field"><span>Date of birth</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
             <label className="field"><span>Time of birth (local clock)</span><input type="time" step={1} value={time} onChange={(e) => setTime(e.target.value)} /></label>
             <PlaceField label="Place of birth" value={place} onChange={setPlace} />
@@ -133,6 +125,7 @@ export default function CheckApp() {
                 <option value="true">True node (Astro.com's default)</option>
               </select>
             </label>
+            </div>
             <p className="muted kp-note">
               Use the very same time, place and settings in both programs. On Astro.com, sidereal Lahiri is under
               Extended chart selection, then Zodiac and Options.
@@ -140,7 +133,7 @@ export default function CheckApp() {
           </section>
 
           <section className="card">
-            <h3>Paste from the other program</h3>
+            <div className="card-head"><h3>Paste from the other program</h3></div>
             <label className="field">
               <span>One body per line, name first</span>
               <textarea rows={7} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={'Sun        22°Cn12\'03"\nMoon       5 Sc 01\' 10"\nAscendant  Virgo 12°00\'\nTrue Node  4°Ge30\''} />
@@ -153,8 +146,8 @@ export default function CheckApp() {
           </section>
         </div>
 
-        <section className="card span-all">
-          <h3>Ours against theirs</h3>
+        <section className="card">
+          <div className="card-head"><h3>Ours against theirs</h3></div>
           {error && <p className="muted">The ephemeris did not load: {error}</p>}
           {!engine && !error && <p className="muted">Loading the Swiss Ephemeris…</p>}
           {result && (
@@ -177,7 +170,7 @@ export default function CheckApp() {
                       const v = d !== null ? verdict(d, id) : null;
                       return (
                         <tr key={id} className={focus === id ? 'is-hl' : ''}>
-                          <td><button type="button" className="text-link" onClick={() => setFocus(id)} title="Show every step for this body">{name}</button></td>
+                          <td><button type="button" className="text-link kp-planet" onClick={() => setFocus(id)} title="Show every step for this body">{isGraha(id) ? <Orb id={id} size={26} /> : <i className="check-dot" aria-hidden />}{name}</button></td>
                           <td className="mono">{signDms(o)}</td>
                           <td className="mono">{o.toFixed(4)}°</td>
                           <td>
@@ -205,8 +198,8 @@ export default function CheckApp() {
         </section>
 
         {step && (
-          <section className="card span-all">
-            <h3>Every step for the {BODIES.find((b) => b.id === focus)?.name}</h3>
+          <section className="card">
+            <div className="card-head"><h3>Every step for the {BODIES.find((b) => b.id === focus)?.name}</h3></div>
             <p className="muted">Click a body's name in the table to see its steps instead. Nothing here is rounded until the last line.</p>
             <ol className="check-steps">
               {step.map((s, i) => (

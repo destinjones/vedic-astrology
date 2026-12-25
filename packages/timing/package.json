@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./engine": "./src/adapters/engine.ts",
     "./ui": "./ui/index.ts",
+    "./ui/Dial": "./ui/Dial.tsx",
     "./ui/timing.css": "./ui/timing.css"
   },
   "scripts": {

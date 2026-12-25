@@ -1,12 +1,16 @@
-.check-main { display: grid; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 24px; }
-.check-title { margin: 0 0 8px; font: 500 34px/1.15 var(--serif); }
-.check-lede { margin: 0; max-width: 760px; color: var(--muted); }
+.check-main { display: grid; gap: 16px; margin: 16px 0 24px; }
 .check-meta { font-size: 13px; margin: 0 0 8px; }
-.check-input { width: 150px; background: rgba(11, 10, 26, .6); border: 1px solid var(--line-soft); border-radius: 8px; padding: 5px 8px; color: var(--text); }
+.check-input { width: 150px; background: var(--well); border: 1px solid var(--line-soft); border-radius: 8px; padding: 5px 8px; color: var(--text); }
 .check-input:focus { outline: none; border-color: var(--accent); }
-.check-bad { color: var(--bad); }
-.check-steps { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 10px; }
-.check-steps li { display: grid; gap: 2px; }
-.check-steps li b { font-weight: 600; }
-.check-steps li .mono { font-size: 15px; color: var(--accent); }
-@media (max-width: 760px) { .check-main .tools-grid { grid-template-columns: 1fr; } .check-title { font-size: 28px; } }
+.check-bad { color: var(--bad-ink); }
+/* the arithmetic, a card for each step */
+.check-form { display: grid; gap: 14px; }
+.check-main .field + .btn-primary { margin-top: 14px; }
+.check-dot { width: 26px; height: 26px; border-radius: 50%; border: 1px dashed #8a7fb5; }
+.check-steps { list-style: none; counter-reset: step; margin: 18px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.check-steps li { counter-increment: step; display: grid; grid-template-columns: 46px 1fr; align-content: start; gap: 2px 14px; padding: 16px 18px 16px 16px; border-radius: 16px; background: var(--well); border: 1px solid var(--line-soft); }
+.check-steps li::before { content: counter(step); grid-row: span 3; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 600 21px var(--serif); font-variant-numeric: lining-nums; color: var(--gold-hi); background: #1b1450; box-shadow: inset 0 0 0 2px var(--accent); }
+.check-steps li b { font-weight: 600; font-size: 14.5px; color: #d5cdec; }
+.check-steps li .mono { font-size: 20px; color: var(--gold-hi); }
+.check-steps li small { font-size: 13.5px; line-height: 1.45; }
+@media (max-width: 760px) { .check-main .tools-grid { grid-template-columns: 1fr; } }

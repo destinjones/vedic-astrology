@@ -3,9 +3,10 @@
 The illustrated PDF behind **Download PDF report** and **Consultation export**. It is made entirely in the browser with jsPDF, as its own lazily loaded chunk, so nothing about a person's chart leaves their machine.
 
 - `index.ts`: `generateReport(chart, options)` and `downloadReport`. Options pick the sections, add the astrologer's `brand` (name, practice, tagline, contact, logo) and, for a consultation, a personal `note`. The brand comes from the one "Your branding" setting in `src/lib/branding.ts`, which also feeds the yearly PDF (`yearTimeline.ts`) and the Life Chart Book (`book/`). A branded `ReportDoc` prints the name and contact details at the foot of every numbered page. For a consultation the astrologer's own `reading` (a title, an opening line and headed sections, written from one of their templates in `src/practice/`) is printed after the note by `sections/reading.ts`.
-- `doc.ts`: a small flow-layout layer (headings, wrapping paragraphs across pages and columns, callouts, tables, chapter openers, running heads and folios).
-- `charts.ts`: vector North and South Indian charts, the Blender wheel with each graha at its longitude, the life weather chart, dasha band and ashtakavarga bars.
-- `assets.ts`: loads the Blender art from `assets/3d` and flattens it to JPEG for the page it sits on.
+- `doc.ts`: the layout engine. Text flows down a page and through balanced columns, and pieces that belong together stay together: `columns(n, …)`, `fitted(n, gap, sizes, draw)` (the largest text that still ends on this page), `pair` (two cards of equal height), `panel`, `callout`, `twoLists`, `table`, `chapter` (a painted opener), `dropCap`. `height(draw)` measures a block without drawing it. It also draws the running heads, page numbers and the lotus that closes a chapter.
+- `charts.ts`: the pictures made from a chart, all vector over the painted plate: the North and South Indian charts, the great wheel with each graha at its longitude, the map of a planet's gaze, its line through a hundred years, the life weather, the month grid and month calendars, the dasha band, retrogrades and ashtakavarga bars. Supportive is always blue-green and demanding always terracotta, a pair that stays apart for colour-blind readers, and a word or a sign goes with the colour wherever it matters.
+- `glyph.ts`: draws the zodiac, planet and nakshatra symbols of `data/symbols.ts` as paths, so they are sharp at any size and no font has to hold them.
+- `assets.ts`: loads the art from `assets/3d` and flattens it to JPEG for the page it sits on: a scene for each chapter, a wide portrait for each planet, medallions for signs and stars, small orbs for tables. Each picture is embedded once.
 - `fonts/`: Cormorant Garamond and Inter as TTF (jsPDF embeds TrueType only), latin subsets under the SIL OFL. `fonts/indic/` holds Noto Serif and Noto Sans for Devanagari, Bengali, Gujarati, Tamil, Telugu and Kannada (two weights each, subset to the script with every layout feature kept).
 - `indic.ts`: Indian scripts. jsPDF does no shaping, so each Indic run is shaped with HarfBuzz (`harfbuzzjs`, loaded only when needed) and drawn glyph by glyph in the matching Noto face; Latin text keeps the report's own faces, so mixed lines work. `doc.ts` does this for you in `line`, `wrap` and `width`, so sections need nothing special. Fonts are fetched for the app's language and for any script in the name, place, note or brand; text in a script with no font loaded is dropped rather than printed as boxes.
 
@@ -34,8 +35,8 @@ registerReportSection({
   blurb: 'Shadbala and bhava bala scores',
   order: 810,                          // 800–899 sit after the timing chapter, before the glossary
   chapter: true,                       // gets the next roman numeral
-  render(doc, ctx, h) {
-    doc.chapter({ numeral: h.numeral, kicker: 'Strength', title: 'Planet strength', art: ctx.art.cosmos, intro: '…' });
+  async render(doc, ctx, h) {
+    doc.chapter({ numeral: h.numeral, kicker: 'Strength', title: 'Planet strength', art: await ctx.art.scene('rings'), intro: '…' });
     doc.h2('Shadbala', { toc: true });
     doc.table([...], [...]);
     ctx.glossary.set('Shadbala', '…');  // terms land in the glossary automatically

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Chart, PlanetId, VargaChart } from '../types/chart';
 import type { ChartStyle, Selection } from '../types/ui';
 import { annotationHouse, MAX_ANNOTATIONS, newAnnotationId, type Annotation, type AnnotationTarget } from '../lib/annotations';
-import { houseAnchor, pinOffset } from '../export/chartSvg';
+import { pinSpots } from '../lib/chartLayout';
 import { useI18n } from '../i18n';
 
 const PLANETS: PlanetId[] = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
@@ -23,11 +23,9 @@ export function AnnotationPins({ chart, varga, style, notes, onPick }: {
   return (
     <svg viewBox="-6 -6 412 412" className="chart-svg annot-pins" aria-hidden>
       {[...byHouse].flatMap(([h, list]) => {
-        const { pin, step } = houseAnchor(style, h, varga.ascSign);
-        const off = pinOffset(style, list.length);
+        const spots = pinSpots(style, h, varga.ascSign, list.length);
         return list.map(({ a, n }, k) => {
-          const x = pin[0] + step[0] * off(k);
-          const y = pin[1] + step[1] * off(k);
+          const [x, y] = spots[k].map((c) => c * 400);
           return (
             <g key={a.id} className="annot-pin" onClick={() => onPick(a)}>
               <title>{a.title ? `${a.title}: ${a.text}` : a.text}</title>

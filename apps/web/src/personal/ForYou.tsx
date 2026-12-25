@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { chartRarity, sadeSatiCountdown, todayBrief } from '@vedic/personal';
 import type { ChartInterpretation } from '@vedic/interpretations';
 import type { Chart } from '../types/chart';
+import { CardScene, MoonPhase } from '../components/Orb';
 
 const time = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-const PHASE_COLOR: Record<string, string> = { 'sade-sati-rising': 'var(--accent-2)', 'sade-sati-peak': 'var(--bad, #ff6b6b)', 'sade-sati-setting': 'var(--accent)' };
+const PHASE_COLOR: Record<string, string> = { 'sade-sati-rising': '#8f7be0', 'sade-sati-peak': '#ef6f4c', 'sade-sati-setting': '#e0b45a' };
 
 /** "Today for you": tithi, the Moon's star, tara bala, Chandrashtama and one line for the Moon. */
 export function TodayCard({ chart }: { chart: Chart }) {
@@ -17,11 +18,18 @@ export function TodayCard({ chart }: { chart: Chart }) {
   const paksha = b.tithi.paksha === 'shukla' ? 'Shukla' : 'Krishna';
   return (
     <section className={`card fy-card fy-today is-${b.overall}`} id="today" aria-labelledby="today-h">
+      <CardScene name="moonrise" />
       <div className="card-head">
         <h3 id="today-h">Today for {chart.input.name || 'you'}</h3>
         <span className="muted">{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       </div>
-      <p className="fy-headline">{b.headline}</p>
+      <div className="fy-sky">
+        <MoonPhase angle={(b.tithi.number - 1 + b.tithi.fraction) * 12} size={104} />
+        <div>
+          <p className="fy-headline">{b.headline}</p>
+          <p className="fy-moon">{b.moonLine}</p>
+        </div>
+      </div>
       <dl className="fy-tiles">
         <div><dt>Tithi</dt><dd>{b.tithi.number === 15 || b.tithi.number === 30 ? b.tithi.name : `${paksha} ${b.tithi.name}`}</dd></div>
         <div><dt>Moon in</dt><dd>{b.moon.nakshatraName}</dd></div>
@@ -31,7 +39,6 @@ export function TodayCard({ chart }: { chart: Chart }) {
           <dd>{b.chandrashtama.active ? 'Yes' : 'No'}</dd>
         </div>
       </dl>
-      <p className="fy-moon">{b.moonLine}</p>
       <p className="muted fy-small">
         {b.tara.text}{' '}
         {b.chandrashtama.active
@@ -51,6 +58,7 @@ export function SadeSatiCard({ chart }: { chart: Chart }) {
   const span = Date.parse(s.spell.end) - start;
   return (
     <section className={`card fy-card fy-sadesati is-${s.state}`} id="sade-sati" aria-labelledby="ss-h">
+      <CardScene name="rings" />
       <div className="card-head"><h3 id="ss-h">Sade Sati</h3><span className="muted">Saturn's 7½ years over your Moon</span></div>
       <div className="fy-count">
         <b className="mono">{s.days.toLocaleString()}</b>
@@ -82,6 +90,7 @@ export function RarityCard({ report }: { report: ChartInterpretation }) {
   const r = useMemo(() => chartRarity(report), [report]);
   return (
     <section className="card fy-card fy-rarity" id="rarity" aria-labelledby="rar-h">
+      <CardScene name="atlas" />
       <div className="card-head"><h3 id="rar-h">How rare is your chart?</h3><span className="muted">against 10,000 random charts</span></div>
       <div className="fy-count">
         <b className="mono">{r.percentile}<small>th</small></b>

@@ -367,5 +367,41 @@
   "time": "16:20",
   "place": "Paddington, London, England",
   "rodden": "A"
+ },
+ {
+  "id": "india-1947",
+  "label": "India (independence)",
+  "field": "Nation: the Indian Independence Act took effect at midnight",
+  "date": "1947-08-15",
+  "time": "00:00",
+  "place": "New Delhi, India",
+  "rodden": "AA"
+ },
+ {
+  "id": "india-republic-1950",
+  "label": "India (republic)",
+  "field": "Nation: the Constitution came into force",
+  "date": "1950-01-26",
+  "time": "10:18",
+  "place": "New Delhi, India",
+  "rodden": "B"
+ },
+ {
+  "id": "usa-1776",
+  "label": "United States (Sibly chart)",
+  "field": "Nation: the Declaration of Independence",
+  "date": "1776-07-04",
+  "time": "17:10",
+  "place": "Philadelphia, Pennsylvania, USA",
+  "rodden": "C"
+ },
+ {
+  "id": "uk-1801",
+  "label": "United Kingdom",
+  "field": "Nation: the Acts of Union 1800 took effect",
+  "date": "1801-01-01",
+  "time": "00:00",
+  "place": "London, England",
+  "rodden": "AA"
  }
 ]

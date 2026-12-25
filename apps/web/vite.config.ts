@@ -34,7 +34,7 @@ function swissEphAssets(): Plugin {
  */
 const COSMOS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../assets/3d')
 const MIME: Record<string, string> = {
-  '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.json': 'application/json',
+  '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json',
 }
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -265,7 +265,7 @@ export default defineConfig(async () => ({
       // without this the timing package's fallback ephemeris drags astronomy-engine into the first load
       treeshake: { propertyReadSideEffects: false as const },
       input: { landing: join(here, 'index.html'), app: join(here, 'app/index.html'), compare: join(here, 'compare/index.html'), match: join(here, 'match/index.html'), family: join(here, 'family/index.html'), intake: join(here, 'intake/index.html'), tools: join(here, 'tools/index.html'),
-        privacy: join(here, 'privacy/index.html'), howItWorks: join(here, 'how-it-works/index.html'), check: join(here, 'check/index.html'),
+        privacy: join(here, 'privacy/index.html'), howItWorks: join(here, 'how-it-works/index.html'), accuracy: join(here, 'accuracy/index.html'), limitations: join(here, 'limitations/index.html'), check: join(here, 'check/index.html'),
         learn: join(here, 'src/learn/style.ts'), study: join(here, 'study/index.html'), embed: join(here, 'embed/index.html'), credits: join(here, 'credits/index.html'),
       },
     },

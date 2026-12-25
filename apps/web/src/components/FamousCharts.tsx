@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
+import type { BirthInput } from '../types/chart';
 import {
   COUNTRY_NAMES, FAMOUS_CHARTS, RODDEN_MEANING, famousErrorReportUrl,
   type FamousChart, type FamousCountry, type RoddenRating,
 } from '../data/famousCharts';
 import { caseStudyFor } from '../data/caseStudies';
+import { signInfo } from '../data/constants';
+import { SignMedal, useSigns } from './SignMedal';
 import './famous.css';
 
 interface Props {
@@ -20,6 +23,11 @@ const fmtDate = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 };
+
+function SignLine({ input }: { input: BirthInput }) {
+  const signs = useSigns(input);
+  return <p className="famous-signs">{signs ? `Moon in ${signInfo(signs.moon).name} · ${signInfo(signs.rising).name} rising` : '\u00a0'}</p>;
+}
 
 export function FamousCharts({ busy, onOpen, onClose }: Props) {
   const [q, setQ] = useState('');
@@ -82,6 +90,7 @@ export function FamousCharts({ busy, onOpen, onClose }: Props) {
           {list.map((c) => (
             <li key={c.id} className="famous-item">
               <div className="famous-top">
+                <SignMedal input={c.input} size={58} />
                 <div>
                   <b className="famous-name">{c.label}{caseStudyFor(c.id) && <span className="case-badge" title="Opens with an annotated case study">Case study</span>}</b>
                   <small className="muted">{c.field} <span className="famous-asof">(as of {fmtDate(c.asOf)})</span></small>
@@ -90,6 +99,7 @@ export function FamousCharts({ busy, onOpen, onClose }: Props) {
                   {c.rodden}
                 </span>
               </div>
+              <SignLine input={c.input} />
               <p className="famous-data">
                 {fmtDate(c.input.date)} · {c.input.time}<br />
                 <span className="muted">{c.input.place}</span>

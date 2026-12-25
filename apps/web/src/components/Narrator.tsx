@@ -3,6 +3,7 @@ import type { Step } from '../lib/walkthrough';
 import type { Knowledge } from '../lib/readings';
 import { buildNarration, SPEECH_LANG, voicesFor } from '../lib/narration';
 import { useI18n } from '../i18n';
+import { Icon } from './Icon';
 
 const PREF_KEY = 'vedic.narration';
 interface Prefs { rate: number; voice: string; full: boolean }
@@ -84,9 +85,9 @@ export function Narrator({ steps, knowledge, onStep, onClose }: {
 
   return (
     <div className="narrator" role="region" aria-label="Narration">
-      <button className="btn-primary narrator-play" onClick={toggle} aria-label={state === 'playing' ? 'Pause' : 'Play'}>{state === 'playing' ? '❚❚' : '▶'}</button>
-      <button className="btn-ghost sm" onClick={() => playFrom(Math.max(0, part - 1))} disabled={part === 0} aria-label="Previous part">⏮</button>
-      <button className="btn-ghost sm" onClick={() => playFrom(part + 1)} disabled={part >= script.length - 1} aria-label="Next part">⏭</button>
+      <button className="btn-primary narrator-play" onClick={toggle} aria-label={state === 'playing' ? 'Pause' : 'Play'}><Icon name={state === 'playing' ? 'pause' : 'start'} /></button>
+      <button className="btn-ghost sm" onClick={() => playFrom(Math.max(0, part - 1))} disabled={part === 0} aria-label="Previous part"><Icon name="back" /></button>
+      <button className="btn-ghost sm" onClick={() => playFrom(part + 1)} disabled={part >= script.length - 1} aria-label="Next part"><Icon name="forward" /></button>
       <div className="narrator-now">
         <small className="muted">{state === 'done' ? 'Finished' : `Part ${part + 1} of ${script.length}`}</small>
         <b>{script[part]?.step.title}</b>

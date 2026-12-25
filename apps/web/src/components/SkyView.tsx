@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import type { Chart, PlanetId } from '../types/chart';
+import type { Vocab } from '@vedic/i18n';
+import type { Chart, PlanetId, PlanetPosition } from '../types/chart';
 import type { Selection } from '../types/ui';
-import { PLANET_BY_ID } from '../data/constants';
-import { ART, grahaArt } from '../data/art';
+import { useI18n } from '../i18n';
+import { reducedMotion, useReducedMotion } from '../lib/display';
+import { ART, grahaArt, SKY_ART } from '../data/art';
 import { fromEngine } from '../engine/adapter';
 import type { SkyCapture, SkyLabel } from '../export/skyPoster';
 import { SkyExport } from './SkyExport';
+import { aura, beam, graha, lights, onWheel, places, scatter, SIZE, studio, wheel } from './skyScene';
 
 interface Props {
   chart: Chart;
@@ -17,23 +19,9 @@ interface Props {
   onSelect: (s: Selection) => void;
 }
 
-/** Relative display size of each graha model (models are radius 1). */
-const SIZE: Record<PlanetId, number> = {
-  sun: 0.85, moon: 0.45, mars: 0.34, mercury: 0.28, jupiter: 0.62, venus: 0.38, saturn: 0.42, rahu: 0.36, ketu: 0.32,
-};
-
-/** Wheel convention: (r·cos(lon), h, −r·sin(lon)), lon in degrees */
-const onWheel = (lonDeg: number, r: number, h: number) => {
-  const a = THREE.MathUtils.degToRad(lonDeg);
-  return new THREE.Vector3(r * Math.cos(a), h, -r * Math.sin(a));
-};
-
-import { useI18n } from '../i18n';
-import { reducedMotion, useReducedMotion } from '../lib/display';
-import type { Vocab } from '@vedic/i18n';
-import type { PlanetPosition } from '../types/chart';
-
 const skyName = (v: Vocab, p: PlanetPosition) => `${v.planets[p.id].name}${p.retrograde && p.id !== 'rahu' && p.id !== 'ketu' ? ' ℞' : ''}`;
+
+const labelHeight = (id: PlanetId) => SIZE[id] * (id === 'saturn' || id === 'sun' ? 1.5 : 1.15) + 0.4;
 
 interface PlanetNode { id: PlanetId; group: THREE.Group; halo: THREE.Mesh; label: HTMLDivElement }
 
@@ -48,7 +36,7 @@ const onSphere = (lonDeg: number, latDeg: number, r: number) => {
 };
 
 /** Real stars and constellation figures on a sphere around the wheel, placed by sidereal longitude and ecliptic latitude. */
-async function buildStarSphere(ayanamsaValue: number, jdUt: number): Promise<{ group: THREE.Group; labels: CSS2DObject[] }> {
+async function buildStarSphere(ayanamsaValue: number, jdUt: number, scale: { value: number }): Promise<{ group: THREE.Group; labels: CSS2DObject[] }> {
   const { stars, constellations, starColour, ayanamsaAtJ2000 } = await import('@vedic/sky/stars');
   const ay = ayanamsaAtJ2000(ayanamsaValue, jdUt);
   const R = 140;
@@ -61,19 +49,9 @@ async function buildStarSphere(ayanamsaValue: number, jdUt: number): Promise<{ g
   list.forEach((st, i) => {
     onSphere(st.longitude, st.latitude, R).toArray(pos, i * 3);
     c.setStyle(starColour(st.bv), THREE.SRGBColorSpace).toArray(col, i * 3);
-    size[i] = Math.max(1.4, 7.5 * Math.pow(10, -0.2 * (st.magnitude + 1)) + 1.2);
+    size[i] = 14 * Math.pow(10, -0.2 * (st.magnitude + 1)) + 2.6;
   });
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setAttribute('size', new THREE.BufferAttribute(size, 1));
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, vertexColors: true,
-    uniforms: { scale: { value: Math.min(window.devicePixelRatio, 2) } },
-    vertexShader: 'attribute float size; uniform float scale; varying vec3 vColor; void main() { vColor = color; gl_PointSize = size * scale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'varying vec3 vColor; void main() { float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vColor, smoothstep(0.5, 0.05, d)); }',
-  });
-  group.add(new THREE.Points(geo, mat));
+  group.add(lights(pos, col, size, scale));
   // constellation figures
   const segs: number[] = [];
   for (const k of constellations(ay)) for (const line of k.lines) for (let i = 1; i < line.length; i++) {
@@ -81,10 +59,10 @@ async function buildStarSphere(ayanamsaValue: number, jdUt: number): Promise<{ g
   }
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
-  group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x6f7fc0, transparent: true, opacity: 0.32 })));
+  group.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x8f9cf0, transparent: true, opacity: 0.38 })));
   // the ecliptic itself, where every graha travels
   const ecl = Array.from({ length: 181 }, (_, i) => onSphere(i * 2, 0, R * 0.998));
-  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ecl), new THREE.LineBasicMaterial({ color: 0xe8b65a, transparent: true, opacity: 0.35 })));
+  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ecl), new THREE.LineBasicMaterial({ color: 0xecc06c, transparent: true, opacity: 0.45 })));
   const labels = list.filter((st) => st.name).map((st) => {
     const el = document.createElement('div');
     el.className = 'star-label';
@@ -130,6 +108,7 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
   useEffect(() => { if (calm) setSpin(false); }, [calm]);
   const controlsRef = useRef<OrbitControls | null>(null);
   const captureRef = useRef<SkyCapture | null>(null);
+  const wakeRef = useRef(() => {});
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -147,6 +126,9 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // the grahas turn but never move, so their shadows are drawn once
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
     host.appendChild(renderer.domElement);
 
     const labels = new CSS2DRenderer();
@@ -155,26 +137,34 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
-    camera.position.set(0, 13, 19);
+    camera.position.set(-2.8, 12.4, 21);
 
     const controls = new OrbitControls(camera, labels.domElement);
-    controls.target.set(0, 0.6, 0);
+    controls.target.set(0, -0.3, 0);
     controls.enableDamping = true;
     controls.minDistance = 7;
-    controls.maxDistance = 45;
+    controls.maxDistance = 70;
     controls.maxPolarAngle = Math.PI * 0.49;
     if (backdrop === 'stars') controls.maxPolarAngle = Math.PI * 0.8;
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.35;
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const sun = new THREE.PointLight(0xffe0b0, 260, 0, 1.6);
-    sun.position.set(0, 4, 0);
-    scene.add(sun);
-    const key = new THREE.DirectionalLight(0xcfd8ff, 0.9);
-    key.position.set(-8, 12, 10);
-    scene.add(key);
+    const reflections = studio(renderer);
+    scene.environment = reflections;
+    scene.environmentIntensity = 0.85;
+    // one light overhead that casts the shadows, and one over the viewer's shoulder, so nobody looks at a dark side
+    const lamp = new THREE.DirectionalLight(0xfff0d6, 1.7);
+    lamp.position.set(5, 20, 3);
+    lamp.castShadow = true;
+    lamp.shadow.mapSize.set(2048, 2048);
+    lamp.shadow.radius = 5;
+    lamp.shadow.normalBias = 0.03;
+    Object.assign(lamp.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 5, far: 32 });
+    const key = new THREE.DirectionalLight(0xfff6ea, 2.1);
+    const light = (cam: THREE.Camera) => key.position.set(-9, 8, 9).applyQuaternion(cam.quaternion);
+    scene.add(lamp, key, new THREE.AmbientLight(0x8f86ff, 0.35));
+    const starScale = { value: Math.min(window.devicePixelRatio, 2) };
 
     const resize = () => {
       const w = host.clientWidth, h = host.clientHeight;
@@ -182,110 +172,118 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       labels.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      drawn = 0;
     };
+    let drawn = 0; // when the last picture was drawn; 0 asks for a new one
+    wakeRef.current = () => { drawn = 0; };
     resize();
-    // portrait screens need the camera further back to fit the wheel
-    if (camera.aspect < 0.9) camera.position.multiplyScalar(1.45);
+    // narrow screens need the camera further back to fit the wheel
+    const fitFor = (aspect: number) => Math.max(1, 1.22 / aspect);
+    camera.position.multiplyScalar(fitFor(camera.aspect));
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
-    const loader = new GLTFLoader();
-    const texLoader = new THREE.TextureLoader();
     const spinners: THREE.Object3D[] = [];
+    let behind = () => {};
     const nodes: PlanetNode[] = [];
 
-    // lay grahas out above the rashi band; neighbours within 12° step outward/upward
-    const sorted = [...chart.planets].sort((a, b) => a.longitude - b.longitude);
-    const lane: Record<string, number> = {};
-    let prev = -99, l = 0;
-    for (const p of sorted) {
-      l = p.longitude - prev < 12 ? (l + 1) % 3 : 0;
-      lane[p.id] = l;
-      prev = p.longitude;
-    }
+    const at = places(chart.planets);
+    const sharp = renderer.capabilities.getMaxAnisotropy();
 
     (async () => {
       try {
-        const [sky, wheel] = await Promise.all([
-          backdrop === 'stars' ? Promise.resolve(new THREE.Texture()) : texLoader.loadAsync(ART.skyEquirect),
-          loader.loadAsync(ART.wheelModel),
+        const [night, disc] = await Promise.all([
+          backdrop === 'stars' ? null : new THREE.TextureLoader().loadAsync(SKY_ART.night),
+          wheel(sharp),
         ]);
         if (disposed) return;
-        sky.mapping = THREE.EquirectangularReflectionMapping;
-        sky.colorSpace = THREE.SRGBColorSpace;
-        if (backdrop === 'stars') {
-          sky.dispose();
+        if (night) {
+          night.mapping = THREE.EquirectangularReflectionMapping;
+          night.colorSpace = THREE.SRGBColorSpace;
+          scene.background = night;
+          scene.add(scatter(starScale), aura());
+        } else {
           scene.background = new THREE.Color(0x05060f);
           const jd = chart.engineContext?.chart.meta.jdUt ?? 2451545;
-          const { group, labels: starLabels } = await buildStarSphere(chart.meta.ayanamsaValue, jd);
+          const { group, labels: starLabels } = await buildStarSphere(chart.meta.ayanamsaValue, jd, starScale);
           if (disposed) return;
           scene.add(group);
           starLabels.forEach((o) => scene.add(o));
-        } else {
-          scene.background = sky;
+          // a star's name must not shine through the wheel
+          behind = () => {
+            const from = camera.position;
+            for (const o of starLabels) {
+              const k = from.y / (from.y - o.position.y);
+              o.visible = !(k > 0 && k < 1 && Math.hypot(from.x + (o.position.x - from.x) * k, from.z + (o.position.z - from.z) * k) < ART.radii.rim + 0.4);
+            }
+          };
         }
-        scene.add(wheel.scene);
+        scene.add(disc);
 
         const track = (ART.radii.grahaTrackInner + ART.radii.grahaTrackOuter) / 2;
 
         await Promise.all(chart.planets.map(async (p) => {
-          const gltf = await loader.loadAsync(grahaArt(p.id).model);
+          const { group: model, body } = await graha(p.id, sharp);
           if (disposed) return;
-          const L = lane[p.id];
-          const r = 5.3 + L * 1.35;
-          const h = 1.35 + L * 0.55 + (p.id === 'sun' ? 0.4 : 0);
+          const size = SIZE[p.id];
           const group = new THREE.Group();
-          group.position.copy(onWheel(p.longitude, r, h));
-          const model = gltf.scene;
-          model.scale.setScalar(SIZE[p.id]);
-          model.userData.planet = p.id;
+          group.position.copy(at[p.id]);
+          model.scale.setScalar(size);
           model.traverse((o) => { o.userData.planet = p.id; });
           group.add(model);
-          spinners.push(model);
+          spinners.push(body);
 
           const glow = new THREE.Color(grahaArt(p.id).glow);
           const halo = new THREE.Mesh(
-            new THREE.TorusGeometry(SIZE[p.id] * (p.id === 'saturn' ? 2.6 : 1.45), 0.035, 8, 64),
-            new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: 0.95 }),
+            new THREE.TorusGeometry(size * (p.id === 'saturn' ? 2.6 : 1.5), 0.035, 8, 96),
+            new THREE.MeshBasicMaterial({ color: 0xffe3a3, toneMapped: false }),
           );
           halo.rotation.x = Math.PI / 2;
           halo.visible = false;
           group.add(halo);
 
-          // exact-longitude tether down to the graha track
-          const base = onWheel(p.longitude, track, 0.12);
-          const tether = new THREE.Line(
-            new THREE.BufferGeometry().setFromPoints([group.position.clone().setY(h - SIZE[p.id]), base]),
-            new THREE.LineBasicMaterial({ color: glow, transparent: true, opacity: 0.7 }),
+          // a thread of light down to the exact degree on the graha track, and a jewel there
+          const foot = onWheel(p.longitude, track, 0.1);
+          const top = at[p.id].clone().setY(at[p.id].y - size * 0.9);
+          const line = foot.clone().sub(top);
+          const thread = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.022, 0.022, line.length(), 8, 1, true),
+            new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }),
           );
-          scene.add(tether);
-          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: glow }));
-          dot.position.copy(base);
-          scene.add(dot);
+          thread.position.copy(top).add(foot).multiplyScalar(0.5);
+          thread.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), line.normalize());
+          const jewel = new THREE.Mesh(
+            new THREE.SphereGeometry(0.13, 20, 14),
+            new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 0.55, roughness: 0.1, envMapIntensity: 1.6 }),
+          );
+          jewel.position.copy(foot);
+          scene.add(thread, jewel);
+          if (p.id === 'sun') {
+            // the Sun lights the wheel and its neighbours
+            const shine = new THREE.PointLight(0xffb45a, 26, 14, 1.5);
+            shine.position.copy(at.sun);
+            scene.add(shine);
+          }
 
-          const info = PLANET_BY_ID[p.id];
           const label = document.createElement('div');
           label.className = 'sky-label';
-          label.style.setProperty('--c', info.color);
+          label.style.setProperty('--c', grahaArt(p.id).glow);
           label.textContent = skyName(namesRef.current.v, p);
           label.addEventListener('pointerdown', (e) => e.stopPropagation());
           label.addEventListener('click', (e) => { e.stopPropagation(); onSelectRef.current({ kind: 'planet', id: p.id }); });
           const lab = new CSS2DObject(label);
-          lab.position.set(0, SIZE[p.id] * (p.id === 'saturn' ? 1.2 : 1) + 0.45, 0);
+          lab.position.set(0, labelHeight(p.id), 0);
           group.add(lab);
 
           scene.add(group);
           nodes.push({ id: p.id, group, halo, label });
         }));
 
-        // Lagna beam at the rim
-        const ascPos = onWheel(chart.ascendant.longitude, ART.radii.rim - 0.3, 0);
-        const beam = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.06, 0.06, 4, 12, 1, true),
-          new THREE.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.85 }),
-        );
-        beam.position.copy(ascPos).setY(2);
-        scene.add(beam);
+        // the ascendant: a column of light at the rim
+        const ascPos = onWheel(chart.ascendant.longitude, ART.radii.rim - 0.12, 0);
+        const column = beam('#ffd98c', 0.1, 3.6);
+        column.position.copy(ascPos);
+        scene.add(column);
         const ascLabel = document.createElement('div');
         ascLabel.className = 'sky-label sky-label-asc';
         ascLabel.textContent = namesRef.current.lagna;
@@ -293,8 +291,9 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
         ascLabel.addEventListener('pointerdown', (e) => e.stopPropagation());
         ascLabel.addEventListener('click', (e) => { e.stopPropagation(); onSelectRef.current({ kind: 'asc' }); });
         const ascObj = new CSS2DObject(ascLabel);
-        ascObj.position.copy(ascPos).setY(4.3);
+        ascObj.position.copy(ascPos).setY(3.8);
         scene.add(ascObj);
+        renderer.shadowMap.needsUpdate = true;
 
         nodesRef.current = nodes;
         if (!disposed) setStatus('ready');
@@ -314,7 +313,7 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       const rect = labels.domElement.getBoundingClientRect();
       ptr.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(ptr, camera);
-      const hit = ray.intersectObjects(spinners, true).find((h) => h.object.userData.planet);
+      const hit = ray.intersectObjects(nodes.map((n) => n.group), true).find((h) => h.object.userData.planet);
       if (hit) onSelectRef.current({ kind: 'planet', id: hit.object.userData.planet as PlanetId });
     };
     labels.domElement.addEventListener('pointerdown', onDown);
@@ -325,10 +324,9 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
     captureRef.current = async (W, H) => {
       const cam = camera.clone();
       cam.aspect = W / H;
-      // pull back so the wheel still fits across a narrow (portrait) frame
+      // pull back so the wheel still fits across a narrow (portrait) frame, with a margin
       const off = cam.position.clone().sub(controls.target);
-      const fitFor = (a: number) => (a >= 1 ? 1 : Math.min(3, 1.2 / a));
-      cam.position.copy(controls.target).add(off.multiplyScalar(fitFor(W / H) / fitFor(camera.aspect)));
+      cam.position.copy(controls.target).add(off.multiplyScalar((1.12 * fitFor(W / H)) / fitFor(camera.aspect)));
       cam.lookAt(controls.target);
       const gl = renderer.getContext();
       const tile = Math.min(2048, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number, gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0] as number);
@@ -339,6 +337,11 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       const prevRatio = renderer.getPixelRatio();
       renderer.setAnimationLoop(null);
       renderer.setPixelRatio(1);
+      light(cam);
+      const stars = starScale.value;
+      starScale.value = H / host.clientHeight;
+      lamp.castShadow = true;
+      renderer.shadowMap.needsUpdate = true;
       try {
         for (let y = 0; y < H; y += tile) {
           for (let x = 0; x < W; x += tile) {
@@ -353,36 +356,65 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
         }
       } finally {
         cam.clearViewOffset();
+        starScale.value = stars;
+        lamp.castShadow = !held;
         renderer.setPixelRatio(prevRatio);
         renderer.setSize(prevSize.x, prevSize.y);
         renderer.setAnimationLoop(frame);
       }
       const labels: SkyLabel[] = [];
-      const at = (v: THREE.Vector3) => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; };
+      const onScreen = (v: THREE.Vector3) => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; };
       for (const n of nodesRef.current) {
         const p = chart.planets.find((q) => q.id === n.id)!;
-        const top = n.group.position.clone().add(new THREE.Vector3(0, SIZE[n.id] * (n.id === 'saturn' ? 1.2 : 1) + 0.45, 0));
-        labels.push({ id: n.id, text: skyName(namesRef.current.v, p), color: PLANET_BY_ID[n.id].color, ...at(top) });
+        const top = n.group.position.clone().add(new THREE.Vector3(0, labelHeight(n.id), 0));
+        labels.push({ id: n.id, text: skyName(namesRef.current.v, p), color: grahaArt(n.id).glow, ...onScreen(top) });
       }
-      labels.push({ id: 'asc', text: namesRef.current.lagna, color: '#b48cff', ...at(onWheel(chart.ascendant.longitude, ART.radii.rim - 0.3, 4.3)) });
+      labels.push({ id: 'asc', text: namesRef.current.lagna, color: '#ffe3a3', ...onScreen(onWheel(chart.ascendant.longitude, ART.radii.rim - 0.12, 3.8)) });
       return { canvas: out, labels };
     };
 
-    const clock = new THREE.Clock();
+    // On a machine that can't keep up, draw fewer pixels first. If that isn't enough, drop the shadows
+    // and hold still until touched, so the rest of the page stays quick.
+    let held = false, dragging = false, looks = 12, times: number[] = [];
+    const density = (r: number) => { renderer.setPixelRatio(r); starScale.value = r; };
+    const ease = (ms: number) => {
+      times.push(ms);
+      if (times.length < 4 || times.reduce((a, b) => a + b) < 900) return;
+      const typical = times.sort((a, b) => a - b)[times.length >> 1], ratio = renderer.getPixelRatio();
+      times = [];
+      looks--;
+      if (typical > 90 && (ratio <= 1 || typical > 200)) {
+        held = true;
+        lamp.castShadow = false;
+        density(Math.min(ratio, 1) * 0.75);
+        setSpin(false);
+      } else if (typical > 40 && ratio > 1) density(Math.max(1, ratio * 0.7));
+    };
+    controls.addEventListener('start', () => { dragging = true; times = []; });
+    controls.addEventListener('end', () => { dragging = false; });
+
+    let last = performance.now();
     const frame = () => {
-      const dt = clock.getDelta();
-      if (!reducedMotion()) {
-        for (const s of spinners) s.rotation.y += dt * 0.25;
+      const now = performance.now(), dt = (now - last) / 1000;
+      last = now;
+      const moved = controls.update();
+      const still = held || reducedMotion();
+      if (still && !moved && drawn && now - drawn < 3000) return;
+      drawn = now;
+      if (looks && !held && !dragging && nodesRef.current.length) ease(dt * 1000);
+      if (!still) {
+        for (const s of spinners) s.rotation.y += dt * 0.12;
         for (const n of nodesRef.current) if (n.halo.visible) n.halo.rotation.z += dt * 0.8;
       }
-      controls.update();
+      light(camera);
+      behind();
       renderer.render(scene, camera);
       labels.render(scene, camera);
     };
     // Only animate while the view is on screen. Drawing the 3D scene every frame while it is
     // scrolled away kept the CPU busy and, without a GPU, made the rest of the page unresponsive.
     const io = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) { clock.getDelta(); renderer.setAnimationLoop(frame); }
+      if (entry?.isIntersecting) { last = performance.now(); drawn = 0; renderer.setAnimationLoop(frame); }
       else renderer.setAnimationLoop(null);
     });
     io.observe(host);
@@ -401,8 +433,12 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-        (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
+        (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => {
+          for (const value of Object.values(x)) if (value instanceof THREE.Texture) value.dispose();
+          x.dispose();
+        });
       });
+      reflections.dispose();
       if (scene.background instanceof THREE.Texture) scene.background.dispose();
       renderer.dispose();
       host.replaceChildren();
@@ -417,6 +453,7 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       n.halo.visible = n.id === sel;
       n.label.classList.toggle('is-selected', n.id === sel);
     }
+    wakeRef.current();
   }, [selection, status]);
 
   useEffect(() => { if (controlsRef.current) controlsRef.current.autoRotate = spin; }, [spin, status]);
