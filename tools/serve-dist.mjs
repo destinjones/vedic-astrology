@@ -9,7 +9,7 @@ export const BASE = '/vedic-astrology/';
 const DIST = process.env.SERVE_DIST ?? join(dirname(fileURLToPath(import.meta.url)), '../apps/web/dist');
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
-  '.webp': 'image/webp', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary',
+  '.webp': 'image/webp', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.png': 'image/png',
   '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.woff': 'font/woff', '.webmanifest': 'application/manifest+json',
   '.xml': 'application/xml', '.txt': 'text/plain', '.mp4': 'video/mp4', '.vtt': 'text/vtt',
 };

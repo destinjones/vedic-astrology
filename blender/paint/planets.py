@@ -1,11 +1,10 @@
 """The nine grahas, painted: surface, light, air, rings, corona and comet tail.
 
 `surface(kind, x, y, z)` gives colour, height and glow for a point on a unit sphere (Z is north).
-Portraits (assets/3d/grahas) and the textures on the 3D models both come from it, so they match.
+Portraits (assets/3d/grahas) and the skins in the 3D sky (textures.py) both come from it, so they match.
 
     python planets.py portraits 1024          # all nine, to assets/3d/grahas/*.webp
     python planets.py portraits 512 guru,ketu
-    python planets.py textures 2048 out/      # colour and normal maps, used by export_gltf.py
 """
 import math
 import os
@@ -714,25 +713,8 @@ def to_image(img):
     return Image.fromarray((np.clip(np.concatenate([rgb, a], 2), 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-def save_textures(name, width, folder):
-    kind = NAMES.index(name)
-    col, nor = texture(kind, width, width // 2, 1.6 if BUMPY[kind] else 0.0)
-    k = {"surya": 1.35, "rahu": 2.4}.get(name, 1.0)
-    os.makedirs(folder, exist_ok=True)
-    Image.fromarray((srgb(np.clip(col * k, 0, 1)) * 255 + 0.5).astype(np.uint8)).save(os.path.join(folder, f"{name}_color.png"))
-    if BUMPY[kind]:
-        Image.fromarray(((nor * 0.5 + 0.5) * 255 + 0.5).astype(np.uint8)).save(os.path.join(folder, f"{name}_normal.png"))
-
-
 def main():
-    what = sys.argv[1] if len(sys.argv) > 1 else "portraits"
     size = int(sys.argv[2]) if len(sys.argv) > 2 else 1024
-    if what == "textures":
-        folder = sys.argv[3]
-        for name in (sys.argv[4].split(",") if len(sys.argv) > 4 else NAMES):
-            save_textures(name, size, folder)
-            print("texture", name, flush=True)
-        return
     out = os.environ.get("ART_OUT", OUT)
     os.makedirs(out, exist_ok=True)
     for name in (sys.argv[3].split(",") if len(sys.argv) > 3 else NAMES):

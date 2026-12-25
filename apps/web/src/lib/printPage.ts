@@ -1,8 +1,8 @@
 /**
  * The look every page the app prints shares: a painted night across the top
- * with a gold rule under it, then the app's own typefaces on warm paper. Each
- * is a standalone HTML page printed from a hidden frame, so "Save as PDF" in
- * the print dialog gives a clean file.
+ * with a gold rule under it, then the app's own typefaces on white, which spares
+ * the printer's ink. Each is a standalone HTML page printed from a hidden frame,
+ * so "Save as PDF" in the print dialog gives a clean file.
  */
 import { ART } from '../data/art';
 
@@ -11,13 +11,13 @@ export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 const STYLE = `
   @page { size: A4; margin: 13mm 0; } @page :first { margin-top: 0; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  html, body { margin: 0; background: #fdf9f0; }
+  html, body { margin: 0; background: #fff; }
   body { font: 12px/1.55 Inter, system-ui, sans-serif; color: #2b1c36; }
-  h1, h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; }
+  h1, h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; }
   .top { position: relative; isolation: isolate; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 30px; min-height: 44mm; padding: 8mm 16mm; color: #fff6e2; border-bottom: 1.2mm solid #c9963f; }
   .top > img { position: absolute; z-index: -1; }
   .top .sky { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 34%; }
-  .top .wheel { right: -34mm; top: -30mm; width: 104mm; opacity: .42; }
+  .top .wheel { right: -34mm; top: -30mm; width: 104mm; opacity: .42; } .top:has(.side) .wheel { opacity: .2; }
   .top h1 { margin: 0; font-size: 38px; line-height: 1.1; } .top p { margin: 5px 0 0; font-size: 13px; color: #ecd9ab; }
   .top .side { text-align: right; text-shadow: 0 1px 6px #0d0726, 0 0 2px #0d0726; } .top .side span { color: #ecd9ab; }
   main { padding: 6mm 16mm 0; } p { margin: 0 0 6px; }

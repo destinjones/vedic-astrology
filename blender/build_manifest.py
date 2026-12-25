@@ -14,7 +14,7 @@ GRAHA_META = {
     "guru": ("Guru", "Jupiter", "#ffd68a"),
     "shukra": ("Shukra", "Venus", "#fff0d0"),
     "shani": ("Shani", "Saturn", "#7c9bff"),
-    "rahu": ("Rahu", "North lunar node", "#ff5a14"),
+    "rahu": ("Rahu", "North lunar node", "#b795ff"),
     "ketu": ("Ketu", "South lunar node", "#6fc7c7"),
 }
 
@@ -44,18 +44,20 @@ def main():
                                 "(counterclockwise from 3 o'clock). To put the ascendant at 9 o'clock, use a = ascendant - 180.",
             "wheelRadii": {"grahaTrackInner": 3.19, "grahaTrackOuter": 4.15, "rashiInner": 4.25, "rashiOuter": 6.75,
                            "nakshatraInner": 6.95, "nakshatraOuter": 9.35, "padaOuter": 9.75, "rim": 10.0},
-            "gltf": "Models are Y-up with the wheel in the XZ plane. Longitude lon on the wheel maps to three.js position "
-                    "(r*cos(lon), h, -r*sin(lon)). Graha models have radius 1 (Shani's ring reaches 2.35); wheel.glb has radius 10.",
+            "threejs": "In the 3D sky the wheel lies in the XZ plane with Y up. Longitude lon on the wheel maps to position "
+                       "(r*cos(lon), h, -r*sin(lon)), in the same units as the plate.",
+            "textures": "textures/<graha>.webp are colour maps for a sphere (longitude across, north at the top); -relief are its normal maps. "
+                        "textures/wheel* share the plate's layout; wheel-metal packs openness, roughness and metal in red, green and blue. "
+                        "textures/shani-rings.webp runs from 1.13 to 2.30 planet radii, left to right.",
             "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
             "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 160 px, for lists and charts.",
-            "materials": "Surya and the wheel use emissive maps, so they read without lights. Other grahas need scene lighting.",
-            "sky": "backgrounds/sky-equirect.webp is decorative procedural art, not a real star catalogue. Do not present it as actual star positions.",
+            "sky": "textures/sky.webp (equirectangular) is decorative procedural art, not a real star catalogue. Do not present it as actual star positions.",
         },
         "grahas": [
             {
                 "id": g, "name": GRAHA_META[g][0], "english": GRAHA_META[g][1], "glow": GRAHA_META[g][2],
                 "image": entry(f"grahas/{g}.webp"), "orb": entry(f"orbs/{g}.webp"), "banner": entry(f"scenes/graha-{g}.webp"),
-                "model": entry(f"models/{g}.glb"),
+                "skin": entry(f"textures/{g}.webp"), **({"relief": entry(f"textures/{g}-relief.webp")} if size_of(f"textures/{g}-relief.webp") else {}),
             }
             for g in GRAHAS
         ],
@@ -72,13 +74,14 @@ def main():
         ],
         "scenes": {name: entry(f"scenes/{name}.webp") for name in SCENES},
         "pages": {"cover": entry("scenes/cover.webp"), "paper": entry("scenes/paper.webp"), "plate": entry("scenes/plate.webp")},
-        "wheel": {"top": entry("wheel/wheel-top.webp"), "disc": entry("wheel/wheel-disc.webp"), "hero": entry("wheel/wheel-hero.webp"), "model": entry("models/wheel.glb")},
+        "wheel": {"top": entry("wheel/wheel-top.webp"), "disc": entry("wheel/wheel-disc.webp"), "hero": entry("wheel/wheel-hero.webp")},
+        "sky3d": {"sky": entry("textures/sky.webp"), "wheel": entry("textures/wheel.webp"), "wheelRelief": entry("textures/wheel-relief.webp"),
+                  "wheelMetal": entry("textures/wheel-metal.webp"), "rings": entry("textures/shani-rings.webp")},
         "backgrounds": {
             "cosmosDesktop": entry("backgrounds/cosmos-desktop.webp"),
             "cosmosMobile": entry("backgrounds/cosmos-mobile.webp"),
             "heroDesktop": entry("backgrounds/navagraha-hero.webp"),
             "heroMobile": entry("backgrounds/navagraha-hero-mobile.webp"),
-            "skyEquirect": entry("backgrounds/sky-equirect.webp"),
         },
     }
     out = os.path.join(ROOT, "manifest.json")

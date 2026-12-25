@@ -34,7 +34,7 @@ function swissEphAssets(): Plugin {
  */
 const COSMOS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../assets/3d')
 const MIME: Record<string, string> = {
-  '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.json': 'application/json',
+  '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json',
 }
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

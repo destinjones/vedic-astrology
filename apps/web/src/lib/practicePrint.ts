@@ -18,7 +18,7 @@ const STYLE = `
   .stamp { display: inline-block; border: 2px solid #1c7f8c; color: #1c7f8c; padding: 3px 14px; border-radius: 6px; font-weight: 700; letter-spacing: .1em; transform: rotate(-3deg); } .void { border-color: #b2432a; color: #b2432a; }
   .pay { margin-top: 18px; padding: 12px 14px; border: 1px solid #dcc391; border-radius: 10px; background: #fffdf7; word-break: break-all; }
   .bill { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; }
-  .score { display: flex; gap: 12px; margin: 4px 0 8px; } .score div { flex: 1; padding: 10px 14px; border: 1px solid #dcc391; border-radius: 10px; background: #fffdf7; } .score b { display: block; font: 600 30px/1.1 'Cormorant Garamond', Georgia, serif; color: #6d4712; }
+  .score { display: flex; gap: 12px; margin: 4px 0 8px; } .score div { flex: 1; padding: 10px 14px; border: 1px solid #dcc391; border-radius: 10px; background: #fffdf7; } .score b { display: block; font: 600 30px/1.1 'Cormorant Garamond', Georgia, serif; font-variant-numeric: lining-nums; color: #6d4712; }
 `;
 
 const from = (b: Business) =>

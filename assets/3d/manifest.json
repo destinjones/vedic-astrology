@@ -14,11 +14,11 @@
       "padaOuter": 9.75,
       "rim": 10.0
     },
-    "gltf": "Models are Y-up with the wheel in the XZ plane. Longitude lon on the wheel maps to three.js position (r*cos(lon), h, -r*sin(lon)). Graha models have radius 1 (Shani's ring reaches 2.35); wheel.glb has radius 10.",
+    "threejs": "In the 3D sky the wheel lies in the XZ plane with Y up. Longitude lon on the wheel maps to position (r*cos(lon), h, -r*sin(lon)), in the same units as the plate.",
+    "textures": "textures/<graha>.webp are colour maps for a sphere (longitude across, north at the top); -relief are its normal maps. textures/wheel* share the plate's layout; wheel-metal packs openness, roughness and metal in red, green and blue. textures/shani-rings.webp runs from 1.13 to 2.30 planet radii, left to right.",
     "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
     "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 160 px, for lists and charts.",
-    "materials": "Surya and the wheel use emissive maps, so they read without lights. Other grahas need scene lighting.",
-    "sky": "backgrounds/sky-equirect.webp is decorative procedural art, not a real star catalogue. Do not present it as actual star positions."
+    "sky": "textures/sky.webp (equirectangular) is decorative procedural art, not a real star catalogue. Do not present it as actual star positions."
   },
   "grahas": [
     {
@@ -38,9 +38,9 @@
         "path": "scenes/graha-surya.webp",
         "bytes": 73312
       },
-      "model": {
-        "path": "models/surya.glb",
-        "bytes": 796816
+      "skin": {
+        "path": "textures/surya.webp",
+        "bytes": 265668
       }
     },
     {
@@ -60,9 +60,13 @@
         "path": "scenes/graha-chandra.webp",
         "bytes": 83324
       },
-      "model": {
-        "path": "models/chandra.glb",
-        "bytes": 381320
+      "skin": {
+        "path": "textures/chandra.webp",
+        "bytes": 55216
+      },
+      "relief": {
+        "path": "textures/chandra-relief.webp",
+        "bytes": 157476
       }
     },
     {
@@ -82,9 +86,13 @@
         "path": "scenes/graha-mangala.webp",
         "bytes": 89200
       },
-      "model": {
-        "path": "models/mangala.glb",
-        "bytes": 455428
+      "skin": {
+        "path": "textures/mangala.webp",
+        "bytes": 92118
+      },
+      "relief": {
+        "path": "textures/mangala-relief.webp",
+        "bytes": 152188
       }
     },
     {
@@ -104,9 +112,13 @@
         "path": "scenes/graha-budha.webp",
         "bytes": 85194
       },
-      "model": {
-        "path": "models/budha.glb",
-        "bytes": 561676
+      "skin": {
+        "path": "textures/budha.webp",
+        "bytes": 133816
+      },
+      "relief": {
+        "path": "textures/budha-relief.webp",
+        "bytes": 153668
       }
     },
     {
@@ -126,9 +138,9 @@
         "path": "scenes/graha-guru.webp",
         "bytes": 52550
       },
-      "model": {
-        "path": "models/guru.glb",
-        "bytes": 338048
+      "skin": {
+        "path": "textures/guru.webp",
+        "bytes": 57364
       }
     },
     {
@@ -148,9 +160,9 @@
         "path": "scenes/graha-shukra.webp",
         "bytes": 49600
       },
-      "model": {
-        "path": "models/shukra.glb",
-        "bytes": 431044
+      "skin": {
+        "path": "textures/shukra.webp",
+        "bytes": 79994
       }
     },
     {
@@ -170,16 +182,16 @@
         "path": "scenes/graha-shani.webp",
         "bytes": 46336
       },
-      "model": {
-        "path": "models/shani.glb",
-        "bytes": 291064
+      "skin": {
+        "path": "textures/shani.webp",
+        "bytes": 13722
       }
     },
     {
       "id": "rahu",
       "name": "Rahu",
       "english": "North lunar node",
-      "glow": "#ff5a14",
+      "glow": "#b795ff",
       "image": {
         "path": "grahas/rahu.webp",
         "bytes": 145960
@@ -192,9 +204,9 @@
         "path": "scenes/graha-rahu.webp",
         "bytes": 43098
       },
-      "model": {
-        "path": "models/rahu.glb",
-        "bytes": 317156
+      "skin": {
+        "path": "textures/rahu.webp",
+        "bytes": 64080
       }
     },
     {
@@ -214,9 +226,13 @@
         "path": "scenes/graha-ketu.webp",
         "bytes": 70602
       },
-      "model": {
-        "path": "models/ketu.glb",
-        "bytes": 596896
+      "skin": {
+        "path": "textures/ketu.webp",
+        "bytes": 210626
+      },
+      "relief": {
+        "path": "textures/ketu-relief.webp",
+        "bytes": 206784
       }
     }
   ],
@@ -889,10 +905,28 @@
     "hero": {
       "path": "wheel/wheel-hero.webp",
       "bytes": 460614
+    }
+  },
+  "sky3d": {
+    "sky": {
+      "path": "textures/sky.webp",
+      "bytes": 128488
     },
-    "model": {
-      "path": "models/wheel.glb",
-      "bytes": 539252
+    "wheel": {
+      "path": "textures/wheel.webp",
+      "bytes": 438610
+    },
+    "wheelRelief": {
+      "path": "textures/wheel-relief.webp",
+      "bytes": 555780
+    },
+    "wheelMetal": {
+      "path": "textures/wheel-metal.webp",
+      "bytes": 441004
+    },
+    "rings": {
+      "path": "textures/shani-rings.webp",
+      "bytes": 922
     }
   },
   "backgrounds": {
@@ -911,10 +945,6 @@
     "heroMobile": {
       "path": "backgrounds/navagraha-hero-mobile.webp",
       "bytes": 189304
-    },
-    "skyEquirect": {
-      "path": "backgrounds/sky-equirect.webp",
-      "bytes": 375148
     }
   }
 }

@@ -220,7 +220,7 @@ function StickerTab({ label, onLabel }: { label: boolean; onLabel: (b: boolean) 
 
   return (
     <div className="sticker-tab">
-      <p className="muted">The nine grahas from the app's Blender renders, cut out as 512×512 stickers for WhatsApp, Telegram and Signal. The download has PNG and WebP copies and a short how-to for each app.</p>
+      <p className="muted">The nine grahas as round 512×512 stickers for WhatsApp, Telegram and Signal. The download has PNG and WebP copies and a short how-to for each app.</p>
       <ul className="sticker-grid">
         {STICKER_ORDER.map((id) => (
           <li key={id}>

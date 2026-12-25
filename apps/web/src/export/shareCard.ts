@@ -41,8 +41,8 @@ export function chartFacts(chart: Chart, knowledge?: Knowledge | null, at: numbe
     const ad = running(md.sub, at);
     facts.push({ label: 'Dasha now', value: `${PLANET_BY_ID[md.lord].name}${ad ? ` – ${PLANET_BY_ID[ad.lord].name}` : ''} (to ${new Date(ad?.end ?? md.end).getFullYear()})`, picture: grahaArt(md.lord).orb });
   }
-  const yogas = knowledge?.report.yogas.filter((y) => y.strength !== 'weak').slice(0, 3).map((y) => y.name);
-  if (yogas?.length) facts.push({ label: 'Yogas', value: yogas.join(', ') });
+  const yogas = [...new Set(knowledge?.report.yogas.filter((y) => y.strength !== 'weak').map((y) => y.name))].slice(0, 3);
+  if (yogas.length) facts.push({ label: 'Yogas', value: yogas.join(', ') });
   return facts;
 }
 

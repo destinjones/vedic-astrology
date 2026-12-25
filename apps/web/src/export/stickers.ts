@@ -1,7 +1,7 @@
 /**
- * Graha sticker pack made from the Blender renders in assets/3d/grahas:
- * each graha on a transparent 512×512 canvas with a white die-cut border,
- * which is the size and shape WhatsApp and Telegram stickers expect.
+ * Graha sticker pack made from the painted portraits in assets/3d/grahas:
+ * each graha as a round badge with a gold rim and a white die-cut border on a
+ * transparent 512×512 canvas, the size WhatsApp and Telegram stickers expect.
  */
 import type { PlanetId } from '../types/chart';
 import { grahaArt } from '../data/art';
@@ -22,64 +22,92 @@ export interface StickerOptions {
   size?: number;
 }
 
-/** One sticker on a canvas. */
+/** How much of each portrait shows: coronas, rings and tails need more room than a bare globe. */
+const ZOOM: Record<PlanetId, number> = { sun: 1.2, moon: 0.94, mars: 0.94, mercury: 0.94, jupiter: 0.92, venus: 0.94, saturn: 0.97, rahu: 1.22, ketu: 1.16 };
+
+/** One sticker on a canvas: the graha on a round night with a gold rim, its name on a plaque across the foot. */
 export async function drawSticker(id: PlanetId, o: StickerOptions, canvas = document.createElement('canvas')): Promise<HTMLCanvasElement> {
   const N = o.size ?? 512;
   const img = await loadImage(grahaArt(id).image);
+  await document.fonts?.ready;
   canvas.width = N;
   canvas.height = N;
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, N, N);
+  // drawn in a box 512 wide, whatever the size asked for
+  ctx.scale(N / 512, N / 512);
+  const [x, y, r] = o.label ? [256, 232, 222] : [256, 254, 244];
+  const disc = (radius: number) => { ctx.beginPath(); ctx.arc(x, y, radius, 0, 7); };
+  const gold = (from: number, to: number) => {
+    const g = ctx.createLinearGradient(0, from, 0, to);
+    for (const [at, colour] of [[0, '#fff0b8'], [0.35, '#e0a63c'], [0.6, '#a86c1c'], [0.8, '#f3cb6d'], [1, '#8a5514']] as const) g.addColorStop(at, colour);
+    return g;
+  };
+  const plaque = (grow: number) => { ctx.beginPath(); ctx.roundRect(256 - 150 - grow, 400 - grow, 300 + 2 * grow, 88 + 2 * grow, 44 + grow); };
 
-  const border = Math.round(N * 0.022);
-  const art = N * (o.label ? 0.78 : 0.9);
-  const ax = (N - art) / 2;
-  const ay = o.label ? N * 0.035 : (N - art) / 2;
-
-  // the white die-cut edge: the art's silhouette, filled white, stamped in a ring
-  const sil = document.createElement('canvas');
-  sil.width = N; sil.height = N;
-  const s = sil.getContext('2d')!;
-  s.drawImage(img, ax, ay, art, art);
-  s.globalCompositeOperation = 'source-in';
-  s.fillStyle = '#ffffff';
-  s.fillRect(0, 0, N, N);
+  // the white die-cut edge, with a soft shadow under it
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.28)';
-  ctx.shadowBlur = N * 0.02;
-  ctx.shadowOffsetY = N * 0.006;
-  for (let a = 0; a < 360; a += 20) {
-    const r = (a * Math.PI) / 180;
-    ctx.drawImage(sil, Math.cos(r) * border, Math.sin(r) * border);
-  }
+  ctx.shadowColor = 'rgba(0,0,0,0.3)';
+  ctx.shadowBlur = (9 * N) / 512;
+  ctx.shadowOffsetY = (3 * N) / 512;
+  ctx.fillStyle = '#ffffff';
+  disc(r);
+  ctx.fill();
+  if (o.label) { plaque(12); ctx.fill(); }
   ctx.restore();
-  ctx.drawImage(img, ax, ay, art, art);
+  ctx.fillStyle = '#ffffff';
+  disc(r);
+  ctx.fill();
+
+  ctx.fillStyle = gold(y - r, y + r);
+  disc(r - 11);
+  ctx.fill();
+  ctx.save();
+  disc(r - 23);
+  ctx.clip();
+  const night = ctx.createRadialGradient(x, y - 30, 20, x, y, r);
+  night.addColorStop(0, '#41288a');
+  night.addColorStop(0.6, '#1a0f4c');
+  night.addColorStop(1, '#0a0526');
+  ctx.fillStyle = night;
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 46; i++) {
+    const a = i * 2.39996, d = (r - 24) * Math.sqrt((i + 0.5) / 46);
+    ctx.globalAlpha = 0.25 + 0.6 * ((i * 7) % 10) / 10;
+    ctx.beginPath();
+    ctx.arc(x + d * Math.cos(a), y + d * Math.sin(a), 0.8 + ((i * 3) % 5) * 0.28, 0, 7);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const art = 2 * (r - 23) * ZOOM[id];
+  ctx.drawImage(img, x - art / 2, y - art / 2, art, art);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(60, 28, 4, 0.55)';
+  ctx.lineWidth = 2;
+  disc(r - 23);
+  ctx.stroke();
 
   if (o.label) {
-    const info = PLANET_BY_ID[id];
-    const text = `${info.sanskrit}`;
-    const fs = Math.round(N * 0.1);
-    ctx.font = `700 ${fs}px Georgia, 'Cormorant Garamond', serif`;
+    ctx.fillStyle = '#ffffff';
+    plaque(12);
+    ctx.fill();
+    ctx.fillStyle = gold(400, 488);
+    plaque(1);
+    ctx.fill();
+    ctx.fillStyle = '#1a0f4c';
+    plaque(-6);
+    ctx.fill();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    const y = N * 0.94;
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = N * 0.035;
-    ctx.strokeStyle = '#ffffff';
-    ctx.strokeText(text, N / 2, y);
-    ctx.fillStyle = grahaArt(id).glow;
-    ctx.lineWidth = N * 0.008;
-    ctx.strokeStyle = '#2a2338';
-    ctx.strokeText(text, N / 2, y);
-    ctx.fillText(text, N / 2, y);
-    const small = Math.round(N * 0.052);
-    ctx.font = `600 ${small}px 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', sans-serif`;
-    ctx.lineWidth = N * 0.022;
-    ctx.strokeStyle = '#ffffff';
-    ctx.strokeText(DEVANAGARI[id], N / 2, y - fs * 0.98);
-    ctx.fillStyle = '#2a2338';
-    ctx.fillText(DEVANAGARI[id], N / 2, y - fs * 0.98);
+    ctx.fillStyle = '#fff6e2';
+    ctx.font = `700 50px 'Cormorant Garamond', Georgia, serif`;
+    ctx.fillText(PLANET_BY_ID[id].sanskrit, 256, 446);
+    ctx.fillStyle = '#ffd98c';
+    ctx.font = `600 22px 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', sans-serif`;
+    ctx.fillText(DEVANAGARI[id], 256, 472);
   }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   return canvas;
 }
 
@@ -104,8 +132,8 @@ async function webpUnder(canvas: HTMLCanvasElement, limit = 100_000): Promise<Bl
 
 const README = `Graha sticker pack — Jyotisha Explorer
 
-Nine grahas rendered in Blender for Jyotisha Explorer, as 512×512 stickers
-with transparent backgrounds.
+Nine grahas painted for Jyotisha Explorer, as 512×512 stickers with
+transparent backgrounds.
 
   png/   PNG files, for Telegram, Signal, iMessage and anything else
   webp/  WebP files under 100 KB each, the format WhatsApp uses
