@@ -55,7 +55,7 @@
 .ss-agenda .is-current { color: var(--text); font-weight: 600; }
 .ss-agenda .is-done { opacity: .6; }
 .ss-blank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.ss-blank .brand-mark { font-size: 40px; color: var(--accent); }
+.ss-blank .brand-mark { width: 88px; height: 88px; }
 .ss-blank p { margin: 0; font: 500 28px/1.2 var(--serif); color: var(--muted); }
 
 .ss-controls {

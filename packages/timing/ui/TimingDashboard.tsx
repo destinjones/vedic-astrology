@@ -221,15 +221,17 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
   const [hover, setHover] = useState<{ x: number; pt: CombinedPoint } | null>(null);
   const [showParts, setShowParts] = useState(false);
   const { series, range } = timeline;
-  const left = 106, right = 8, top = 12, plotH = 216;
-  const laneH = 20, laneGap = 7;
+  const W = Math.max(240, width);
+  // on a phone the words move off the left: those of the axis into the plot, those of the lanes above them
+  const small = W < 520;
+  const left = small ? 30 : 106, right = 8, top = 12, plotH = 216;
+  const laneH = 20, laneGap = small ? 24 : 7;
   const retroPlanets = RETRO_PLANETS.filter((p) => timeline.retrogrades.some((r) => r.planet === p));
   const hasSearch = !!search?.hits.length;
   const lanes = [...(hasSearch ? ['Search'] : []), 'Dasha', 'SaturnPhase', ...retroPlanets] as const;
   const L0 = hasSearch ? 1 : 0;
-  const lanesTop = top + plotH + 30;
-  const height = lanesTop + lanes.length * (laneH + laneGap) + 22;
-  const W = Math.max(320, width);
+  const lanesTop = top + plotH + (small ? 46 : 30);
+  const height = lanesTop + lanes.length * (laneH + laneGap) + (small ? -8 : 22);
   const x0 = range.from.getTime(), x1 = range.to.getTime();
   const sx = (d: Date | number) => left + ((+d - x0) / (x1 - x0)) * (W - left - right);
   // the scale runs to ±100, but closes in when the whole range stays quieter than that
@@ -248,9 +250,10 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
   // Year ticks
   const ticks: Date[] = [];
   const spanYears = (x1 - x0) / (365.25 * 864e5);
-  const every = spanYears > 40 ? 10 : spanYears > 15 ? 5 : spanYears > 6 ? 1 : spanYears > 2 ? 0.5 : 0.25;
+  const perYear = (W - left - right) / spanYears;
+  const every = [0.25, 0.5, 1, 2, 5, 10].find((n) => perYear * n >= (n < 1 ? 62 : 40)) ?? 20;
   const startY = new Date(x0).getUTCFullYear();
-  for (let y = startY; y <= new Date(x1).getUTCFullYear() + 1; y += Math.max(1, every)) {
+  for (let y = every > 1 ? Math.floor(startY / every) * every : startY; y <= new Date(x1).getUTCFullYear() + 1; y += Math.max(1, every)) {
     if (every < 1) for (let m = 0; m < 12; m += every * 12) ticks.push(new Date(Date.UTC(y, m, 1)));
     else ticks.push(new Date(Date.UTC(y, 0, 1)));
   }
@@ -288,9 +291,10 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
           {[lim, lim / 2, 0, -lim / 2, -lim].map((v) => (
             <g key={v}>
               <line x1={left} x2={W - right} y1={sy(v)} y2={sy(v)} stroke="var(--grid)" strokeWidth={v === 0 ? 1.5 : 1} />
-              <text x={left - 8} y={sy(v) + 4} textAnchor="end">{v === lim ? `Supportive ${signed(v)}` : v === -lim ? `Challenging ${v}` : signed(Math.round(v))}</text>
+              <text x={left - 8} y={sy(v) + 4} textAnchor="end">{!small && v === lim && 'Supportive '}{!small && v === -lim && 'Challenging '}{signed(Math.round(v))}</text>
             </g>
           ))}
+          {small && <><text x={W - right - 5} y={top + 15} textAnchor="end">supportive</text><text x={W - right - 5} y={top + plotH - 7} textAnchor="end">challenging</text></>}
           {visTicks.map((t) => (
             <g key={+t}>
               <line x1={sx(t)} x2={sx(t)} y1={top} y2={top + plotH} stroke="var(--grid)" />
@@ -315,7 +319,7 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
         )}
         {/* now + inspect markers */}
         <g className="vt-today" transform={`translate(${sx(new Date())} 0)`} pointerEvents="none">
-          <line y1={top + 6} y2={laneY(lanes.length - 1) + laneH} />
+          {(small ? [[top + 6, top + plotH], ...lanes.map((_, i) => [laneY(i), laneY(i) + laneH])] : [[top + 6, laneY(lanes.length - 1) + laneH]]).map(([a, b]) => <line key={a} y1={a} y2={b} />)}
           <rect x={-21} y={top - 12} width={42} height={18} rx={9} />
           <text y={top + 1} textAnchor="middle">today</text>
         </g>
@@ -324,12 +328,16 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
         )}
 
         {/* lanes */}
-        {lanes.map((name, i) => (
-          <g key={name}>
-            {portrait && i > L0 && <image href={portrait(i === L0 + 1 ? 'Saturn' : (name as Planet))} x={0} y={laneY(i) + (laneH - 19) / 2} width={19} height={19} />}
-            <text className="vt-lane-label" x={portrait && i > L0 ? 25 : left - 8} y={laneY(i) + laneH - 6} textAnchor={portrait && i > L0 ? 'start' : 'end'}>{name === 'Search' ? 'Search' : name === 'Dasha' ? (spanYears > 25 ? 'Mahadasha' : 'Antardasha') : name === 'SaturnPhase' ? 'Sade Sati' : `${portrait ? '' : `${GLYPH[name as Planet]} `}${name} ℞`}</text>
-          </g>
-        ))}
+        {lanes.map((name, i) => {
+          const face = portrait && i > L0;
+          const y = laneY(i) - (small ? laneH + 2 : 0);
+          return (
+            <g key={name}>
+              {face && <image href={portrait(i === L0 + 1 ? 'Saturn' : (name as Planet))} x={0} y={y + (laneH - 19) / 2} width={19} height={19} />}
+              <text className="vt-lane-label" x={face ? 25 : small ? 0 : left - 8} y={y + laneH - 6} textAnchor={face || small ? 'start' : 'end'}>{name === 'Search' ? 'Search' : name === 'Dasha' ? (spanYears > 25 ? 'Mahadasha' : 'Antardasha') : name === 'SaturnPhase' ? 'Sade Sati' : `${portrait ? '' : `${GLYPH[name as Planet]} `}${name} ℞`}</text>
+            </g>
+          );
+        })}
         {antars.map((p, i) => {
           const a = clampX(p.start, left), b = clampX(p.end, W - right);
           return (

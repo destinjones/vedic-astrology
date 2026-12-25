@@ -122,7 +122,10 @@ export default function SkyEvents({ context, input, profiles, onOpen }: Props) {
                 <div>
                   <h4>{TYPE[sel.type]} {sel.kind} eclipse</h4>
                   <p>{when(sel.peak)}</p>
-                  <p className="eclipse-where"><Medal sign={sel.sign} size={40} /><span>{v.signs[sel.sign - 1]}<small>{dm(sel.longitude)}</small></span><Medal star={sel.nakshatra} size={40} /><span>{v.nakshatras[sel.nakshatra - 1]}<small>birth star it falls in</small></span></p>
+                  <p className="eclipse-where">
+                    <span><Medal sign={sel.sign} size={40} /><b>{v.signs[sel.sign - 1]}<small>{dm(sel.longitude)}</small></b></span>
+                    <span><Medal star={sel.nakshatra} size={40} /><b>{v.nakshatras[sel.nakshatra - 1]}<small>birth star it falls in</small></b></span>
+                  </p>
                 </div>
               </div>
               <svg viewBox="0 0 360 180" className="eclipse-map" role="img" aria-label={sel.kind === 'solar' ? 'World map with the path of the Moon\'s shadow' : 'World map with the chart\'s place'}>
@@ -135,7 +138,11 @@ export default function SkyEvents({ context, input, profiles, onOpen }: Props) {
                 {sel.greatest && <circle cx={sel.greatest.longitude + 180} cy={90 - sel.greatest.latitude} r="2.6" className="greatest" />}
                 <circle cx={input.longitude + 180} cy={90 - input.latitude} r="2.2" className="place" />
               </svg>
-              <p className="muted map-key"><span className="key shadow" /> centre of the shadow <span className="key greatest" /> greatest eclipse <span className="key place" /> {input.place}</p>
+              <p className="muted map-key">
+                {pathD && <span><i className="shadow" />centre of the shadow</span>}
+                {sel.greatest && <span><i className="greatest" />greatest eclipse</span>}
+                <span><i className="place" />{input.place}</span>
+              </p>
               {here && (
                 <p>
                   {here.visible

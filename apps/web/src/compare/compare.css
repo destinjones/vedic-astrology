@@ -2,7 +2,7 @@
 .compare-app .card { margin: 16px 0; }
 .compare-app h4 { margin: 0 0 8px; font-size: 14px; }
 
-.cmp-letter { flex: 0 0 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 13px var(--sans);
+.cmp-letter { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 13px var(--sans);
   color: #0b0a1a; background: var(--slot, var(--accent)); }
 .cmp-face { position: relative; flex: 0 0 52px; min-height: 52px; display: grid; place-items: center; }
 .cmp-face .medal + .cmp-letter { position: absolute; right: -5px; bottom: -4px; width: 22px; height: 22px; font-size: 12px; box-shadow: 0 0 0 2px #16103f; }

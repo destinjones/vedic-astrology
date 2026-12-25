@@ -12,9 +12,10 @@ const spanText = (s: TimeSpan | undefined, tz: string) => (s ? `${t(s.start, tz)
 
 function special(d: PanchangaDay): string | null {
   const x = d.atSunrise.tithi;
-  if (x === 15) return 'Purnima';
-  if (x === 30) return 'Amavasya';
-  if (x === 11 || x === 26) return 'Ekadashi';
+  // soft hyphens: a phone's cells are narrower than these words
+  if (x === 15) return 'Pur\u00ADnima';
+  if (x === 30) return 'Ama\u00ADvasya';
+  if (x === 11 || x === 26) return 'Eka\u00ADdashi';
   return null;
 }
 

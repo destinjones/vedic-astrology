@@ -161,7 +161,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
           <section className="vp-panel">
             <div className="vp-head"><h4>The five office-bearers</h4><span className="muted">the strongest one that sees the annual lagna rules the year</span></div>
             <div className="vp-table-wrap">
-              <table className="vp-table">
+              <table className="vp-table vp-offices">
                 <thead><tr><th>Office</th><th>Planet</th><th>Strength (of 20)</th><th>Sees lagna</th></tr></thead>
                 <tbody>
                   {v.officeBearers.map((b) => (
@@ -213,7 +213,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
           <section className="vp-panel">
             <div className="vp-head"><h4>Sahams</h4><span className="muted">sensitive points for each matter of the year</span></div>
             <div className="vp-table-wrap">
-              <table className="vp-table">
+              <table className="vp-table vp-sahams">
                 <thead><tr><th>Saham</th><th>Formula ({v.isDayChart ? 'day' : 'night'})</th><th>Position</th><th>House</th><th>Lord</th><th>Outlook</th></tr></thead>
                 <tbody>
                   {v.sahams.map((s) => (
@@ -293,7 +293,7 @@ function AreaRow({ a }: { a: LifeArea }) {
 function YogaRow({ y }: { y: TajikaYoga }) {
   return (
     <details className={`reading-block tone-${y.tone === 'good' ? 'benefic' : y.tone === 'hard' ? 'challenging' : 'mixed'}`}>
-      <summary><span className="tone-dot" aria-hidden /><span className="yd-orbs">{y.planets.map((p) => <Orb key={p} id={p} size={26} />)}</span>{y.name}<small className="muted vp-yoga-planets">{y.planets.map(pname).join(', ')}</small></summary>
+      <summary><span className="tone-dot" aria-hidden /><span className="yd-orbs">{y.planets.map((p) => <Orb key={p} id={p} size={26} />)}</span><span>{y.name}<small className="muted vp-yoga-planets">{y.planets.map(pname).join(', ')}</small></span></summary>
       <div className="reading-body">
         <p className="lead">{y.meaning}</p>
         <p className="muted">{y.why}</p>

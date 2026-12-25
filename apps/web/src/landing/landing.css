@@ -20,6 +20,17 @@ h1 em { font-weight: 500; background: linear-gradient(180deg, #fff3cf, #f0c469 8
 .promises { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 30px 0 0; padding: 0; font-size: 14.5px; color: #d9d2ec; }
 .promises li, .ticks li { display: flex; align-items: baseline; gap: 10px; }
 .promises li::before, .ticks li::before { content: ''; flex: none; width: 7px; height: 7px; transform: rotate(45deg) translateY(-1px); background: var(--gold); }
+/* on a phone the wheel comes first and the words follow it */
+@media (max-width: 760px) {
+  .hero { min-height: 0; }
+  .hero-art { bottom: auto; height: 101vw; }
+  .hero-art img { object-position: center 57%; mask-image: linear-gradient(#000 74%, transparent); }
+  .hero-art::after { background: linear-gradient(180deg, rgba(9, 5, 32, 0.72), transparent 34%); }
+  .hero-body { margin: 0; padding: calc(101vw - 128px) 16px 20px; }
+  h1 { font-size: clamp(42px, 13vw, 74px); }
+  .lede { margin: 18px 0 24px; }
+  .promises { margin-top: 24px; }
+}
 
 /* Questions, each with its own painting */
 .ask-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 34px; }
@@ -62,7 +73,7 @@ h1 em { font-weight: 500; background: linear-gradient(180deg, #fff3cf, #f0c469 8
 .graha-row a:hover figure { transform: translateY(-8px) scale(1.06); }
 .graha-row figcaption { margin-top: 8px; font: 600 22px/1.2 var(--serif); color: var(--gold-hi); }
 .graha-row small { display: block; font: 13.5px/1.35 var(--sans); color: var(--muted); }
-@media (max-width: 900px) { .graha-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 6px; } .graha-row img { max-width: 130px; margin-inline: auto; } }
+@media (max-width: 900px) { .graha-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; } .graha-row img { max-width: min(100%, 130px); margin-inline: auto; } }
 
 /* Trust */
 .trust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 34px; }

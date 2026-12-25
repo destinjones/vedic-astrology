@@ -882,7 +882,7 @@ export default function App() {
               {annotating && <AnnotationPanel notes={notes} selection={selection} onChange={setNotes} onClose={() => { setAnnotating(false); setFocusNote(null); }} focusId={focusNote} />}
               <p className="legend muted">{t('chart.legend')}</p>
               <p className="chart-keys">
-                {!display.chartTable && <>Keyboard: <kbd>Tab</kbd> into the chart, arrows move between houses (<kbd>Page Down</kbd> goes in number order), <kbd>Enter</kbd> opens, <kbd>Tab</kbd> again reaches the planets. </>}
+                {!display.chartTable && <span className="for-keys">Keyboard: <kbd>Tab</kbd> into the chart, arrows move between houses (<kbd>Page Down</kbd> goes in number order), <kbd>Enter</kbd> opens, <kbd>Tab</kbd> again reaches the planets. </span>}
                 <button type="button" className="link-btn" onClick={() => setDisplay({ chartTable: !display.chartTable })}>
                   {display.chartTable ? 'Show the chart drawing' : 'Show as a table'}
                 </button>

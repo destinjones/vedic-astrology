@@ -58,6 +58,9 @@
 .lt-cards.is-rows :is(img, svg) { grid-row: span 2; align-self: center; width: 52px; height: 52px; }
 .lt-cards.is-rows b { font-size: 20px; }
 .lt-cards.is-rows span { margin-top: 2px; font-size: 14.5px; }
+.lt-cards.is-pictured { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.lt-cards.is-pictured a { display: grid; grid-template-columns: 84px 1fr; grid-template-rows: auto 1fr; column-gap: 20px; }
+.lt-cards.is-pictured img { grid-row: span 2; width: 84px; height: 84px; object-fit: cover; border-radius: 50%; filter: drop-shadow(0 8px 16px rgba(2, 1, 18, 0.6)); }
 
 /* where a house is in the chart */
 .lt-house { display: block; overflow: visible; }

@@ -121,7 +121,7 @@
   .koota-body { padding-left: 16px; }
 }
 @media (max-width: 620px) {
-  .couple { grid-template-columns: 1fr 1fr; }
+  .couple { grid-template-columns: 1fr 1fr; align-items: start; }
   .couple .score-dial { grid-column: 1 / -1; grid-row: 1; max-width: 230px; margin: 0 auto; }
   .couple::before { display: none; }
   .moon-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }

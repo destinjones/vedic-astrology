@@ -93,6 +93,10 @@ const GRAHA_ORB = (id: PlanetId) => `cosmos/${GRAHA(id).orb.path}`;
 /** The painting at the head of a page: one of the chapter scenes, or a planet's own. */
 type Picture = keyof typeof manifest.scenes | { planet: PlanetId };
 const picture = (p: Picture) => (typeof p === 'string' ? manifest.scenes[p] : GRAHA(p.planet).banner);
+/** The same picture, small and round, for a card that leads to that page. */
+const thumb = (p: Picture) => (typeof p === 'string' ? `cosmos/${manifest.scenes[p].small.path}` : GRAHA_ORB(p.planet));
+const yogaPicture = (y: { id: string; category: string }) => YOGA_PICTURE[y.id] ?? YOGA_PICTURE[y.category] ?? 'yoga';
+const doshaPicture = (id: string) => DOSHA_PICTURE[id] ?? 'moons';
 
 const YOGA_PICTURE: Record<string, Picture> = {
   raja: 'dawn', dhana: 'rings', mahapurusha: 'parade', lunar: 'moonrise', solar: { planet: 'sun' }, nabhasa: 'atlas', parivartana: 'yoga',
@@ -275,8 +279,8 @@ function houseChart(n: number, cls = '', alt = '') {
 }
 
 interface Card { path: string; title: string; text: string; /** a picture's path, or markup for one */ img?: string }
-/** Things to choose from: `gallery` shows big pictures, `rows` a small one beside each. */
-function cards(o: LearnOptions, items: Card[], kind: '' | 'gallery' | 'rows' = '') {
+/** Things to choose from: `gallery` shows big pictures, `rows` a small one beside each, `pictured` one beside a longer text. */
+function cards(o: LearnOptions, items: Card[], kind: '' | 'gallery' | 'rows' | 'pictured' = '') {
   const img = (c: Card) => (!c.img ? '' : c.img.startsWith('<') ? c.img : `<img src="${esc(o.base + c.img)}" alt="" loading="lazy" decoding="async" width="124" height="124" />`);
   return `        <ul class="lt-cards${kind && ` is-${kind}`} is-wide">\n${items
     .map((c) => `          <li><a href="${esc(o.base + c.path)}">${img(c)}<b>${esc(c.title)}</b><span>${esc(c.text)}</span></a></li>`)
@@ -591,7 +595,7 @@ function yogaPages(o: LearnOptions): LearnPage[] {
       eyebrow: YOGA_CATEGORY[y.category] ?? 'Yoga',
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Yogas', path: U.yogas }, { name: y.name, path: U.yoga(y.id) }],
       lede: r.summary,
-      picture: YOGA_PICTURE[y.id] ?? YOGA_PICTURE[y.category] ?? 'yoga',
+      picture: yogaPicture(y),
       body: [
         `        <h2>How it forms</h2>`,
         `        <p class="rule">${esc(y.rule)}</p>`,
@@ -616,7 +620,7 @@ function yogaPages(o: LearnOptions): LearnPage[] {
     lede: 'A yoga ("union") is a combination of planets that gives a result greater than its parts: status, wealth, learning, or a lesson. Here is every yoga the app looks for, grouped by kind.',
     picture: 'yoga',
     body: [
-      ...groups.map(([c, ys]) => `        <h2>${esc(YOGA_CATEGORY[c])}</h2>\n${cards(o, ys.map((y) => ({ path: U.yoga(y.id), title: y.name, text: y.reading.summary })))}`),
+      ...groups.map(([c, ys]) => `        <h2>${esc(YOGA_CATEGORY[c])}</h2>\n${cards(o, ys.map((y) => ({ path: U.yoga(y.id), title: y.name, text: y.reading.summary, img: thumb(yogaPicture(y)) })), 'pictured')}`),
     ].join('\n'),
   }));
   return out;
@@ -635,7 +639,7 @@ function doshaPages(o: LearnOptions): LearnPage[] {
       eyebrow: 'Dosha',
       crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Doshas', path: U.doshas }, { name: d.name, path: U.dosha(d.id) }],
       lede: r.summary,
-      picture: DOSHA_PICTURE[d.id] ?? 'moons',
+      picture: doshaPicture(d.id),
       body: [
         `        <h2>How it forms</h2>`,
         `        <p class="rule">${esc(d.rule)}</p>`,
@@ -659,7 +663,7 @@ function doshaPages(o: LearnOptions): LearnPage[] {
     crumbs: [{ name: 'Learn', path: U.hub }, { name: 'Doshas', path: U.doshas }],
     lede: 'A dosha ("fault") is a combination that asks for care. They are far more common, and far more often cancelled, than a frightening reading suggests.',
     picture: { planet: 'mars' },
-    body: cards(o, all.map((d) => ({ path: U.dosha(d.id), title: d.name, text: d.reading.summary }))),
+    body: cards(o, all.map((d) => ({ path: U.dosha(d.id), title: d.name, text: d.reading.summary, img: thumb(doshaPicture(d.id)) })), 'pictured'),
   }));
   return out;
 }

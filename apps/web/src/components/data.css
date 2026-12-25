@@ -47,8 +47,9 @@
 .eclipse-hero { display: flex; align-items: center; gap: 8px 26px; margin-bottom: 14px; padding: 12px 24px 12px 12px; border: 1px solid var(--line-soft); border-radius: 18px; background: radial-gradient(circle at 107px 50%, #1b1245, #0a0620 62%); }
 .eclipse-hero h4 { margin: 0 0 2px; font: 600 31px/1.1 var(--serif); color: var(--gold-hi); }
 .eclipse-hero p { margin: 0; }
-.eclipse-where { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 14px; font-weight: 600; }
-.eclipse-where span { margin-right: 10px; line-height: 1.3; }
+.eclipse-where { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 14px; }
+.eclipse-where span { display: flex; align-items: center; gap: 12px; line-height: 1.3; }
+.eclipse-where b { font-weight: 600; }
 .eclipse-where small { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
 .eclipse-map { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(238, 194, 110, 0.35); display: block; }
 .eclipse-map .sea { fill: #0d0931; }
@@ -58,11 +59,12 @@
 .eclipse-map .shadow { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; }
 .eclipse-map .greatest { fill: #fff; stroke: var(--accent); stroke-width: 1; }
 .eclipse-map .place { fill: #ef6f4c; stroke: #fff; stroke-width: .8; }
-.map-key { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 8px 0; }
-.map-key .key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: -5px; }
-.map-key .key.shadow { height: 3px; border-radius: 2px; background: var(--accent); }
-.map-key .key.greatest { background: #fff; }
-.map-key .key.place { background: #ef6f4c; }
+.map-key { font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+.map-key span { display: flex; align-items: center; gap: 7px; }
+.map-key i { width: 12px; height: 12px; border-radius: 50%; }
+.map-key .shadow { height: 3px; border-radius: 2px; background: var(--accent); }
+.map-key .greatest { background: #fff; }
+.map-key .place { background: #ef6f4c; }
 .eclipse-detail > h4 { margin: 16px 0 4px; font: 600 20px/1.2 var(--serif); color: var(--accent); }
 .sankranti-grid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
 .sankranti-grid li { display: flex; gap: 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--well); }

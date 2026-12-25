@@ -9,6 +9,8 @@ const LINE_LABEL = { forward: 'forward diagonal', opposite: 'straight across', b
 
 /** Star names cut to fit a square of the board. The full name shows on hover. */
 const shortStar = (name: string) => name.replace('Purva ', 'P. ').replace('Uttara ', 'U. ').replace('Bhadrapada', 'Bhadra').replace('Shatabhisha', 'Shata\u00ADbhisha');
+/** Four letters for a phone's small cells: "Krit", "P.Ph" */
+const tinyStar = (name: string) => name.replace(/^(P)urva (..).*|^(U)ttara (..).*/, '$1$3.$2$4').slice(0, 4);
 
 export function SarvatobhadraTool({ engine }: { engine: Engine }) {
   const saved = loadSavedBirth();
@@ -117,7 +119,7 @@ export function SarvatobhadraTool({ engine }: { engine: Engine }) {
               const h = hot.get(k);
               return (
                 <div key={k} className={`sbc-cell k-${c.kind}${h ? ` vedha-${h}` : ''}${natalCells.has(k) ? ' is-natal' : ''}${here.some((p) => p.planet === focus) ? ' is-source' : ''}`} title={c.latin ? `${c.label} (${c.latin})` : c.label}>
-                  <span className="sbc-label">{c.kind === 'nakshatra' ? shortStar(c.label) : c.label}</span>
+                  <span className="sbc-label" data-short={c.kind === 'nakshatra' ? tinyStar(c.label) : c.kind === 'sign' ? c.label.slice(0, 3) : undefined}>{c.kind === 'nakshatra' ? shortStar(c.label) : c.label}</span>
                   {c.kind === 'tithi' && <small className="sbc-wd">{c.weekdays!.map((w) => ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][w]).join(' ')}</small>}
                   {here.length > 0 && (
                     <span className="sbc-pl">

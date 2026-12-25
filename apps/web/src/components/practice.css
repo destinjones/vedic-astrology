@@ -26,7 +26,7 @@
 .ci-done .rp-date { color: var(--good); }
 .ci-missed .rp-date { color: var(--bad, #e57373); }
 .seg-sm button { padding: 3px 9px; font-size: 12px; }
-.chip-btn { cursor: pointer; text-transform: none; margin: 2px 4px 2px 0; color: var(--text); }
+.chip-btn { cursor: pointer; text-transform: none; margin: 2px 4px 2px 0; color: var(--text); max-width: 100%; white-space: normal; text-align: left; }
 .chip-btn:hover { border-color: var(--accent); }
 .log-due { margin-left: 6px; }
 .inv { border: 1px solid var(--line-soft); border-radius: 10px; padding: 8px 10px; }

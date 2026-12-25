@@ -81,4 +81,21 @@
 @media (max-width: 520px) {
   .vp-hero h4 { font-size: 27px; }
   .vp-table th, .vp-table td { padding: 6px 5px; }
+  /* the two wide tables become lists: an entry's name first, then its figures on the lines below */
+  :is(.vp-sahams, .vp-offices) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.vp-sahams, .vp-offices), :is(.vp-sahams, .vp-offices) tbody { display: block; }
+  :is(.vp-sahams, .vp-offices) tr { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; padding: 12px 8px; border-bottom: 1px solid var(--line-soft); }
+  .vp-offices tr.is-lord { border-radius: 12px; background: rgba(236, 192, 108, 0.1); }
+  .vp-table:is(.vp-sahams, .vp-offices) tr td { padding: 0; border: 0; background: none; }
+  .vp-sahams td:nth-child(1) { flex: 1 1 0; }
+  .vp-sahams td:nth-child(6) { order: 1; align-self: flex-start; }
+  .vp-sahams tr::after { content: ''; order: 1; flex-basis: 100%; }
+  .vp-sahams td:nth-child(n + 3):not(:last-child) { order: 2; }
+  .vp-sahams td:nth-child(4)::before { content: 'house '; color: var(--muted); }
+  .vp-sahams td:nth-child(2) { order: 3; flex-basis: 100%; font-size: 13px; }
+  .vp-offices td:nth-child(1) { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+  .vp-offices td:nth-child(2) { width: 118px; }
+  .vp-offices td:nth-child(3) { flex: 1; }
+  .vp-offices td:nth-child(4) { flex-basis: 100%; font-size: 13px; }
+  .vp-offices td:nth-child(4)::before { content: 'sees the annual lagna: '; color: var(--muted); }
 }
