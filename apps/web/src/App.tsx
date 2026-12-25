@@ -620,8 +620,8 @@ export default function App() {
         className={`backdrop ${chart ? 'backdrop-cosmos' : 'backdrop-hero'}`}
         aria-hidden
         style={{
-          '--bg-desktop': `url("${chart ? ART.cosmosDesktop : ART.heroDesktop}")`,
-          '--bg-mobile': `url("${chart ? ART.cosmosMobile : ART.heroMobile}")`,
+          '--bg-desktop': `url("${chart ? ART.cosmosDesktop : ART.birth}")`,
+          '--bg-mobile': `url("${chart ? ART.cosmosMobile : ART.birthTall}")`,
         } as React.CSSProperties}
       />
       <div className="starfield" aria-hidden />
@@ -726,6 +726,7 @@ export default function App() {
         <section id="intake" className={`intake ${chart ? 'intake-compact' : ''}`}>
           {!chart && (
             <div className="intake-copy">
+              <img className="intake-wheel" src={ART.wheelDisc} alt="" width={420} height={420} decoding="async" />
               <h2>{t('app.introTitle')}</h2>
               <p>{t('app.introBody')}</p>
             </div>

@@ -50,7 +50,7 @@ def main():
                         "textures/wheel* share the plate's layout; wheel-metal packs openness, roughness and metal in red, green and blue. "
                         "textures/shani-rings.webp runs from 1.13 to 2.30 planet radii, left to right.",
             "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
-            "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 160 px, for lists and charts, and the scenes at 800 px, for cards and phones.",
+            "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 208 px, for lists and charts, and the scenes at 800 px, for cards and phones.",
             "sky": "textures/sky.webp (equirectangular) is decorative procedural art, not a real star catalogue. Do not present it as actual star positions.",
         },
         "grahas": [

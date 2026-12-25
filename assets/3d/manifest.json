@@ -17,7 +17,7 @@
     "threejs": "In the 3D sky the wheel lies in the XZ plane with Y up. Longitude lon on the wheel maps to position (r*cos(lon), h, -r*sin(lon)), in the same units as the plate.",
     "textures": "textures/<graha>.webp are colour maps for a sphere (longitude across, north at the top); -relief are its normal maps. textures/wheel* share the plate's layout; wheel-metal packs openness, roughness and metal in red, green and blue. textures/shani-rings.webp runs from 1.13 to 2.30 planet radii, left to right.",
     "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
-    "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 160 px, for lists and charts, and the scenes at 800 px, for cards and phones.",
+    "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 208 px, for lists and charts, and the scenes at 800 px, for cards and phones.",
     "sky": "textures/sky.webp (equirectangular) is decorative procedural art, not a real star catalogue. Do not present it as actual star positions."
   },
   "grahas": [
@@ -285,7 +285,7 @@
       },
       "small": {
         "path": "rashis/small/mesha.webp",
-        "bytes": 13364
+        "bytes": 18160
       }
     },
     {
@@ -300,7 +300,7 @@
       },
       "small": {
         "path": "rashis/small/vrishabha.webp",
-        "bytes": 14040
+        "bytes": 19218
       }
     },
     {
@@ -315,7 +315,7 @@
       },
       "small": {
         "path": "rashis/small/mithuna.webp",
-        "bytes": 13982
+        "bytes": 19450
       }
     },
     {
@@ -330,7 +330,7 @@
       },
       "small": {
         "path": "rashis/small/karka.webp",
-        "bytes": 14650
+        "bytes": 20372
       }
     },
     {
@@ -345,7 +345,7 @@
       },
       "small": {
         "path": "rashis/small/simha.webp",
-        "bytes": 13336
+        "bytes": 18386
       }
     },
     {
@@ -360,7 +360,7 @@
       },
       "small": {
         "path": "rashis/small/kanya.webp",
-        "bytes": 13742
+        "bytes": 19216
       }
     },
     {
@@ -375,7 +375,7 @@
       },
       "small": {
         "path": "rashis/small/tula.webp",
-        "bytes": 14228
+        "bytes": 19422
       }
     },
     {
@@ -390,7 +390,7 @@
       },
       "small": {
         "path": "rashis/small/vrischika.webp",
-        "bytes": 14404
+        "bytes": 19822
       }
     },
     {
@@ -405,7 +405,7 @@
       },
       "small": {
         "path": "rashis/small/dhanu.webp",
-        "bytes": 13242
+        "bytes": 18390
       }
     },
     {
@@ -420,7 +420,7 @@
       },
       "small": {
         "path": "rashis/small/makara.webp",
-        "bytes": 14090
+        "bytes": 19484
       }
     },
     {
@@ -435,7 +435,7 @@
       },
       "small": {
         "path": "rashis/small/kumbha.webp",
-        "bytes": 14512
+        "bytes": 20214
       }
     },
     {
@@ -450,7 +450,7 @@
       },
       "small": {
         "path": "rashis/small/meena.webp",
-        "bytes": 14092
+        "bytes": 19478
       }
     }
   ],
@@ -467,7 +467,7 @@
       },
       "small": {
         "path": "nakshatras/small/ashwini.webp",
-        "bytes": 13588
+        "bytes": 18752
       }
     },
     {
@@ -482,7 +482,7 @@
       },
       "small": {
         "path": "nakshatras/small/bharani.webp",
-        "bytes": 13686
+        "bytes": 18844
       }
     },
     {
@@ -497,7 +497,7 @@
       },
       "small": {
         "path": "nakshatras/small/krittika.webp",
-        "bytes": 13210
+        "bytes": 18324
       }
     },
     {
@@ -512,7 +512,7 @@
       },
       "small": {
         "path": "nakshatras/small/rohini.webp",
-        "bytes": 14262
+        "bytes": 19514
       }
     },
     {
@@ -527,7 +527,7 @@
       },
       "small": {
         "path": "nakshatras/small/mrigashira.webp",
-        "bytes": 13256
+        "bytes": 18286
       }
     },
     {
@@ -542,7 +542,7 @@
       },
       "small": {
         "path": "nakshatras/small/ardra.webp",
-        "bytes": 13604
+        "bytes": 18872
       }
     },
     {
@@ -557,7 +557,7 @@
       },
       "small": {
         "path": "nakshatras/small/punarvasu.webp",
-        "bytes": 13884
+        "bytes": 19116
       }
     },
     {
@@ -572,7 +572,7 @@
       },
       "small": {
         "path": "nakshatras/small/pushya.webp",
-        "bytes": 13996
+        "bytes": 19234
       }
     },
     {
@@ -587,7 +587,7 @@
       },
       "small": {
         "path": "nakshatras/small/ashlesha.webp",
-        "bytes": 13772
+        "bytes": 19074
       }
     },
     {
@@ -602,7 +602,7 @@
       },
       "small": {
         "path": "nakshatras/small/magha.webp",
-        "bytes": 13508
+        "bytes": 18650
       }
     },
     {
@@ -617,7 +617,7 @@
       },
       "small": {
         "path": "nakshatras/small/purva-phalguni.webp",
-        "bytes": 13378
+        "bytes": 18596
       }
     },
     {
@@ -632,7 +632,7 @@
       },
       "small": {
         "path": "nakshatras/small/uttara-phalguni.webp",
-        "bytes": 13084
+        "bytes": 18304
       }
     },
     {
@@ -647,7 +647,7 @@
       },
       "small": {
         "path": "nakshatras/small/hasta.webp",
-        "bytes": 14278
+        "bytes": 19418
       }
     },
     {
@@ -662,7 +662,7 @@
       },
       "small": {
         "path": "nakshatras/small/chitra.webp",
-        "bytes": 13250
+        "bytes": 18156
       }
     },
     {
@@ -677,7 +677,7 @@
       },
       "small": {
         "path": "nakshatras/small/swati.webp",
-        "bytes": 13526
+        "bytes": 18796
       }
     },
     {
@@ -692,7 +692,7 @@
       },
       "small": {
         "path": "nakshatras/small/vishakha.webp",
-        "bytes": 13396
+        "bytes": 18702
       }
     },
     {
@@ -707,7 +707,7 @@
       },
       "small": {
         "path": "nakshatras/small/anuradha.webp",
-        "bytes": 13982
+        "bytes": 19136
       }
     },
     {
@@ -722,7 +722,7 @@
       },
       "small": {
         "path": "nakshatras/small/jyeshtha.webp",
-        "bytes": 13558
+        "bytes": 18778
       }
     },
     {
@@ -737,7 +737,7 @@
       },
       "small": {
         "path": "nakshatras/small/mula.webp",
-        "bytes": 13596
+        "bytes": 18968
       }
     },
     {
@@ -752,7 +752,7 @@
       },
       "small": {
         "path": "nakshatras/small/purva-ashadha.webp",
-        "bytes": 13684
+        "bytes": 18786
       }
     },
     {
@@ -767,7 +767,7 @@
       },
       "small": {
         "path": "nakshatras/small/uttara-ashadha.webp",
-        "bytes": 13176
+        "bytes": 18368
       }
     },
     {
@@ -782,7 +782,7 @@
       },
       "small": {
         "path": "nakshatras/small/shravana.webp",
-        "bytes": 14184
+        "bytes": 19272
       }
     },
     {
@@ -797,7 +797,7 @@
       },
       "small": {
         "path": "nakshatras/small/dhanishta.webp",
-        "bytes": 13206
+        "bytes": 18076
       }
     },
     {
@@ -812,7 +812,7 @@
       },
       "small": {
         "path": "nakshatras/small/shatabhisha.webp",
-        "bytes": 13408
+        "bytes": 18574
       }
     },
     {
@@ -827,7 +827,7 @@
       },
       "small": {
         "path": "nakshatras/small/purva-bhadrapada.webp",
-        "bytes": 13776
+        "bytes": 19030
       }
     },
     {
@@ -842,7 +842,7 @@
       },
       "small": {
         "path": "nakshatras/small/uttara-bhadrapada.webp",
-        "bytes": 13882
+        "bytes": 19056
       }
     },
     {
@@ -857,7 +857,7 @@
       },
       "small": {
         "path": "nakshatras/small/revati.webp",
-        "bytes": 13748
+        "bytes": 19126
       }
     }
   ],

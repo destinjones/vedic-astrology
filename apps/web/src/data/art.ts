@@ -50,8 +50,6 @@ export const ART = {
   /** The same plate at the size a screen shows it. */
   wheelDisc: cosmos(manifest.wheel.disc.path),
   wheelHero: cosmos(manifest.wheel.hero.path),
-  heroDesktop: cosmos(manifest.backgrounds.heroDesktop.path),
-  heroMobile: cosmos(manifest.backgrounds.heroMobile.path),
   cosmosDesktop: cosmos(manifest.backgrounds.cosmosDesktop.path),
   cosmosMobile: cosmos(manifest.backgrounds.cosmosMobile.path),
   cover: cosmos(manifest.pages.cover.path),
