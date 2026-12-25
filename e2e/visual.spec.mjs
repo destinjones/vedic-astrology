@@ -9,6 +9,8 @@ const STYLES = { north: 'North', south: 'South' };
 // Flatten the page's background gradients while taking pictures: they add nothing to what is being
 // checked, make every PNG several times larger, and dither differently across GPUs.
 const FLAT = 'body, .card { background: #17142f !important; backdrop-filter: none !important; box-shadow: none !important; }';
+// The painted plate behind the chart makes a picture four times larger, so only the main chart keeps it.
+const PLAIN = `${FLAT} .chart-plate { display: none !important; }`;
 
 // The drifting starfield behind this long page repaints every frame, which a software GPU manages
 // at about two frames a second; Playwright's stable-element checks then time out on CI. Reduced
@@ -48,7 +50,7 @@ for (const [size, viewport] of Object.entries(BREAKPOINTS)) {
         await card.getByRole('tab', { name: id, exact: true }).click();
         await expect(card.getByRole('tab', { name: id, exact: true })).toHaveAttribute('aria-selected', 'true');
         await page.mouse.move(0, 0);
-        await expect.soft(card, `${id} ${style} chart at ${size} width`).toHaveScreenshot(`${style}-${size}-${id}.png`, { style: FLAT });
+        await expect.soft(card, `${id} ${style} chart at ${size} width`).toHaveScreenshot(`${style}-${size}-${id}.png`, { style: id === 'D1' ? FLAT : PLAIN });
       }
     });
   }
