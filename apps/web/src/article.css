@@ -1,0 +1,40 @@
+/* Pages of reading: learn, how it works, privacy, credits, accuracy and limitations. */
+@import './site.css';
+
+.page { max-width: 1200px; margin: 0 auto; padding: 6px clamp(14px, 3.4vw, 40px) 80px; }
+
+/* the head of a page: its title over a painting that comes in from the right */
+.page-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: 400px; padding: 34px clamp(20px, 4vw, 54px) 46px; border-radius: 24px; }
+.page-hero > div { position: relative; max-width: 600px; }
+.page-hero h1 { margin: 0; font-size: clamp(38px, 5.2vw, 64px); letter-spacing: -0.01em; text-shadow: 0 2px 24px rgba(8, 4, 30, 0.7); }
+.page-hero .lede { margin: 20px 0 0; font-size: 18.5px; line-height: 1.6; color: #e2dbf4; text-shadow: 0 1px 12px rgba(8, 4, 30, 0.9); }
+.page-scene { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 76%; height: 100%; object-fit: cover; mask-image: linear-gradient(90deg, transparent 10%, #000 68%); }
+.page-scene.is-planet { width: 100%; object-position: right center; mask-image: linear-gradient(90deg, transparent 12%, #000 60%); }
+/* a planet fills the right half, so the words keep to the left */
+@media (min-width: 761px) { .page-hero:has(.is-planet) > div { max-width: min(540px, 47%); } }
+.page-hero.has-medal .page-scene { opacity: 0.62; }
+.page-medal { position: absolute; right: clamp(20px, 6vw, 84px); top: 50%; width: min(300px, 27vw); height: auto; translate: 0 -50%; filter: drop-shadow(0 22px 40px rgba(2, 1, 18, 0.8)) drop-shadow(0 0 60px rgba(236, 192, 108, 0.3)); }
+.page-badge { width: 92px; height: 92px; margin: 0 0 18px; filter: drop-shadow(0 8px 18px rgba(2, 1, 18, 0.8)); }
+
+.crumbs { margin: 0 0 26px; font-size: 14px; color: var(--muted); }
+.crumbs a { color: #d5cdec; }
+
+/* what follows it */
+.page-body { margin-top: 44px; }
+.page-body > :first-child { margin-top: 0; }
+.page-body > :is(p, ul, ol) { max-width: 76ch; }
+.page-body h2 { margin: 56px 0 18px; font-size: clamp(28px, 3vw, 37px); }
+.page-body h3 { margin: 26px 0 8px; font-size: 23px; }
+.page-body li::marker { color: var(--accent); }
+.page-body .lede { font-size: 20px; line-height: 1.6; color: #e2dbf4; }
+
+/* a rule quoted from a text */
+.rule { padding: 18px 24px; border-left: 3px solid var(--accent); border-radius: 4px 16px 16px 4px; background: var(--well); font: 500 21px/1.5 var(--serif); }
+
+@media (max-width: 760px) {
+  .page-hero { min-height: 0; padding: 206px 20px 28px; }
+  .page-scene, .page-scene.is-planet { inset: 0 0 auto; width: 100%; height: 260px; object-position: 78% center; mask-image: linear-gradient(180deg, #000 40%, transparent); }
+  .page-medal { top: 24px; right: 50%; width: 176px; translate: 50% 0; }
+  .page-badge { width: 72px; height: 72px; margin-bottom: 12px; }
+  .page-body h2 { margin-top: 44px; }
+}

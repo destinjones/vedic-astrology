@@ -1,175 +1,227 @@
-// Records the README and landing-page GIFs from a local production build.
+// Records the moving pictures on the front page and in the README from a local production build.
 //
-//   npm run build:pages && npm run demos
+//   npm run build:pages && npm run demos [explorer|timeline|sky|og]
 //
-// Writes apps/web/public/media/{explorer,sky,timeline}.gif and og.jpg.
-// Each frame is a real screenshot of the running app and the sample chart.
+// Writes apps/web/public/media/{explorer,timeline,sky}.webp, a still of each for people who
+// ask for less motion, and og.jpg. Every frame is a real picture of the running app with the
+// sample chart. The page's clock is stepped by hand, so a slow computer records the same clip.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { PNG } from 'pngjs';
-import gifenc from 'gifenc';
 import { serveDist, BASE } from './serve-dist.mjs';
 
-const { GIFEncoder, quantize, applyPalette } = gifenc;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'apps/web/public/media');
 mkdirSync(OUT, { recursive: true });
-
-const SIZE = { width: 1120, height: 700 };
 const only = process.argv[2];
 
 const { url, close } = await serveDist();
 const browser = await chromium.launch({
-  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-webgl'],
+  executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+  args: process.platform === 'win32'
+    ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']
+    : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 
-/** Screenshots at the given pace and encodes a looping GIF with measured frame delays. */
+const u24 = (n) => [n & 255, (n >> 8) & 255, (n >> 16) & 255];
+const chunk = (name, body) => {
+  const head = Buffer.alloc(8);
+  head.write(name, 0, 'latin1');
+  head.writeUInt32LE(body.length, 4);
+  return Buffer.concat([head, body, Buffer.alloc(body.length & 1)]);
+};
+
+/** The picture itself out of a WebP file: the browser also writes a colour profile, which a frame may not hold. */
+const picture = (file) => {
+  for (let i = 12; i < file.length; i += 8 + file.readUInt32LE(i + 4) + (file.readUInt32LE(i + 4) & 1)) {
+    if (file.toString('latin1', i, i + 4) === 'VP8 ') return file.subarray(i, i + 8 + file.readUInt32LE(i + 4) + (file.readUInt32LE(i + 4) & 1));
+  }
+  throw new Error('no picture in the frame');
+};
+
+/** An animated WebP. The browser does the encoding; each frame holds only the part of the picture that changed. */
 class Recorder {
-  constructor(page) { this.page = page; this.frames = []; }
-  async shot(holdMs = 0) {
-    const t = Date.now();
-    const png = PNG.sync.read(await this.page.screenshot({ type: 'png' }));
-    this.frames.push({ data: png.data, width: png.width, height: png.height, delay: 80 });
-    const spent = Date.now() - t;
-    if (holdMs > spent) await this.page.waitForTimeout(holdMs - spent);
+  constructor(size, quality = 0.8) { this.size = size; this.quality = quality; this.frames = []; }
+
+  async open() {
+    this.page = await browser.newPage();
+    await this.page.evaluate(({ width, height }) => {
+      const make = () => Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { alpha: false, willReadFrequently: true });
+      const was = make(), now = make(), next = make();
+      let first = true;
+      const encode = async (ctx, x, y, w, h, q) => {
+        const cut = document.createElement('canvas');
+        cut.width = w; cut.height = h;
+        cut.getContext('2d', { alpha: false }).drawImage(ctx.canvas, x, y, w, h, 0, 0, w, h);
+        const url = cut.toDataURL('image/webp', q);
+        return url.slice(url.indexOf(',') + 1);
+      };
+      /** Draws the picture over the last one at the given strength, and returns what changed. */
+      window.addFrame = async (src, strength, quality) => {
+        if (src) next.drawImage(await createImageBitmap(await (await fetch(src)).blob()), 0, 0);
+        now.globalAlpha = 1;
+        now.drawImage(was.canvas, 0, 0);
+        now.globalAlpha = strength;
+        now.drawImage(next.canvas, 0, 0);
+        const a = (window.sent ??= make()).getImageData(0, 0, width, height).data, b = now.getImageData(0, 0, width, height).data;
+        let x0 = width, y0 = height, x1 = -1, y1 = -1;
+        for (let y = 0, i = 0; y < height; y++) for (let x = 0; x < width; x++, i += 4) {
+          if (first || Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+        }
+        if (strength === 1) was.drawImage(next.canvas, 0, 0);
+        if (x1 < 0) return null;
+        first = false;
+        x0 &= ~1; y0 &= ~1; // the format places frames on even pixels
+        const w = x1 - x0 + 1, h = y1 - y0 + 1;
+        window.sent.drawImage(now.canvas, x0, y0, w, h, x0, y0, w, h);
+        return { x: x0, y: y0, w, h, data: await encode(now, x0, y0, w, h, quality) };
+      };
+      window.still = (q) => encode(was, 0, 0, width, height, q);
+    }, this.size);
+    return this;
   }
-  hold(ms) { if (this.frames.length) this.frames.at(-1).delay += ms; }
-  /** Screenshots for a stretch of real time, keeping the real spacing between frames. */
-  async roll(ms, everyMs = 110) {
-    const end = Date.now() + ms;
-    let last = Date.now();
-    while (Date.now() < end) {
-      await this.shot(everyMs);
-      const now = Date.now();
-      this.frames.at(-1).delay = now - last;
-      last = now;
+
+  /** Adds one picture, gliding into it over a few steps, and holds it. */
+  async add(png, hold, { glide = 0 } = {}) {
+    let src = `data:image/png;base64,${png.toString('base64')}`;
+    for (let k = 1; k <= glide + 1; k++) {
+      // the steps of a glide go by too fast to need the full quality
+      const f = await this.page.evaluate(([s, a, q]) => window.addFrame(s, a, q), [src, k / (glide + 1), k > glide ? this.quality : 0.45]);
+      src = null;
+      const ms = k > glide ? hold : 45;
+      if (f) this.frames.push({ ...f, data: picture(Buffer.from(f.data, 'base64')), ms }); else if (this.frames.length) this.frames.at(-1).ms += ms;
     }
   }
-  /** Inserts short crossfades between held frames, so steps glide instead of jumping. */
-  smooth(steps = 3) {
-    const out = [];
-    this.frames.forEach((f, i) => {
-      out.push(f);
-      const next = this.frames[i + 1];
-      if (!next) return;
-      for (let s = 1; s <= steps; s++) {
-        const k = s / (steps + 1);
-        const data = Buffer.alloc(f.data.length);
-        for (let b = 0; b < data.length; b++) data[b] = f.data[b] + (next.data[b] - f.data[b]) * k;
-        out.push({ ...f, data, delay: 50 });
-      }
-    });
-    this.frames = out;
+
+  async still(name) {
+    writeFileSync(join(OUT, `${name}-still.webp`), Buffer.from(await this.page.evaluate(() => window.still(0.84)), 'base64'));
   }
-  save(name) {
-    const gif = GIFEncoder();
-    let palette = null;
-    this.frames.forEach((f, i) => {
-      if (i % 12 === 0) palette = quantize(f.data, 200, { format: 'rgb565' });
-      gif.writeFrame(applyPalette(f.data, palette, 'rgb565'), f.width, f.height, { palette, delay: f.delay });
-    });
-    gif.finish();
-    const path = join(OUT, `${name}.gif`);
-    writeFileSync(path, gif.bytes());
-    if (process.env.DEMO_FRAMES) {
-      for (const k of [0.35, 0.75]) {
-        const f = this.frames[Math.floor(this.frames.length * k)];
-        const png = new PNG({ width: f.width, height: f.height });
-        png.data = Buffer.from(f.data);
-        writeFileSync(join(process.env.DEMO_FRAMES, `${name}-${k}.png`), PNG.sync.write(png));
-      }
-    }
-    console.log(`${name}.gif: ${this.frames.length} frames, ${(gif.bytes().length / 1e6).toFixed(1)} MB`);
+
+  async save(name) {
+    const { width, height } = this.size;
+    const parts = [
+      chunk('VP8X', Buffer.from([2, 0, 0, 0, ...u24(width - 1), ...u24(height - 1)])),
+      chunk('ANIM', Buffer.from([0, 0, 0, 255, 0, 0])), // loops for ever
+      // 2: each frame replaces what was under it
+      ...this.frames.map((f) => chunk('ANMF', Buffer.concat([Buffer.from([...u24(f.x / 2), ...u24(f.y / 2), ...u24(f.w - 1), ...u24(f.h - 1), ...u24(Math.round(f.ms)), 2]), f.data]))),
+    ];
+    const body = Buffer.concat([Buffer.from('WEBP', 'latin1'), ...parts]);
+    const head = Buffer.alloc(8);
+    head.write('RIFF', 0, 'latin1');
+    head.writeUInt32LE(body.length, 4);
+    writeFileSync(join(OUT, `${name}.webp`), Buffer.concat([head, body]));
+    const seconds = this.frames.reduce((n, f) => n + f.ms, 0) / 1000;
+    console.log(`${name}.webp: ${this.frames.length} frames, ${seconds.toFixed(1)} s, ${((body.length + 8) / 1e6).toFixed(2)} MB`);
+    await this.page.close();
   }
 }
 
-async function openSample(viewport = SIZE) {
-  const page = await browser.newPage({ viewport });
-  // the recordings scroll through the whole chart, so show every chapter on one page
-  await page.addInitScript(() => { try { localStorage.setItem('vedic.chapter', 'all'); } catch { /* blocked */ } });
+/** The sample chart, open at one chapter, without the bars that would cover it. */
+async function openSample(chapter, viewport, { stepped = false } = {}) {
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  const page = await context.newPage();
   page.on('pageerror', (e) => console.error('page error:', e.message));
+  await page.addInitScript(([c, hands]) => {
+    try { localStorage.setItem('vedic.chapter', c); } catch { /* blocked */ }
+    if (!hands) return;
+    // a clock that moves only when it is told to, once the clip starts
+    const real = { now: performance.now.bind(performance), raf: window.requestAnimationFrame.bind(window) };
+    let at = null, id = 0;
+    const waiting = new Map();
+    performance.now = () => at ?? real.now();
+    window.requestAnimationFrame = (f) => (at === null ? real.raf(f) : (waiting.set(++id, f), id));
+    window.freeze = () => { at = real.now(); };
+    window.tick = (ms) => { at += ms; const run = [...waiting.values()]; waiting.clear(); for (const f of run) f(at); };
+  }, [chapter, stepped]);
   await page.goto(`${url}${BASE}app/#sample`);
   await page.waitForSelector('.summary-strip');
-  await page.waitForSelector('#yogas');
+  await page.addStyleTag({ content: '.topbar, .chapter-nav { display: none !important; }' });
   return page;
 }
 
-const hideChrome = (page) => page.addStyleTag({ content: '.topbar { display: none !important; }' });
+/** Puts an element at the top of the picture. */
+const frame = (page, selector, gap = 12) => page.evaluate(([s, g]) => {
+  window.scrollTo(0, document.querySelector(s).getBoundingClientRect().top + scrollY - g);
+}, [selector, gap]);
 
 async function explorer() {
-  const page = await openSample();
-  await hideChrome(page);
-  await page.locator('.chart-card').scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('.explorer-grid').getBoundingClientRect().top + scrollY - 8));
-  const r = new Recorder(page);
-  await page.waitForTimeout(500);
-  await r.shot(); r.hold(900);
-  const pick = async (abbr) => {
-    await page.locator('.chart-stage svg text', { hasText: new RegExp(`^${abbr}`) }).first().click({ force: true });
-    await page.waitForTimeout(250);
-    await r.shot(); r.hold(1300);
-  };
-  await pick('Ju');
-  await pick('Sa');
-  await pick('Mo');
-  for (const label of ['D9', 'D10', 'D60']) {
-    await page.getByRole('tab', { name: label, exact: true }).click();
-    await page.waitForTimeout(200);
-    await r.shot(); r.hold(900);
-  }
-  await page.getByRole('radio', { name: 'South' }).click();
-  await page.waitForTimeout(200);
-  await r.shot(); r.hold(1100);
-  await page.getByRole('radio', { name: 'North' }).click();
-  await page.getByRole('tab', { name: 'D1', exact: true }).click();
-  await page.waitForTimeout(200);
-  await r.shot(); r.hold(1200);
-  r.smooth();
-  r.save('explorer');
-  await page.close();
-}
-
-async function sky() {
-  const page = await openSample({ width: 840, height: 525 });
-  await hideChrome(page);
-  await page.locator('.sky-card').scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('.sky-card').getBoundingClientRect().top + scrollY - 8));
-  await page.waitForSelector('.sky-card canvas', { timeout: 60000 });
-  await page.waitForTimeout(6000); // models
-  const r = new Recorder(page);
-  await r.roll(8000, 170);
-  r.save('sky');
-  await page.close();
+  const size = { width: 1200, height: 900 };
+  const page = await openSample('chart', size);
+  await page.waitForSelector('#chart .chart-svg');
+  await frame(page, '#chart');
+  await page.waitForTimeout(1500);
+  const r = await new Recorder(size).open();
+  const shot = async (hold) => { await page.mouse.move(2, 2); await page.waitForTimeout(700); await r.add(await page.screenshot(), hold, { glide: 4 }); };
+  const planet = (name) => page.locator('#chart .chart-svg').getByRole('button', { name: new RegExp(`^${name}`) }).first().click({ force: true });
+  await planet('Jupiter'); await shot(1900);
+  await r.still('explorer');
+  await planet('Saturn'); await shot(1900);
+  await planet('Moon'); await shot(1900);
+  await page.locator('#chart [data-house="7"]').click({ force: true }); await shot(1700);
+  await page.locator('#chart').getByRole('tab', { name: 'D9', exact: true }).click(); await shot(1500);
+  await page.locator('#chart').getByRole('radio', { name: 'South' }).click(); await shot(1500);
+  await page.locator('#chart').getByRole('radio', { name: 'North' }).click();
+  await page.locator('#chart').getByRole('tab', { name: 'D1', exact: true }).click();
+  await planet('Jupiter'); await shot(300);
+  await r.save('explorer');
+  await page.context().close();
 }
 
 async function timeline() {
-  const page = await openSample();
-  await hideChrome(page);
+  const size = { width: 1200, height: 900 };
+  const page = await openSample('timing', size);
   await page.locator('#timing').scrollIntoViewIfNeeded();
-  await page.waitForSelector('#timing .vt-card', { timeout: 60000 });
+  await page.waitForSelector('#timing .vt-card');
   await page.evaluate(() => {
     const heading = [...document.querySelectorAll('#timing h2')].find((h) => h.textContent === 'Life weather');
-    window.scrollTo(0, heading.closest('.vt-card').getBoundingClientRect().top + scrollY - 8);
+    heading.closest('.vt-card').dataset.clip = '';
   });
-  await page.waitForTimeout(800);
-  const r = new Recorder(page);
-  await r.shot(); r.hold(1400);
-  for (const label of ['7 yrs', '20 yrs', 'Lifetime', '3 yrs']) {
-    await page.getByRole('button', { name: label, exact: true }).first().click();
-    await page.waitForTimeout(1200);
-    await r.shot(); r.hold(1300);
+  await frame(page, '[data-clip]');
+  await page.waitForTimeout(1500);
+  const r = await new Recorder(size).open();
+  const shot = async (hold) => { await page.mouse.move(2, 2); await page.waitForTimeout(900); await r.add(await page.screenshot(), hold, { glide: 4 }); };
+  const range = (label) => page.getByRole('button', { name: label, exact: true }).first().click();
+  const window1 = () => page.locator('#timing aside .vt-item').first().click();
+  await window1(); await frame(page, '[data-clip]'); await shot(2200);
+  await r.still('timeline');
+  for (const label of ['7 yrs', '20 yrs', 'Lifetime']) { await range(label); await shot(1500); }
+  await page.locator('#timing .vt-dasha-seg', { hasText: 'Saturn' }).first().click(); await shot(2200);
+  await page.locator('#timing .vt-dasha-seg', { hasText: 'Jupiter' }).first().click();
+  await range('3 yrs'); await window1(); await frame(page, '[data-clip]'); await shot(300);
+  await r.save('timeline');
+  await page.context().close();
+}
+
+async function sky() {
+  const page = await openSample('play', { width: 900, height: 780 }, { stepped: true });
+  await page.locator('#sky').scrollIntoViewIfNeeded();
+  await page.waitForSelector('#sky .sky-host canvas', { timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector('#sky .sky-label') && !document.querySelector('#sky .sky-overlay'), null, { timeout: 120000, polling: 300 });
+  await frame(page, '#sky .sky-host', 0);
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.freeze());
+  await page.waitForTimeout(200);
+  const box = await page.locator('#sky .sky-host').boundingBox();
+  const clip = { x: Math.ceil(box.x) + 1, y: Math.ceil(box.y) + 1, width: (Math.floor(box.width) - 3) & ~1, height: (Math.floor(box.height) - 3) & ~1 };
+  const r = await new Recorder({ width: clip.width, height: clip.height }, 0.62).open();
+  // drag it slowly to one side and back, so the end meets the beginning; from a corner, where no planet is in the way
+  const STEPS = 54, MS = 110, from = { x: clip.x + 70, y: clip.y + clip.height - 40 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let i = 0; i < STEPS + 12; i++) {
+    const a = (i / STEPS) * 2 * Math.PI;
+    await page.mouse.move(from.x + Math.sin(a) * 38, from.y - (1 - Math.cos(a)) * 9);
+    await page.evaluate((ms) => window.tick(ms), MS);
+    if (i < 12) continue; // the first steps only get it moving
+    await r.add(await page.screenshot({ clip }), MS);
+    if (i === 12) await r.still('sky');
   }
-  const step = await page.evaluate(() => innerHeight * 0.6);
-  for (let i = 0; i < 4; i++) {
-    await page.mouse.wheel(0, step);
-    await page.waitForTimeout(350);
-    await r.shot(); r.hold(1100);
-  }
-  r.smooth();
-  r.save('timeline');
-  await page.close();
+  await page.mouse.up();
+  await r.save('sky');
+  await page.context().close();
 }
 
 async function og() {
@@ -182,7 +234,7 @@ async function og() {
 }
 
 try {
-  const jobs = { explorer, sky, timeline, og };
+  const jobs = { explorer, timeline, sky, og };
   for (const [name, job] of Object.entries(jobs)) {
     if (!only || only === name) await job();
   }

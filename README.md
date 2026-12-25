@@ -1,4 +1,4 @@
-<p align="center"><a href="https://destinjones.github.io/vedic-astrology/"><img src="apps/web/public/media/explorer.gif" width="760" alt="Clicking through a Vedic chart: selecting planets opens full readings, and the chart switches through divisional charts and North and South Indian styles."></a></p>
+<p align="center"><a href="https://destinjones.github.io/vedic-astrology/"><img src="apps/web/public/media/explorer.webp" width="760" alt="Clicking through a Vedic chart: choosing a planet draws rays to the houses it looks at and opens a full reading, and the chart switches to the navamsha and to the South Indian style."></a></p>
 
 # Jyotisha Explorer
 
@@ -37,13 +37,13 @@ There is no second page and no price. Click any planet, house or nakshatra and t
 
 ## Hold your birth sky in your hands
 
-<a href="https://destinjones.github.io/vedic-astrology/app/#sample"><img src="apps/web/public/media/sky.gif" width="680" alt="A 3D view rotating: nine rendered planets stand on a gold wheel of signs and nakshatras, each tethered to its longitude."></a>
+<a href="https://destinjones.github.io/vedic-astrology/app/#sample"><img src="apps/web/public/media/sky.webp" width="680" alt="A 3D view turning: nine planets float over a golden wheel of signs and nakshatras, each tied by a thread to its exact degree."></a>
 
-Nine planets rendered in Blender, each tethered to its exact sidereal degree. Spin it, zoom it, click a planet to read it. Planet longitudes are calculated from your birth data. The painted backdrop is artwork; press **Real stars** for the actual stars and constellations at their sidereal positions.
+Nine planets, painted for this app, each tethered to its exact sidereal degree. Spin it, zoom it, click a planet to read it. Planet longitudes are calculated from your birth data. The painted backdrop is artwork; press **Real stars** for the actual stars and constellations at their sidereal positions.
 
 ## See your whole life as weather
 
-<a href="https://destinjones.github.io/vedic-astrology/app/#sample"><img src="apps/web/public/media/timeline.gif" width="760" alt="The timing dashboard moving between ranges up to a lifetime, then down through the dasha map, transits and ashtakavarga."></a>
+<a href="https://destinjones.github.io/vedic-astrology/app/#sample"><img src="apps/web/public/media/timeline.webp" width="760" alt="The timing dashboard widening from three years to a lifetime, and a click on one period explaining its score."></a>
 
 ## Why you can check all of it
 

@@ -50,13 +50,13 @@ def main():
                         "textures/wheel* share the plate's layout; wheel-metal packs openness, roughness and metal in red, green and blue. "
                         "textures/shani-rings.webp runs from 1.13 to 2.30 planet radii, left to right.",
             "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
-            "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 160 px, for lists and charts.",
+            "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 160 px, for lists and charts, and the scenes at 800 px, for cards and phones.",
             "sky": "textures/sky.webp (equirectangular) is decorative procedural art, not a real star catalogue. Do not present it as actual star positions.",
         },
         "grahas": [
             {
                 "id": g, "name": GRAHA_META[g][0], "english": GRAHA_META[g][1], "glow": GRAHA_META[g][2],
-                "image": entry(f"grahas/{g}.webp"), "orb": entry(f"orbs/{g}.webp"), "banner": entry(f"scenes/graha-{g}.webp"),
+                "image": entry(f"grahas/{g}.webp"), "orb": entry(f"orbs/{g}.webp"), "banner": {**entry(f"scenes/graha-{g}.webp"), "small": entry(f"scenes/small/graha-{g}.webp")},
                 "skin": entry(f"textures/{g}.webp"), **({"relief": entry(f"textures/{g}-relief.webp")} if size_of(f"textures/{g}-relief.webp") else {}),
             }
             for g in GRAHAS
@@ -72,7 +72,7 @@ def main():
              "image": entry(f"nakshatras/{name.lower().replace(' ', '-')}.webp"), "small": entry(f"nakshatras/small/{name.lower().replace(' ', '-')}.webp")}
             for i, name in enumerate(NAKSHATRAS)
         ],
-        "scenes": {name: entry(f"scenes/{name}.webp") for name in SCENES},
+        "scenes": {name: {**entry(f"scenes/{name}.webp"), "small": entry(f"scenes/small/{name}.webp")} for name in SCENES},
         "pages": {"cover": entry("scenes/cover.webp"), "paper": entry("scenes/paper.webp"), "plate": entry("scenes/plate.webp")},
         "wheel": {"top": entry("wheel/wheel-top.webp"), "disc": entry("wheel/wheel-disc.webp"), "hero": entry("wheel/wheel-hero.webp")},
         "sky3d": {"sky": entry("textures/sky.webp"), "wheel": entry("textures/wheel.webp"), "wheelRelief": entry("textures/wheel-relief.webp"),

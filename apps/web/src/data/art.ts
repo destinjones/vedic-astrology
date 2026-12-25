@@ -21,8 +21,9 @@ export interface GrahaArt {
   image: string;
   /** A small round picture on night, for charts, lists and timelines. */
   orb: string;
-  /** A wide picture with the graha at the right and room for words at the left. */
+  /** A wide picture with the graha at the right and room for words at the left, and the same at half its width. */
   banner: string;
+  bannerSmall: string;
   /** Colour and relief for a sphere in the 3D sky. */
   skin: string;
   relief?: string;
@@ -31,7 +32,7 @@ export interface GrahaArt {
 
 export const grahaArt = (id: PlanetId): GrahaArt => {
   const g = grahaBySlug[GRAHA_SLUG[id]];
-  return { image: cosmos(g.image.path), orb: cosmos(g.orb.path), banner: cosmos(g.banner.path), skin: cosmos(g.skin.path), relief: g.relief && cosmos(g.relief.path), glow: g.glow };
+  return { image: cosmos(g.image.path), orb: cosmos(g.orb.path), banner: cosmos(g.banner.path), bannerSmall: cosmos(g.banner.small.path), skin: cosmos(g.skin.path), relief: g.relief && cosmos(g.relief.path), glow: g.glow };
 };
 
 /** sign 1–12 → medallion image; `small` is enough up to 80 px on a sharp screen */
@@ -42,7 +43,7 @@ export const nakshatraArt = (num: number, small = false) => cosmos(manifest.naks
 
 /** The painted pictures that open each chapter of the app and the reports. */
 export type SceneName = keyof typeof manifest.scenes;
-export const sceneArt = (name: SceneName) => cosmos(manifest.scenes[name].path);
+export const sceneArt = (name: SceneName, small = false) => cosmos((small ? manifest.scenes[name].small : manifest.scenes[name]).path);
 
 export const ART = {
   wheelTop: cosmos(manifest.wheel.top.path),

@@ -1,42 +1,4 @@
-:root {
-  --bg: #0a0820;
-  --bg-2: #110d2e;
-  --surface: #18133a;
-  --surface-2: #221b4e;
-  --well: rgba(8, 6, 26, 0.5);
-  --line: rgba(238, 194, 110, 0.34);
-  --line-soft: rgba(208, 194, 255, 0.14);
-  --text: #f4f0fd;
-  --muted: #b5add2;
-  --accent: #ecc06c;
-  --gold-hi: #ffe9b4;
-  --gold-lo: #b57f2c;
-  --accent-2: #b99dff;
-  /* birth chart labels: larger where the chart is drawn small */
-  --chart-text: 1;
-  /* the neutral middle between --good and --bad, and the heading face, for the timing dashboard and its dial */
-  --vt-mid: #3a3266;
-  --vt-head: 600 23px var(--serif);
-  --ink: #1b1206;
-  --good: #2aa9b8;
-  --good-ink: #66d3df;
-  --mid: #dfc78f;
-  --bad: #ef6f4c;
-  --bad-ink: #ffa184;
-  --chart-bg-a: #1a1638;
-  --chart-bg-b: #14103a;
-  --radius: 18px;
-  /* a card: night glass, with its edge lit from above */
-  --card: linear-gradient(180deg, rgba(44, 34, 98, 0.86), rgba(20, 15, 52, 0.92)) padding-box,
-    linear-gradient(180deg, rgba(255, 224, 160, 0.62), rgba(236, 192, 108, 0.16) 38%, rgba(185, 157, 255, 0.2)) border-box;
-  --gold: linear-gradient(180deg, var(--gold-hi), var(--accent) 48%, #d49c42);
-  --lift: 0 24px 60px -24px rgba(2, 1, 18, 0.9), 0 2px 10px rgba(2, 1, 18, 0.35);
-  /* Indian scripts fall through to Noto (loaded per language) or the system's own font. */
-  --indic: 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Bengali', 'Noto Sans Gujarati', 'Noto Sans Kannada', 'Nirmala UI', 'Kohinoor Devanagari';
-  --serif: 'Cormorant Garamond', Georgia, var(--indic), serif;
-  --sans: Inter, system-ui, -apple-system, 'Segoe UI', var(--indic), sans-serif;
-  color-scheme: dark;
-}
+@import './tokens.css';
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }

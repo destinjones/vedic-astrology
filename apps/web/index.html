@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href="https://destinjones.github.io/vedic-astrology/" />
-    <meta name="theme-color" content="#0b0a1a" />
+    <meta name="theme-color" content="#0a0820" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Your birth chart, read for your life" />
     <meta property="og:description" content="What your Vedic chart says about love, work and the years ahead, in plain English. Free, no sign-up, and your birth details stay on your device." />
@@ -19,17 +19,22 @@
     <script type="module" src="/src/landing/landing.ts"></script>
   </head>
   <body>
+    <picture class="night" aria-hidden="true">
+      <source media="(max-width: 700px)" srcset="%BASE_URL%cosmos/backgrounds/cosmos-mobile.webp" />
+      <img src="%BASE_URL%cosmos/backgrounds/cosmos-desktop.webp" alt="" decoding="async" />
+    </picture>
     <header class="hero">
       <picture class="hero-art">
         <source media="(max-width: 700px)" srcset="%BASE_URL%cosmos/backgrounds/navagraha-hero-mobile.webp" />
         <img src="%BASE_URL%cosmos/backgrounds/navagraha-hero.webp" alt="The nine Vedic planets as glowing spheres, the Sun blazing at the centre, floating above a golden wheel of the signs and nakshatras in a starry sky." />
       </picture>
       <nav class="nav">
-        <span class="wordmark"><span aria-hidden="true">✦</span> Jyotisha Explorer</span>
+        <span class="wordmark">Jyotisha Explorer</span>
         <span class="nav-links">
           <a href="learn/">Learn</a>
           <a href="match/">Kundali matching</a>
           <a href="app/#famous">Famous charts</a>
+          <a class="nav-cta" href="app/">Open the app</a>
         </span>
       </nav>
       <div class="hero-body">
@@ -56,40 +61,46 @@
     </header>
 
     <main>
-      <section class="asks" aria-labelledby="asks-h">
-        <h2 id="asks-h">Bring the question you actually have.</h2>
+      <section class="asks wrap" aria-labelledby="asks-h">
+        <h2 id="asks-h" class="ruled">Bring the question you actually have.</h2>
         <div class="ask-grid">
-          <a class="ask" href="match/">
+          <a class="ask panel" href="match/">
+            <img loading="lazy" decoding="async" src="%BASE_URL%cosmos/scenes/small/yoga.webp" width="800" height="400" alt="" />
             <b>Will we be good together?</b>
             <span>Kundali matching on all eight kootas out of 36, with Manglik dosha and its cancellations checked for both of you.</span>
           </a>
-          <a class="ask" href="app/">
+          <a class="ask panel" href="app/">
+            <img loading="lazy" decoding="async" src="%BASE_URL%cosmos/scenes/small/graha-shukra.webp" width="800" height="400" alt="" />
             <b>What does my chart say about marriage?</b>
             <span>Read your 7th house, Venus and the navamsha (D9) chart: the three places the tradition looks for marriage.</span>
           </a>
-          <a class="ask" href="app/">
+          <a class="ask panel" href="app/">
+            <img loading="lazy" decoding="async" src="%BASE_URL%cosmos/scenes/small/graha-shani.webp" width="800" height="400" alt="" />
             <b>When does my Sade Sati end?</b>
             <span>Exact dates for all three phases from your Moon sign, including the times Saturn turns back.</span>
           </a>
-          <a class="ask" href="app/">
+          <a class="ask panel" href="app/">
+            <img loading="lazy" decoding="async" src="%BASE_URL%cosmos/scenes/small/dasha.webp" width="800" height="400" alt="" />
             <b>Is this a good year for a change?</b>
             <span>Your dasha periods and the planets moving over your Moon, scored and explained, year by year.</span>
           </a>
-          <a class="ask" href="learn/doshas/manglik/">
+          <a class="ask panel" href="learn/doshas/manglik/">
+            <img loading="lazy" decoding="async" src="%BASE_URL%cosmos/scenes/small/graha-mangala.webp" width="800" height="400" alt="" />
             <b>Am I Manglik?</b>
             <span>Most charts have some Mars emphasis, and most of it is cancelled. See exactly which rules apply to you.</span>
           </a>
-          <a class="ask" href="app/">
+          <a class="ask panel" href="app/">
+            <img loading="lazy" decoding="async" src="%BASE_URL%cosmos/scenes/small/dawn.webp" width="800" height="400" alt="" />
             <b>What kind of work suits me?</b>
             <span>Read your 10th house, its lord and the D10 career chart, plus any yogas for status and wealth.</span>
           </a>
         </div>
       </section>
 
-      <section class="show" id="explorer">
+      <section class="show wrap" id="explorer">
         <div class="show-copy">
           <p class="eyebrow">Your chart</p>
-          <h2>Ask about any part of it.</h2>
+          <h2 class="ruled">Ask about any part of it.</h2>
           <p>
             Tap a planet and it tells you what it means for you: how strong it is, which parts of life it runs and how it
             shapes the rest of your chart. Tap a house and read about that area of your life. You never hit a wall that asks
@@ -101,15 +112,18 @@
             <li>North or South Indian chart style, with the app in nine languages including Hindi, Tamil and Telugu</li>
           </ul>
         </div>
-        <figure class="show-media">
-          <img loading="lazy" src="%BASE_URL%media/explorer.gif" width="1120" height="700" alt="Clicking through a Vedic chart: selecting a planet opens a full reading of what it means in the side panel." />
+        <figure class="show-media panel">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="%BASE_URL%media/explorer-still.webp" />
+            <img loading="lazy" decoding="async" src="%BASE_URL%media/explorer.webp" width="1200" height="900" alt="Clicking through a Vedic chart: choosing a planet draws rays to the houses it looks at and opens a full reading beside it, then the chart changes to the navamsha and to the South Indian style." />
+          </picture>
         </figure>
       </section>
 
-      <section class="show flip" id="timeline">
+      <section class="show flip wrap" id="timeline">
         <div class="show-copy">
           <p class="eyebrow">The years ahead</p>
-          <h2>See your life like a weather forecast.</h2>
+          <h2 class="ruled">See your life like a weather forecast.</h2>
           <p>
             One line that shows the stretches of your life that look bright and the ones that ask for patience, and tells
             you why each one is there. It blends your dasha periods with the planets moving over your Moon, so you can see
@@ -121,66 +135,95 @@
             <li>Every retrograde, and which part of your life it passes through</li>
           </ul>
         </div>
-        <figure class="show-media">
-          <img loading="lazy" src="%BASE_URL%media/timeline.gif" width="1120" height="700" alt="The timing view: a life weather chart across several years with favourable and challenging stretches, and a click into one period to read why." />
+        <figure class="show-media panel">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="%BASE_URL%media/timeline-still.webp" />
+            <img loading="lazy" decoding="async" src="%BASE_URL%media/timeline.webp" width="1200" height="900" alt="The timing view: a life weather chart that widens from three years to a whole lifetime, and a click on one period that explains why it scores the way it does." />
+          </picture>
         </figure>
       </section>
 
-      <section class="show" id="sky">
+      <section class="show wrap" id="sky">
         <div class="show-copy">
           <p class="eyebrow">The sky you were born under</p>
-          <h2>Hold your birth sky in your hands.</h2>
+          <h2 class="ruled">Hold your birth sky in your hands.</h2>
           <p>
             All nine planets, each placed at its exact position on a golden wheel of the signs and stars, the way the sky
             stood when you were born. Spin it, zoom in, and tap a planet to read about it.
           </p>
           <p class="fine">Planet positions are calculated from your birth details. The starry backdrop is artwork, not a map of real stars.</p>
         </div>
-        <figure class="show-media">
-          <img loading="lazy" src="%BASE_URL%media/sky.gif" width="1120" height="700" alt="A 3D sky turning slowly: nine rendered planets stand on a gold wheel of signs and nakshatras, each tethered to its position." />
+        <figure class="show-media panel">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="%BASE_URL%media/sky-still.webp" />
+            <img loading="lazy" decoding="async" src="%BASE_URL%media/sky.webp" width="810" height="558" alt="A 3D sky turning slowly: nine planets float over a golden wheel of signs and nakshatras, each tied by a thread to its exact degree." />
+          </picture>
         </figure>
       </section>
 
-      <section class="grahas" aria-labelledby="grahas-h">
-        <h2 id="grahas-h">Nine grahas, and the part of life each one rules.</h2>
+      <section class="show flip wrap" id="report">
+        <div class="show-copy">
+          <p class="eyebrow">Your reading, to keep</p>
+          <h2 class="ruled">A whole book about you.</h2>
+          <p>
+            One click turns your chart into an illustrated book: your planets one by one, every house of your life, your
+            yogas, and the years ahead with their dates. Each chapter opens with its own painting. Print it, or send it to
+            someone you love.
+          </p>
+          <ul class="ticks">
+            <li>A PDF report of about 50 pages, and a longer Life Chart Book</li>
+            <li>A poster of your birth sky, wallpapers for your phone, and stickers</li>
+            <li>Made on your own device, so nobody else sees it</li>
+          </ul>
+        </div>
+        <figure class="pages">
+          <img loading="lazy" src="%BASE_URL%media/report-1.webp" width="620" height="877" alt="A page of the report: the birth chart drawn in gold with painted planets." />
+          <img loading="lazy" src="%BASE_URL%media/report-2.webp" width="620" height="877" alt="The cover of the report: a gold zodiac wheel on a violet night sky." />
+          <img loading="lazy" src="%BASE_URL%media/report-3.webp" width="620" height="877" alt="A chapter of the report about one planet, opening with a painting of it." />
+        </figure>
+      </section>
+
+      <section class="grahas wrap" aria-labelledby="grahas-h">
+        <h2 id="grahas-h" class="ruled is-centred">Nine grahas, and the part of life each one rules.</h2>
         <div class="graha-row">
           <a href="learn/planets/sun/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/surya.webp" alt="Surya, the Sun, as a blazing orange sphere" /><figcaption>Surya<small>self and father</small></figcaption></figure></a>
           <a href="learn/planets/moon/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/chandra.webp" alt="Chandra, the Moon, as a pale grey cratered sphere" /><figcaption>Chandra<small>mind and mother</small></figcaption></figure></a>
           <a href="learn/planets/mars/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/mangala.webp" alt="Mangala, Mars, as a rust-red sphere with a white polar cap" /><figcaption>Mangala<small>drive and courage</small></figcaption></figure></a>
-          <a href="learn/planets/mercury/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/budha.webp" alt="Budha, Mercury, as a marbled green sphere" /><figcaption>Budha<small>speech and skill</small></figcaption></figure></a>
-          <a href="learn/planets/jupiter/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/guru.webp" alt="Guru, Jupiter, as a sphere banded in cream and brown" /><figcaption>Guru<small>wisdom and children</small></figcaption></figure></a>
-          <a href="learn/planets/venus/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/shukra.webp" alt="Shukra, Venus, as a pearly cream sphere with swirling cloud" /><figcaption>Shukra<small>love and comfort</small></figcaption></figure></a>
+          <a href="learn/planets/mercury/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/budha.webp" alt="Budha, Mercury, as a cratered emerald sphere" /><figcaption>Budha<small>speech and skill</small></figcaption></figure></a>
+          <a href="learn/planets/jupiter/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/guru.webp" alt="Guru, Jupiter, as a sphere banded in cream and brown with a great red storm" /><figcaption>Guru<small>wisdom and children</small></figcaption></figure></a>
+          <a href="learn/planets/venus/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/shukra.webp" alt="Shukra, Venus, as a pearl-pink sphere wrapped in cloud" /><figcaption>Shukra<small>love and comfort</small></figcaption></figure></a>
           <a href="learn/planets/saturn/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/shani.webp" alt="Shani, Saturn, as a deep blue sphere circled by rings" /><figcaption>Shani<small>work and patience</small></figcaption></figure></a>
-          <a href="learn/planets/rahu/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/rahu.webp" alt="Rahu as an eclipse: a black disc ringed with orange fire" /><figcaption>Rahu<small>ambition and appetite</small></figcaption></figure></a>
-          <a href="learn/planets/ketu/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/ketu.webp" alt="Ketu as a small dark comet with a pale trailing tail" /><figcaption>Ketu<small>letting go</small></figcaption></figure></a>
+          <a href="learn/planets/rahu/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/rahu.webp" alt="Rahu as an eclipse: a dark disc ringed with pale light" /><figcaption>Rahu<small>ambition and appetite</small></figcaption></figure></a>
+          <a href="learn/planets/ketu/"><figure><img loading="lazy" src="%BASE_URL%cosmos/grahas/ketu.webp" alt="Ketu as a dark comet cracked with fire, trailing a blue and gold tail" /><figcaption>Ketu<small>letting go</small></figcaption></figure></a>
         </div>
       </section>
 
-      <section class="trust" aria-labelledby="trust-h">
-        <h2 id="trust-h">Can you trust it?</h2>
+      <section class="trust wrap" aria-labelledby="trust-h">
+        <h2 id="trust-h" class="ruled">Can you trust it?</h2>
         <div class="trust-grid">
-          <p><b>The positions are exact.</b> Planets are worked out with the Swiss Ephemeris, the same astronomical engine many professional astrologers' programs use.</p>
-          <p><b>Your birth details stay with you.</b> Your chart is worked out on your own phone or computer and saved only there. No account, nothing to sign up for.</p>
-          <p><b>Nothing is hidden.</b> Every reading says which rule it comes from, and every rule is written out in the open for anyone to check.</p>
+          <p class="panel"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="17" ry="6.5" transform="rotate(-24 24 24)"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 3v5M24 40v5M3 24h5M40 24h5"/></svg><b>The positions are exact.</b> Planets are worked out with the Swiss Ephemeris, the same astronomical engine many professional astrologers' programs use.</p>
+          <p class="panel"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M17 24l5 5 10-11"/></svg><b>Your birth details stay with you.</b> Your chart is worked out on your own phone or computer and saved only there. No account, nothing to sign up for.</p>
+          <p class="panel"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 12c-4-4-10-5-18-5v30c8 0 14 1 18 5 4-4 10-5 18-5V7c-8 0-14 1-18 5zM24 12v30"/><path d="M11 15c3 0 6 .5 8 1.5M11 22c3 0 6 .5 8 1.5M37 15c-3 0-6 .5-8 1.5M37 22c-3 0-6 .5-8 1.5"/></svg><b>Nothing is hidden.</b> Every reading says which rule it comes from, and every rule is written out in the open for anyone to check.</p>
         </div>
         <p class="trust-links"><a href="how-it-works/">How it works</a> · <a href="privacy/">Privacy</a></p>
       </section>
 
-      <section class="learn-more" aria-labelledby="learn-h">
-        <h2 id="learn-h">Learn the language of your chart.</h2>
+      <section class="learn-more wrap" aria-labelledby="learn-h">
+        <h2 id="learn-h" class="ruled is-centred">Learn the language of your chart.</h2>
         <p>Every term the app uses, written out in plain English.</p>
         <ul class="learn-links">
-          <li><a href="learn/nakshatras/">The 27 nakshatras</a></li>
-          <li><a href="learn/signs/">The 12 signs</a></li>
-          <li><a href="learn/planets/">The nine grahas</a></li>
-          <li><a href="learn/houses/">The 12 houses</a></li>
-          <li><a href="learn/yogas/">The 44 yogas</a></li>
-          <li><a href="learn/doshas/">Doshas</a></li>
-          <li><a href="learn/glossary/">Glossary</a></li>
+          <li><a class="panel" href="learn/nakshatras/"><img loading="lazy" src="%BASE_URL%cosmos/nakshatras/small/rohini.webp" width="84" height="84" alt="" />The 27 nakshatras</a></li>
+          <li><a class="panel" href="learn/signs/"><img loading="lazy" src="%BASE_URL%cosmos/rashis/small/simha.webp" width="84" height="84" alt="" />The 12 signs</a></li>
+          <li><a class="panel" href="learn/planets/"><img loading="lazy" src="%BASE_URL%cosmos/orbs/guru.webp" width="84" height="84" alt="" />The nine grahas</a></li>
+          <li><a class="panel" href="learn/houses/"><img loading="lazy" src="%BASE_URL%cosmos/scenes/small/houses.webp" width="84" height="84" alt="" />The 12 houses</a></li>
+          <li><a class="panel" href="learn/yogas/"><img loading="lazy" src="%BASE_URL%cosmos/scenes/small/yoga.webp" width="84" height="84" alt="" />The 44 yogas</a></li>
+          <li><a class="panel" href="learn/doshas/"><img loading="lazy" src="%BASE_URL%cosmos/orbs/mangala.webp" width="84" height="84" alt="" />Doshas</a></li>
+          <li><a class="panel" href="learn/glossary/"><img loading="lazy" src="%BASE_URL%cosmos/scenes/small/lotus.webp" width="84" height="84" alt="" />Glossary</a></li>
         </ul>
       </section>
 
       <section class="final">
+        <img loading="lazy" decoding="async" src="%BASE_URL%cosmos/scenes/dawn.webp" width="1600" height="1000" alt="" />
         <h2>Your chart is a minute away.</h2>
         <a class="cta" href="app/">Read my chart</a>
       </section>

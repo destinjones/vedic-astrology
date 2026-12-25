@@ -1,5 +1,5 @@
 import '../fonts';
-import '../landing/landing.css';
+import '../trust/page.css';
 import './credits.css';
 import { READING_CREDITS } from '@vedic/interpretations/credits';
 import data from './people.json';

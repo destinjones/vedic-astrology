@@ -1,6 +1,6 @@
-"""Make the small copies of the medallions that lists, tables and timelines show, so a page of them loads quickly.
+"""Make the small copies: medallions for lists, tables and timelines, and the wide pictures for cards and phones.
 
-Run after render_medallions.py, with any Python that has Pillow: python small.py
+Run after the painters, with any Python that has Pillow: python small.py
 """
 import glob
 import os
@@ -17,3 +17,10 @@ for kind in ("rashis", "nakshatras"):
         out = os.path.join(ART, kind, "small", os.path.basename(path))
         Image.open(path).convert("RGBA").resize((SIZE, SIZE), Image.LANCZOS).save(out, quality=86, method=6)
     print(kind, len(files), "small copies")
+
+os.makedirs(os.path.join(ART, "scenes", "small"), exist_ok=True)
+files = [f for f in sorted(glob.glob(os.path.join(ART, "scenes", "*.webp"))) if os.path.basename(f) not in ("cover.webp", "paper.webp", "plate.webp")]
+for path in files:
+    im = Image.open(path).convert("RGB")
+    im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS).save(os.path.join(ART, "scenes", "small", os.path.basename(path)), quality=78, method=6)
+print("scenes", len(files), "small copies")

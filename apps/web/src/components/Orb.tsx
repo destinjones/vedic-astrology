@@ -20,9 +20,13 @@ export function Medal({ sign, star, size = 34 }: { sign?: number; star?: number;
 }
 
 /** A painted picture behind the head of a card, fading into it. */
-export const CardScene = ({ name, planet, wide }: { name?: SceneName; planet?: PlanetId; /** on a card as wide as the page */ wide?: boolean }) => (
-  <img className={`card-scene${wide ? ' is-wide' : ''}${planet ? ' is-planet' : ''}`} src={planet ? grahaArt(planet).banner : sceneArt(name!)} alt="" loading="lazy" decoding="async" />
-);
+export function CardScene({ name, planet, wide }: { name?: SceneName; planet?: PlanetId; /** on a card as wide as the page */ wide?: boolean }) {
+  const [full, small] = planet ? [grahaArt(planet).banner, grahaArt(planet).bannerSmall] : [sceneArt(name!), sceneArt(name!, true)];
+  return (
+    <img className={`card-scene${wide ? ' is-wide' : ''}${planet ? ' is-planet' : ''}`} src={full} srcSet={`${small} 800w, ${full} 1600w`} sizes={`(max-width: 760px) 100vw, ${wide ? 1320 : 660}px`}
+      alt="" loading="lazy" decoding="async" />
+  );
+}
 
 /** The Moon as it is lit, by its distance from the Sun: 0 is new, 180 full. The right side lights up first. */
 export function MoonPhase({ angle, size = 92 }: { angle: number; size?: number }) {

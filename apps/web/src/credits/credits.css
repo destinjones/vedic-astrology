@@ -1,12 +1,11 @@
-.credits { max-width: 860px; margin: 0 auto; padding: 24px clamp(16px, 5vw, 64px) 72px; }
-.credits h1 { font: 600 clamp(36px, 6vw, 60px)/1.05 var(--serif); margin: 0; }
-.credits h2 { font: 600 clamp(24px, 3vw, 32px)/1.2 var(--serif); margin: 48px 0 8px; }
-.credits section > p { color: var(--muted); margin: 0 0 16px; }
-.people, .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.people li { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+/* The credits page, on top of ../trust/page.css. */
+.people, .plain { max-width: none !important; list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.people { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.people li { padding: 18px 22px; border: 1px solid transparent; border-radius: 16px; background: var(--card); box-shadow: var(--lift); display: flex; flex-direction: column; gap: 4px; }
+.people li > :is(a, b) { font: 600 23px/1.2 var(--serif); }
 .people li span { color: var(--muted); font-size: 15px; }
-.people li.empty { display: block; color: var(--muted); border-style: dashed; background: transparent; }
-.plain li { padding-left: 18px; position: relative; }
-.plain li::before { content: '✦'; position: absolute; left: 0; color: var(--gold); font-size: 12px; top: 6px; }
-.nav .wordmark { color: var(--text); text-decoration: none; }
-code { font-size: .9em; }
+.people li.empty { display: block; grid-column: 1 / -1; color: #d3cbe8; border: 1px dashed var(--line); background: var(--well); box-shadow: none; }
+.people li.empty a { font: inherit; }
+.plain li { position: relative; padding-left: 28px; max-width: 84ch; }
+.plain li::before { content: ''; position: absolute; left: 6px; top: 10px; width: 8px; height: 8px; rotate: 45deg; background: var(--accent); }
+@media (max-width: 760px) { .people { grid-template-columns: 1fr; } }
