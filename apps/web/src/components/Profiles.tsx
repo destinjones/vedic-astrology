@@ -4,6 +4,7 @@ import { sameBirth, shareUrl, type Profile } from '../lib/profiles';
 import type { Tab } from '../lib/tabs';
 import { DataTools } from './DataTools';
 import { Icon } from './Icon';
+import { SignMedal } from './SignMedal';
 
 const fmtDate = (d: string) => {
   const [y, m, day] = d.split('-').map(Number);
@@ -62,6 +63,7 @@ export function SavedCharts({ profiles, current, busy, onOpen, onEdit, onDelete,
             return (
               <li key={p.id} className={isCurrent ? 'is-current' : ''}>
                 <button type="button" className="saved-open" disabled={busy} onClick={() => onOpen(p)} title={`Open ${p.label}'s chart`}>
+                  <SignMedal input={p.input} size={38} />
                   <b>{p.label}</b>
                   <small className="muted">{fmtDate(p.input.date)} · {p.input.time.slice(0, 5)} · {p.input.place}</small>
                 </button>
@@ -88,6 +90,7 @@ export function SavedCharts({ profiles, current, busy, onOpen, onEdit, onDelete,
             {closed.map((t) => (
               <li key={t.id}>
                 <button type="button" className="saved-open" disabled={busy} onClick={() => onReopen(t)} title={`Reopen ${t.label}`}>
+                  <SignMedal input={t.input} size={38} />
                   <b>{t.label}</b>
                   <small className="muted">
                     {t.input ? `${fmtDate(t.input.date)} · ${t.input.place}` : 'No chart'}

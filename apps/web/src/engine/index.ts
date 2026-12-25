@@ -38,8 +38,28 @@ export async function computeChart(input: BirthInput): Promise<Chart> {
   }
 }
 
-/** Only the rising sign and the Moon's sign (1–12): enough to draw a chart in a list, and far quicker than all of it. */
-export async function risingAndMoon(input: BirthInput): Promise<{ rising: number; moon: number } | null> {
+/** Signs are numbered 1 (Aries) to 12 (Pisces). */
+export interface Signs { rising: number; moon: number }
+
+const signsOf = new Map<string, Promise<Signs | null>>();
+let lastInLine: Promise<unknown> = Promise.resolve();
+
+/**
+ * Only the rising sign and the Moon's sign: enough to show a person in a list, and far quicker than
+ * the whole chart. Answers are remembered, and worked out one at a time with a pause in between, so
+ * a long list never holds the page up.
+ */
+export function risingAndMoon(input: BirthInput): Promise<Signs | null> {
+  const key = JSON.stringify([input.date, input.time, input.latitude, input.longitude, input.timezone, input.utcOffsetMinutes, input.calendar, input.ayanamsa]);
+  const known = signsOf.get(key);
+  if (known) return known;
+  const signs = lastInLine.then(() => readSigns(input));
+  lastInLine = signs.then(() => new Promise((next) => { setTimeout(next); }));
+  signsOf.set(key, signs);
+  return signs;
+}
+
+async function readSigns(input: BirthInput): Promise<Signs | null> {
   try {
     const engine = await loadEngine();
     const c = engine.computeChart(

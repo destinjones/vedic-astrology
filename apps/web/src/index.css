@@ -154,6 +154,9 @@ a.btn-ghost { text-decoration: none; }
 .summary-item b:has(.orb) { overflow: visible; }
 .with-orb { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; }
 .medal { flex: none; object-fit: contain; }
+.sign-medal { flex: none; display: block; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.sign-medal img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(3, 2, 18, 0.5)); animation: medal-in 0.5s both; }
+@keyframes medal-in { from { opacity: 0; transform: scale(0.86); } }
 .muted-item { text-align: right; }
 
 .explorer-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
@@ -545,7 +548,10 @@ g:hover > .sb-col-val.faint { opacity: 1; }
 .saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 280px; overflow-y: auto; }
 .saved-list li { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-soft); border-radius: 10px; padding: 4px 6px 4px 4px; background: var(--well); }
 .saved-list li.is-current { border-color: var(--line); }
-.saved-open { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 8px; color: var(--text); display: grid; gap: 1px; cursor: pointer; }
+.saved-open { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 8px; color: var(--text); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 11px; align-items: center; cursor: pointer; }
+.saved-open .sign-medal { grid-row: span 2; }
+.saved-open b { align-self: end; }
+.saved-open small { align-self: start; }
 .saved-open:hover { background: rgba(236, 192, 108, 0.08); }
 .saved-open b, .saved-open small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .saved-open small { font-size: 12px; }
