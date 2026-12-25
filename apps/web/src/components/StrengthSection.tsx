@@ -13,6 +13,7 @@ import {
 } from '../lib/strengthText';
 import { Glyph, GlyphPaths } from './Glyph';
 import { CardScene, Orb } from './Orb';
+import { useNarrow } from '../lib/useNarrow';
 
 const f1 = (x: number) => x.toFixed(1);
 const f2 = (x: number) => x.toFixed(2);
@@ -184,10 +185,12 @@ function BhavaChart({ houses }: { houses: BhavaBalaEntry[] }) {
   const [sel, setSel] = useState<number>(houses.find((h) => h.rank === 1)!.house);
   const max = Math.ceil(Math.max(...houses.map((h) => h.rupas)) + 0.5);
   const mean = houses.reduce((a, h) => a + h.rupas, 0) / 12;
-  const W = 600;
-  const H = 220;
+  const narrow = useNarrow();
+  const W = narrow ? 330 : 600;
+  const H = narrow ? 240 : 220;
   const pad = { l: 30, r: 8, t: 12, b: 38 };
   const bw = (W - pad.l - pad.r) / 12;
+  const gap = narrow ? 2.5 : 4;
   const y = (v: number) => pad.t + (1 - v / max) * (H - pad.t - pad.b);
   const ticks = Array.from({ length: Math.floor(max / 2) + 1 }, (_, i) => i * 2);
   const s = houses[sel - 1];
@@ -211,7 +214,7 @@ function BhavaChart({ houses }: { houses: BhavaBalaEntry[] }) {
             return (
               <g key={h.house} onMouseEnter={() => setHover(h.house)} onClick={() => setSel(h.house)} style={{ cursor: 'pointer' }}>
                 <rect x={x} y={pad.t} width={bw} height={H - pad.t - pad.b} fill="transparent" />
-                <path d={roundedTop(x + 4, y(h.rupas), bw - 8, y(0) - y(h.rupas), 4)} className={`sb-col ${on ? 'is-on' : ''}`} />
+                <path d={roundedTop(x + gap, y(h.rupas), bw - 2 * gap, y(0) - y(h.rupas), 4)} className={`sb-col ${on ? 'is-on' : ''}`} />
                 <text x={x + bw / 2} y={y(h.rupas) - 5} textAnchor="middle" className={`sb-col-val ${on || h.rank <= 3 ? '' : 'faint'}`}>{f1(h.rupas)}</text>
                 <text x={x + bw / 2} y={H - pad.b + 15} textAnchor="middle" className="sb-axis strong">{h.house}</text>
                 <g transform={`translate(${x + bw / 2 - 7} ${H - pad.b + 19}) scale(0.14)`} color="var(--accent)"><GlyphPaths sign={h.sign} /></g>

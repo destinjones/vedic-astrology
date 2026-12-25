@@ -251,9 +251,9 @@ export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, o
                 <image href={grahaArt(id).orb} x={-r} y={-r} width={2 * r} height={2 * r} />
               </g>
             </g>
-            <text y={17.2 * s} textAnchor="middle" className="chart-abbr" style={{ fontSize: `${Math.max(10, 11.8 * s)}px` }}>
+            <text y={17.2 * s} textAnchor="middle" className="chart-abbr" style={{ fontSize: `calc(${Math.max(10, 11.8 * s)}px * var(--chart-text))` }}>
               {v.planets[id].short}
-              {(isD1 || over) && <tspan className="chart-deg" style={{ fontSize: `${Math.max(7.6, 9.2 * s)}px` }} dx={1.6}>{Math.floor(pos.degreeInSign)}°</tspan>}
+              {(isD1 || over) && <tspan className="chart-deg" style={{ fontSize: `calc(${Math.max(7.6, 9.2 * s)}px * var(--chart-text))` }} dx={1.6}>{Math.floor(pos.degreeInSign)}°</tspan>}
             </text>
             {retro && <Flag x={r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.retroFlag')} />}
             {combust && <Flag x={-r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.combustFlag')} hot />}

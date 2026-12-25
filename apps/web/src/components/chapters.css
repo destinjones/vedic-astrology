@@ -20,20 +20,22 @@
 .is-presenting .chapter-nav { display: none; }
 /* phones: keep the header and summary short, so the chapter itself starts on the first screen */
 @media (max-width: 760px) {
-  .topbar { position: relative; margin-bottom: 10px; }
-  .topbar .brand { flex: 1 1 auto; }
+  /* name, search and language on the first line, the three menus on the second */
+  .topbar { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 6px; margin-bottom: 10px; }
+  .topbar .brand { grid-column: span 4; }
   .topbar .brand-mark { width: 42px; height: 42px; }
   .topbar .brand p { display: none; }
-  .topbar { flex-wrap: wrap; }
-  .topbar-actions { flex-wrap: nowrap; justify-content: flex-start; width: 100%; gap: 6px; }
-  .topbar-actions > *, .topbar .display-menu, .topbar .menu { flex: 0 1 auto; min-width: 0; }
-  .topbar .btn-ghost, .lang-switch select { padding: 8px 10px; font-size: 13px; }
-  .topbar .quick-open { min-width: 0; }
-  .topbar .quick-open > span:not(.keys), .topbar .display-menu .btn-ghost { font-size: 13px; }
+  .topbar-actions { display: contents; }
+  .topbar .display-menu, .topbar .menu { grid-column: span 2; }
+  .topbar .btn-ghost { width: 100%; min-height: 40px; padding: 8px 4px; font-size: 13px; }
+  .topbar .menu-panel .btn-ghost { font-size: 15px; }
+  .topbar .quick-open { min-width: 0; justify-content: center; }
   .topbar .quick-open > span, .topbar .menu-button .icon { display: none; }
-  .lang-switch { flex: 1 1 70px; min-width: 0; }
-  .lang-switch select { width: 100%; padding-left: 32px; text-overflow: ellipsis; }
-  .lang-switch .icon { left: 9px; }
+  /* only the globe shows; the list still opens with every language written out */
+  .lang-switch { justify-content: center; }
+  .lang-switch .icon { left: auto; }
+  .lang-switch select { width: 100%; height: 40px; padding: 0; color: transparent; text-indent: -300px; }
+  .lang-switch option { color: var(--text); }
   .display-menu { position: static; }
   .display-panel { left: 0; right: 0; width: auto; }
 

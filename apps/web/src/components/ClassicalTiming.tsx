@@ -4,12 +4,19 @@ import { doubleTransitWindows } from '@vedic/timing';
 import { engineEphemeris, natalFromChart } from '@vedic/timing/engine';
 import { PLANET_BY_ID } from '../data/constants';
 import { ordinal } from '../lib/astro';
+import { Orb } from './Orb';
 
 const HOUSE_TOPIC = ['self and health', 'money and family', 'effort and siblings', 'home and mother', 'children and study', 'work, illness and rivals',
   'marriage and partners', 'upheaval and research', 'fortune and teachers', 'career and standing', 'gains and friends', 'loss, travel and retreat'];
 const YEAR_MS = 365.2425 * 86400000;
-const day = (iso: string | Date) => new Date(iso).toISOString().slice(0, 10);
-const month = (d: Date) => d.toISOString().slice(0, 7);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (iso: string | Date) => { const d = new Date(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+/** "Mar – Aug 2033", or both years when they differ. */
+const months = (a: Date, b: Date) => {
+  const [ya, yb] = [a.getUTCFullYear(), b.getUTCFullYear()];
+  const [ma, mb] = [MONTHS[a.getUTCMonth()], MONTHS[b.getUTCMonth()]];
+  return ya !== yb ? `${ma} ${ya} – ${mb} ${yb}` : ma === mb ? `${ma} ${ya}` : `${ma} – ${mb} ${ya}`;
+};
 const pn = (id: string) => PLANET_BY_ID[id as keyof typeof PLANET_BY_ID].name;
 
 /** Dasha sandhi and chidra, and the Saturn–Jupiter double transit windows for each house. */
@@ -23,6 +30,12 @@ export function ClassicalTiming({ engine, chart }: { engine: Engine; chart: Char
     return doubleTransitWindows(natalFromChart(chart), eph, new Date(now + span[0] * YEAR_MS), new Date(now + span[1] * YEAR_MS), { rule });
   }, [engine, chart, span, rule]); // eslint-disable-line react-hooks/exhaustive-deps
   const byHouse = Array.from({ length: 12 }, (_, i) => windows.filter((w) => w.house === i + 1));
+  // where a moment falls along the chosen range, in percent
+  const t0 = now + span[0] * YEAR_MS;
+  const at = (t: number) => ((t - t0) / ((span[1] - span[0]) * YEAR_MS)) * 100;
+  const every = span[1] - span[0] > 10 ? 5 : 1;
+  const years = Array.from({ length: span[1] - span[0] + 1 }, (_, i) => new Date(t0).getUTCFullYear() + i)
+    .filter((y) => y % every === 0).map((y) => ({ y, x: at(Date.UTC(y, 0, 1)) })).filter(({ x }) => x >= 0 && x <= 100);
 
   return (
     <div className="ct">
@@ -31,15 +44,18 @@ export function ClassicalTiming({ engine, chart }: { engine: Engine; chart: Char
         The sandhi is the seam between two mahadashas, here from the last pratyantar of the old one to the end of the first pratyantar of the new. The
         chidra is the last antardasha of a mahadasha. Both are held to be unsettled stretches when the old story winds down before the new one has its footing.
       </p>
-      <ul className="flag-list">
+      <ul className="ct-seams">
         {junctions.map((j) => {
-          const live = Date.parse(j.sandhiStart) <= now && now < Date.parse(j.sandhiEnd);
-          const chidraLive = Date.parse(j.chidra.start) <= now && now < Date.parse(j.chidra.end);
+          const live = [[j.sandhiStart, j.sandhiEnd], [j.chidra.start, j.chidra.end]].some(([a, b]) => Date.parse(a) <= now && now < Date.parse(b));
           return (
-            <li key={j.at} className={`flag ${live || chidraLive ? 'flag-hard' : 'flag-caution'}`}>
-              <b>{pn(j.from)} → {pn(j.to)}</b> on {day(j.at)}
-              {(live || chidraLive) && <span className="chip chip-bad pc-chip">now</span>}
-              <span className="muted"> · sandhi {day(j.sandhiStart)} to {day(j.sandhiEnd)}; chidra ({pn(j.from)}–{pn(j.chidra.lord)}) {day(j.chidra.start)} to {day(j.chidra.end)}</span>
+            <li key={j.at} className={live ? 'is-now' : Date.parse(j.sandhiEnd) < now ? 'is-past' : undefined}>
+              <span className="ct-pair"><Orb id={j.from} size={44} /><i aria-hidden /><Orb id={j.to} size={44} /></span>
+              <div>
+                <b>{pn(j.from)} to {pn(j.to)}</b> {live && <span className="chip chip-bad">now</span>}
+                <span className="ct-on">{day(j.at)}</span>
+                <small>Sandhi {day(j.sandhiStart)} to {day(j.sandhiEnd)}</small>
+                <small>Chidra ({pn(j.from)}–{pn(j.chidra.lord)}) {day(j.chidra.start)} to {day(j.chidra.end)}</small>
+              </div>
             </li>
           );
         })}
@@ -61,20 +77,34 @@ export function ClassicalTiming({ engine, chart }: { engine: Engine; chart: Char
       </div>
       <div className="table-wrap">
         <table className="planet-table dt-table">
-          <thead><tr><th scope="col">House</th><th scope="col">Windows</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">House</th>
+              <th scope="col"><span className="sr-only">Windows</span><span className="dt-axis" aria-hidden>{years.map(({ y, x }) => <i key={y} style={{ left: `${x}%` }}>{y}</i>)}</span></th>
+            </tr>
+          </thead>
           <tbody>
             {byHouse.map((ws, i) => (
               <tr key={i}>
                 <th scope="row">{ordinal(i + 1)} <small className="muted">{HOUSE_TOPIC[i]}</small></th>
                 <td>
-                  {ws.length === 0 ? <span className="muted">none in this range</span> : ws.map((w) => {
-                    const live = w.start.getTime() <= now && now < w.end.getTime();
-                    return (
-                      <span key={w.start.toISOString()} className={`chip ${live ? 'chip-good' : ''}`} title={`Jupiter ${w.jupiter.join(', ')}; Saturn ${w.saturn.join(', ')}`}>
-                        {month(w.start)} – {month(w.end)}
-                      </span>
-                    );
-                  })}
+                  <div className="dt-track">
+                    {years.map(({ y, x }) => <i key={y} className="dt-year" style={{ left: `${x}%` }} aria-hidden />)}
+                    {ws.length === 0 && <span className="dt-none">none in this range</span>}
+                    {ws.map((w, k) => {
+                      const a = Math.max(0, at(+w.start));
+                      const b = Math.min(100, at(+w.end));
+                      const live = +w.start <= now && now < +w.end;
+                      const text = months(w.start, w.end);
+                      // the dates stand beside the bar when there is room before the next one
+                      const room = (ws[k + 1] ? at(+ws[k + 1].start) : 100) - b > 14;
+                      return (
+                        <span key={+w.start} className={`dt-bar${live ? ' is-now' : ''}`} style={{ left: `${a}%`, width: `${b - a}%` }} title={`${text}: Jupiter ${w.jupiter.join(', ')}; Saturn ${w.saturn.join(', ')}`}>
+                          <em className={room ? undefined : 'sr-only'}>{live && 'Now, '}{text}</em>
+                        </span>
+                      );
+                    })}
+                  </div>
                 </td>
               </tr>
             ))}

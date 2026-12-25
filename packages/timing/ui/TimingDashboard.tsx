@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { Ephemeris, NatalChart, Planet, Reason, Tone } from '../src/types';
 import { SEVEN, SIGNS } from '../src/types';
 import { buildTimeline, type CombinedPoint, type Timeline, type Window as TWindow } from '../src/timeline';
@@ -13,7 +13,9 @@ import { windowsToIcs } from '../src/ics';
 import type { PredictionMark } from '../src/predictions';
 import { TransitSearch } from './TransitSearch';
 import { PredictionLog } from './PredictionLog';
-import { fmtDate, fmtMonth, fmtRange, GLYPH, PLANET_COLOR, scoreColor, seqColor, seqInk, signed, TONE_LABEL } from './scale';
+import { Dial } from './Dial';
+import { PlanetMark, Portraits, type Portrait } from './portrait';
+import { fmtDate, fmtMonth, fmtRange, GLYPH, LABELLED, PLANET_COLOR, scoreColor, seqColor, seqInk, signed, TONE_LABEL } from './scale';
 import './timing.css';
 
 // ---------------------------------------------------------------------------
@@ -47,12 +49,14 @@ export interface TimingDashboardProps {
    */
   predictions?: { marks: PredictionMark[]; onChange: (marks: PredictionMark[]) => void };
   /** Extra buttons shown with the upcoming windows (e.g. print, notifications). */
-  windowActions?: React.ReactNode;
+  windowActions?: ReactNode;
   /** Seed for calendar UIDs so two people's windows never collide. */
   calendarId?: string;
+  /** The address of a planet's picture, to show in place of its symbol. */
+  portrait?: Portrait;
 }
 
-export function TimingDashboard({ chart, ephemeris, name, dashas, predictions, windowActions, calendarId }: TimingDashboardProps) {
+export function TimingDashboard({ chart, ephemeris, name, dashas, predictions, windowActions, calendarId, portrait }: TimingDashboardProps) {
   const [rangeId, setRangeId] = useState<(typeof RANGES)[number]['id']>('3y');
   const [selection, setSelection] = useState<Selection>(null);
   const [inspect, setInspect] = useState<Date>(() => new Date());
@@ -79,34 +83,40 @@ export function TimingDashboard({ chart, ephemeris, name, dashas, predictions, w
   }, [chart, ephemeris, rangeId, dashas]);
 
   return (
-    <div className="vt-root">
-      <div className="vt-grid">
-        <div className="vt-stack">
-          <NowHero timeline={timeline} name={name} onSelect={setSelection} />
-          <section className="vt-card" id="vt-transit-search">
-            <h2>Transit search</h2>
-            <p className="vt-sub">Ask when a planet reaches a point in your chart, returns to its birth degree, changes sign or stations. Dates are computed exactly from the ephemeris.</p>
-            <TransitSearch chart={chart} ephemeris={ephemeris} result={search} onResult={(r) => { setSearch(r); setPicked(null); }} onPick={pick} picked={picked} />
-          </section>
-          <section className="vt-card">
-            <div className="vt-spread">
-              <div>
+    <Portraits.Provider value={portrait}>
+      <div className="vt-root vt-stack">
+        <NowHero timeline={timeline} name={name} onSelect={setSelection} />
+        <div className="vt-grid">
+          <div className="vt-stack">
+            <section className="vt-card">
+              <div className="vt-spread">
                 <h2>Life weather</h2>
-                <p className="vt-sub">Combined favourability from your running dasha and planetary transits. Above the line is supportive, below is challenging. Click anywhere to inspect that date.</p>
+                <div className="vt-seg" role="group" aria-label="Time range">
+                  {RANGES.map((r) => (
+                    <button key={r.id} aria-pressed={rangeId === r.id} onClick={() => setRangeId(r.id)}>{r.label}</button>
+                  ))}
+                </div>
               </div>
-              <div className="vt-seg" role="group" aria-label="Time range">
-                {RANGES.map((r) => (
-                  <button key={r.id} aria-pressed={rangeId === r.id} onClick={() => setRangeId(r.id)}>{r.label}</button>
-                ))}
-              </div>
-            </div>
-            <WeatherChart timeline={timeline} inspect={inspect} onInspect={setInspect} onSelect={setSelection} selection={selection} search={search} picked={picked} onPick={pick} />
-          </section>
-          <section className="vt-card">
-            <h2>Dasha map</h2>
-            <p className="vt-sub">Vimshottari periods colored by how well each lord works for your chart. Click a mahadasha to open its antardashas, then down through pratyantar and sookshma to prana, the level of hours.</p>
-            <DashaExplorer timeline={timeline} chart={chart} selection={selection} onSelect={setSelection} />
-          </section>
+              <p className="vt-sub">Combined favourability from your running dasha and planetary transits. Above the line is supportive, below is challenging. Click anywhere to inspect that date.</p>
+              <WeatherChart timeline={timeline} inspect={inspect} onInspect={setInspect} onSelect={setSelection} selection={selection} search={search} picked={picked} onPick={pick} />
+            </section>
+            <section className="vt-card">
+              <h2>Dasha map</h2>
+              <p className="vt-sub">Vimshottari periods colored by how well each lord works for your chart. Click a mahadasha to open its antardashas, then down through pratyantar and sookshma to prana, the level of hours.</p>
+              <DashaExplorer timeline={timeline} chart={chart} selection={selection} onSelect={setSelection} />
+            </section>
+            <section className="vt-card" id="vt-transit-search">
+              <h2>Transit search</h2>
+              <p className="vt-sub">Ask when a planet reaches a point in your chart, returns to its birth degree, changes sign or stations. Dates are computed exactly from the ephemeris.</p>
+              <TransitSearch chart={chart} ephemeris={ephemeris} result={search} onResult={(r) => { setSearch(r); setPicked(null); }} onPick={pick} picked={picked} />
+            </section>
+          </div>
+          <aside className="vt-stack">
+            <DetailPanel selection={selection} chart={chart} onClose={() => setSelection(null)} />
+            <WindowsCard timeline={timeline} selection={selection} onSelect={setSelection} name={name} calendarId={calendarId} actions={windowActions} />
+          </aside>
+        </div>
+        <div className="vt-pair">
           <section className="vt-card">
             <h2>Transits on {fmtDate(inspect)}</h2>
             <p className="vt-sub">Gochara from your natal Moon in {signName(signOf(chart.planets.Moon.longitude))}, with vedha (obstruction), ashtakavarga bindus and contacts to natal points.</p>
@@ -118,15 +128,11 @@ export function TimingDashboard({ chart, ephemeris, name, dashas, predictions, w
             <AshtakavargaGrid timeline={timeline} chart={chart} />
           </section>
         </div>
-        <aside className="vt-stack">
-          <DetailPanel selection={selection} chart={chart} onClose={() => setSelection(null)} />
-          <WindowsCard timeline={timeline} selection={selection} onSelect={setSelection} name={name} calendarId={calendarId} actions={windowActions} />
-          {predictions && <PredictionLog chart={chart} ephemeris={ephemeris} dashas={timeline.dashas} marks={predictions.marks} onChange={predictions.onChange} />}
-          <RetroCard timeline={timeline} selection={selection} onSelect={setSelection} />
-          <SaturnCard timeline={timeline} chart={chart} selection={selection} onSelect={setSelection} />
-        </aside>
+        <RetroCard timeline={timeline} selection={selection} onSelect={setSelection} />
+        <SaturnCard timeline={timeline} chart={chart} selection={selection} onSelect={setSelection} />
+        {predictions && <PredictionLog chart={chart} ephemeris={ephemeris} dashas={timeline.dashas} marks={predictions.marks} onChange={predictions.onChange} />}
       </div>
-    </div>
+    </Portraits.Provider>
   );
 }
 
@@ -141,40 +147,47 @@ function ToneBadge({ score, tone }: { score: number; tone: Tone }) {
   );
 }
 
+const LEVELS = ['Mahadasha', 'Antardasha', 'Pratyantar', 'Sookshma', 'Prana'];
+
 function NowHero({ timeline, name, onSelect }: { timeline: Timeline; name?: string; onSelect: (s: Selection) => void }) {
   const now = new Date();
   const pt = nearestPoint(timeline.series, now);
-  const chain = timeline.current;
-  const nextGood = timeline.windows.find((w) => w.tone === 'favourable' && w.end > now);
-  const nextHard = timeline.windows.find((w) => w.tone === 'challenging' && w.end > now);
+  const next = (tone: TWindow['tone']) => timeline.windows.find((w) => w.tone === tone && w.end > now);
+  const soon = [next('favourable'), next('challenging')].filter((w): w is TWindow => !!w);
   return (
-    <section className="vt-card">
-      <div className="vt-spread">
-        <h2>{name ? `${name}: right now` : 'Right now'}</h2>
-        <span className="vt-muted" style={{ fontSize: 12 }}>{fmtDate(now)}</span>
-      </div>
-      <div className="vt-hero" style={{ marginTop: 8 }}>
-        <div>
-          <div className="big" style={{ color: 'var(--text-primary)' }}>{pt ? signed(pt.combined) : '—'}</div>
-          <div className="vt-muted" style={{ fontSize: 12 }}>overall, of ±100</div>
+    <section className="vt-card vt-hero">
+      {pt && <Dial score={pt.combined} label={TONE_LABEL[pt.tone].label} />}
+      <div className="vt-hero-main">
+        <div className="vt-spread">
+          <h2>{name ? `${name}: right now` : 'Right now'}</h2>
+          <span className="vt-muted">{fmtDate(now)}</span>
         </div>
-        <div className="vt-stack" style={{ gap: 6 }}>
-          {pt && <ToneBadge score={pt.combined} tone={pt.tone} />}
-          <div className="vt-row" style={{ gap: 6 }}>
-            {chain.map((d, i) => (
-              <button key={i} className="vt-chip" style={{ border: 0, cursor: 'pointer' }} onClick={() => onSelect({ kind: 'dasha', period: d })}>
-                {['Maha', 'Antar', 'Pratyantar', 'Sookshma', 'Prana'][i]}: {GLYPH[d.lord]} {d.lord} <span className="vt-score">({signed(d.score)})</span>
+        <div className="vt-chain">
+          {timeline.current.map((d, i) => (
+            <button key={i} type="button" onClick={() => onSelect({ kind: 'dasha', period: d })} title={`${LEVELS[i]}: ${fmtRange(d.start, d.end)}`}>
+              <PlanetMark planet={d.lord} size={52 - i * 5} />
+              <span><small>{LEVELS[i]}</small><b>{d.lord}</b><Points score={d.score} /></span>
+            </button>
+          ))}
+        </div>
+        {soon.length > 0 && (
+          <div className="vt-soon">
+            {soon.map((w) => (
+              <button key={w.tone} type="button" className={`vt-item is-${w.tone}`} onClick={() => onSelect({ kind: 'window', window: w })}>
+                <span className="d">{w.tone === 'favourable' ? '▲ Next favourable window' : '▼ Next stretch to go carefully'}</span>
+                <span className="t">{fmtRange(w.start, w.end)}</span>
               </button>
             ))}
           </div>
-        </div>
-      </div>
-      <div className="vt-row" style={{ marginTop: 12, gap: 16, fontSize: 12.5 }}>
-        {nextGood && <span>▲ Next favourable window: <b>{fmtRange(nextGood.start, nextGood.end)}</b></span>}
-        {nextHard && <span>▼ Next care window: <b>{fmtRange(nextHard.start, nextHard.end)}</b></span>}
+        )}
       </div>
     </section>
   );
+}
+
+/** A score with its direction. */
+function Points({ score }: { score: number }) {
+  return <span className={`vt-points ${score > 0 ? 'is-good' : score < 0 ? 'is-bad' : ''}`}>{score > 0 ? '▲' : score < 0 ? '▼' : '●'} {signed(score)}</span>;
 }
 
 function nearestPoint(series: CombinedPoint[], d: Date) {
@@ -204,21 +217,24 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
   search?: TransitSearchResult | null; picked?: TransitHit | null; onPick?: (h: TransitHit) => void;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
+  const portrait = useContext(Portraits);
   const [hover, setHover] = useState<{ x: number; pt: CombinedPoint } | null>(null);
   const [showParts, setShowParts] = useState(false);
   const { series, range } = timeline;
-  const left = 78, right = 8, top = 10, plotH = 180;
-  const laneH = 16, laneGap = 6;
+  const left = 106, right = 8, top = 12, plotH = 216;
+  const laneH = 20, laneGap = 7;
   const retroPlanets = RETRO_PLANETS.filter((p) => timeline.retrogrades.some((r) => r.planet === p));
   const hasSearch = !!search?.hits.length;
   const lanes = [...(hasSearch ? ['Search'] : []), 'Dasha', 'SaturnPhase', ...retroPlanets] as const;
   const L0 = hasSearch ? 1 : 0;
-  const lanesTop = top + plotH + 26;
+  const lanesTop = top + plotH + 30;
   const height = lanesTop + lanes.length * (laneH + laneGap) + 22;
   const W = Math.max(320, width);
   const x0 = range.from.getTime(), x1 = range.to.getTime();
   const sx = (d: Date | number) => left + ((+d - x0) / (x1 - x0)) * (W - left - right);
-  const sy = (v: number) => top + plotH / 2 - (v / 100) * (plotH / 2);
+  // the scale runs to ±100, but closes in when the whole range stays quieter than that
+  const lim = Math.min(100, Math.max(50, Math.ceil(Math.max(...series.map((p) => Math.abs(p.combined))) / 25) * 25));
+  const sy = (v: number) => top + plotH / 2 - (Math.max(-lim, Math.min(lim, v)) / lim) * (plotH / 2);
   const clampX = (d: Date | null, fallback: number) => Math.max(left, Math.min(W - right, d ? sx(d) : fallback));
 
   const areaPath = useMemo(() => {
@@ -227,7 +243,7 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
     for (const p of series) d += `L${sx(p.date)},${sy(p.combined)}`;
     return d + `L${sx(series[series.length - 1].date)},${sy(0)}Z`;
   }, [series, W]); // eslint-disable-line react-hooks/exhaustive-deps
-  const line = (key: 'dasha' | 'relTransit') => series.map((p, i) => `${i ? 'L' : 'M'}${sx(p.date)},${sy(p[key])}`).join('');
+  const line = (key: 'combined' | 'dasha' | 'relTransit') => series.map((p, i) => `${i ? 'L' : 'M'}${sx(p.date)},${sy(p[key])}`).join('');
 
   // Year ticks
   const ticks: Date[] = [];
@@ -258,6 +274,9 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
     <div className="vt-chart" ref={ref}>
       <svg width={W} height={height} role="img" aria-label="Favourability over time with dasha, Saturn and retrograde lanes">
         <defs>
+          {/* strongest where the line is furthest from neutral */}
+          <linearGradient id="vt-glow-good" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={sy(lim * 0.8)} y2={sy(0)}><stop offset="0" stopColor="var(--good)" stopOpacity="0.9" /><stop offset="1" stopColor="var(--good)" stopOpacity="0.25" /></linearGradient>
+          <linearGradient id="vt-glow-bad" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={sy(-lim * 0.8)} y2={sy(0)}><stop offset="0" stopColor="var(--bad)" stopOpacity="0.9" /><stop offset="1" stopColor="var(--bad)" stopOpacity="0.25" /></linearGradient>
           <clipPath id="vt-pos"><rect x={0} y={0} width={W} height={sy(0)} /></clipPath>
           <clipPath id="vt-neg"><rect x={0} y={sy(0)} width={W} height={plotH} /></clipPath>
           <pattern id="vt-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -266,10 +285,10 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
         </defs>
         {/* grid */}
         <g className="vt-axis">
-          {[100, 50, 0, -50, -100].map((v) => (
+          {[lim, lim / 2, 0, -lim / 2, -lim].map((v) => (
             <g key={v}>
               <line x1={left} x2={W - right} y1={sy(v)} y2={sy(v)} stroke="var(--grid)" strokeWidth={v === 0 ? 1.5 : 1} />
-              <text x={left - 8} y={sy(v) + 4} textAnchor="end">{v === 100 ? 'Supportive' : v === -100 ? 'Challenging' : signed(v)}</text>
+              <text x={left - 8} y={sy(v) + 4} textAnchor="end">{v === lim ? `Supportive ${signed(v)}` : v === -lim ? `Challenging ${v}` : signed(Math.round(v))}</text>
             </g>
           ))}
           {visTicks.map((t) => (
@@ -284,8 +303,10 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
           <rect key={i} x={sx(w.start)} width={Math.max(2, sx(w.end) - sx(w.start))} y={w.tone === 'favourable' ? top : sy(0)} height={plotH / 2}
             fill={w.tone === 'favourable' ? 'var(--good)' : 'var(--bad)'} opacity={isSel(w) ? 0.16 : 0.06} />
         ))}
-        <path d={areaPath} fill="var(--good)" opacity={0.85} clipPath="url(#vt-pos)" />
-        <path d={areaPath} fill="var(--bad)" opacity={0.85} clipPath="url(#vt-neg)" />
+        <path d={areaPath} fill="url(#vt-glow-good)" clipPath="url(#vt-pos)" />
+        <path d={areaPath} fill="url(#vt-glow-bad)" clipPath="url(#vt-neg)" />
+        <path d={line('combined')} fill="none" stroke="var(--good)" strokeWidth={2} strokeLinejoin="round" clipPath="url(#vt-pos)" />
+        <path d={line('combined')} fill="none" stroke="var(--bad)" strokeWidth={2} strokeLinejoin="round" clipPath="url(#vt-neg)" />
         {showParts && (
           <>
             <path d={line('dasha')} fill="none" stroke="var(--accent)" strokeWidth={2} />
@@ -293,36 +314,43 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
           </>
         )}
         {/* now + inspect markers */}
-        <line x1={sx(new Date())} x2={sx(new Date())} y1={top - 6} y2={laneY(lanes.length - 1) + laneH} stroke="var(--text-primary)" strokeWidth={1.5} />
-        <text x={sx(new Date()) + 4} y={top + 2} fontSize={10} fill="var(--text-secondary)">today</text>
+        <g className="vt-today" transform={`translate(${sx(new Date())} 0)`} pointerEvents="none">
+          <line y1={top + 6} y2={laneY(lanes.length - 1) + laneH} />
+          <rect x={-21} y={top - 12} width={42} height={18} rx={9} />
+          <text y={top + 1} textAnchor="middle">today</text>
+        </g>
         {+inspect >= x0 && +inspect <= x1 && (
           <line x1={sx(inspect)} x2={sx(inspect)} y1={top} y2={top + plotH} stroke="var(--accent)" strokeWidth={2} strokeDasharray="3 3" />
         )}
 
         {/* lanes */}
         {lanes.map((name, i) => (
-          <text key={name} className="vt-lane-label" x={left - 8} y={laneY(i) + laneH - 4} textAnchor="end">{name === 'Search' ? 'Search' : name === 'Dasha' ? (spanYears > 25 ? 'Mahadasha' : 'Antardasha') : name === 'SaturnPhase' ? 'Sade Sati' : `${GLYPH[name as Planet]} ${name} ℞`}</text>
+          <g key={name}>
+            {portrait && i > L0 && <image href={portrait(i === L0 + 1 ? 'Saturn' : (name as Planet))} x={0} y={laneY(i) + (laneH - 19) / 2} width={19} height={19} />}
+            <text className="vt-lane-label" x={portrait && i > L0 ? 25 : left - 8} y={laneY(i) + laneH - 6} textAnchor={portrait && i > L0 ? 'start' : 'end'}>{name === 'Search' ? 'Search' : name === 'Dasha' ? (spanYears > 25 ? 'Mahadasha' : 'Antardasha') : name === 'SaturnPhase' ? 'Sade Sati' : `${portrait ? '' : `${GLYPH[name as Planet]} `}${name} ℞`}</text>
+          </g>
         ))}
         {antars.map((p, i) => {
           const a = clampX(p.start, left), b = clampX(p.end, W - right);
           return (
             <g key={i} style={{ cursor: 'pointer' }} onClick={() => onSelect({ kind: 'dasha', period: p })}>
-              <rect x={a + 1} width={Math.max(1, b - a - 2)} y={laneY(L0)} height={laneH} rx={4} fill={scoreColor(p.score)} stroke={isSel(p) ? 'var(--text-primary)' : 'none'} strokeWidth={2}>
+              <rect x={a + 1} width={Math.max(1, b - a - 2)} y={laneY(L0)} height={laneH} rx={5} fill={scoreColor(p.score, LABELLED)} stroke={isSel(p) ? 'var(--text-primary)' : 'none'} strokeWidth={2}>
                 <title>{`${p.path.join(' – ')}: ${fmtRange(p.start, p.end)} (${signed(p.score)})`}</title>
               </rect>
-              {b - a > 46 && <text x={a + 5} y={laneY(L0) + 12} fontSize={10.5} fill="var(--text-primary)" pointerEvents="none">{p.path.map((q) => q.slice(0, 2)).join('/')}</text>}
+              {b - a > 52 && <text x={a + 8} y={laneY(L0) + 14} className="vt-bar-label" pointerEvents="none">{b - a > 110 ? p.path.join(' – ') : p.path.map((q) => q.slice(0, 2)).join(' – ')}</text>}
             </g>
           );
         })}
         {timeline.saturn.phases.filter((p) => p.end.getTime() > x0 && p.start.getTime() < x1).map((p, i) => {
           const a = clampX(p.start, left), b = clampX(p.end, W - right);
           const sade = p.kind.startsWith('sade');
+          const peak = p.kind === 'sade-sati-peak';
           return (
             <g key={i} style={{ cursor: 'pointer', color: 'var(--bad)' }} onClick={() => onSelect({ kind: 'saturn', phase: p })}>
-              <rect x={a + 1} width={Math.max(1, b - a - 2)} y={laneY(L0 + 1)} height={laneH} rx={4} fill={sade ? 'var(--bad)' : 'url(#vt-hatch)'} opacity={p.kind === 'sade-sati-peak' ? 1 : 0.7} stroke={isSel(p) ? 'var(--text-primary)' : 'none'} strokeWidth={2}>
+              <rect x={a + 1} width={Math.max(1, b - a - 2)} y={laneY(L0 + 1)} height={laneH} rx={5} fill={peak ? 'var(--bad)' : sade ? scoreColor(-60, 0.5) : 'url(#vt-hatch)'} stroke={isSel(p) ? 'var(--text-primary)' : 'none'} strokeWidth={2}>
                 <title>{`${satLabel(p.kind)}: ${fmtRange(p.start, p.end)}`}</title>
               </rect>
-              {b - a > 70 && <text x={a + 5} y={laneY(L0 + 1) + 12} fontSize={10.5} fill={sade ? '#fff' : 'var(--text-primary)'} pointerEvents="none">{satLabel(p.kind)}</text>}
+              {b - a > 78 && <text x={a + 8} y={laneY(L0 + 1) + 14} className={`vt-bar-label${peak ? ' is-peak' : ''}`} pointerEvents="none">{satLabel(p.kind)}</text>}
             </g>
           );
         })}
@@ -334,9 +362,9 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
           const color = PLANET_COLOR[planet];
           return (
             <g key={i} style={{ cursor: 'pointer' }} onClick={() => onSelect({ kind: 'retro', period: r })}>
-              <rect x={pre[0]} width={Math.max(0, pre[1] - pre[0])} y={y + 4} height={laneH - 8} rx={3} fill={color} opacity={0.35} />
-              <rect x={ret[0]} width={Math.max(2, ret[1] - ret[0])} y={y} height={laneH} rx={4} fill={color} stroke={isSel(r) ? 'var(--text-primary)' : 'var(--surface-1)'} strokeWidth={isSel(r) ? 2 : 1} />
-              <rect x={post[0]} width={Math.max(0, post[1] - post[0])} y={y + 4} height={laneH - 8} rx={3} fill={color} opacity={0.35} />
+              <rect x={pre[0]} width={Math.max(0, pre[1] - pre[0])} y={y + 6} height={laneH - 12} rx={3} fill={color} opacity={0.35} />
+              <rect x={ret[0]} width={Math.max(2, ret[1] - ret[0])} y={y} height={laneH} rx={5} fill={color} stroke={isSel(r) ? 'var(--text-primary)' : 'none'} strokeWidth={2} />
+              <rect x={post[0]} width={Math.max(0, post[1] - post[0])} y={y + 6} height={laneH - 12} rx={3} fill={color} opacity={0.35} />
               <title>{`${planet} retrograde ${fmtRange(r.stationRetrograde, r.stationDirect)} (shadow ${fmtRange(r.preShadowStart, r.postShadowEnd)})`}</title>
             </g>
           );
@@ -367,7 +395,7 @@ function WeatherChart({ timeline, inspect, onInspect, onSelect, selection, searc
         {hover && (
           <g pointerEvents="none">
             <line x1={hover.x} x2={hover.x} y1={top} y2={top + plotH} stroke="var(--text-secondary)" strokeWidth={1} />
-            <circle cx={hover.x} cy={sy(hover.pt.combined)} r={5} fill={scoreColor(hover.pt.combined)} stroke="var(--surface-1)" strokeWidth={2} />
+            <circle cx={hover.x} cy={sy(hover.pt.combined)} r={5} fill={scoreColor(hover.pt.combined)} stroke="var(--text-primary)" strokeWidth={2} />
           </g>
         )}
       </svg>
@@ -398,7 +426,7 @@ function WeatherTip({ hover, timeline, width }: { hover: { x: number; pt: Combin
       <div style={{ margin: '4px 0' }}><ToneBadge score={pt.combined} tone={pt.tone} /></div>
       <div><span className="k">Dasha </span>{pt.dashaPath.join(' – ')} <span className="vt-score">({signed(pt.dasha)})</span></div>
       <div><span className="k">Transits </span><span className="vt-score">{signed(pt.relTransit)}</span> <span className="k">vs your usual</span></div>
-      <div><span className="k">Strongest </span>{top.map(([p, v]) => `${GLYPH[p as Planet]}${signed(v)}`).join('  ')}</div>
+      <div><span className="k">Strongest </span>{top.map(([p, v]) => `${p} ${signed(v)}`).join(', ')}</div>
       {sat && <div><span className="k">Saturn </span>{sat.kind.replace(/-/g, ' ')}</div>}
       {retro.length > 0 && <div><span className="k">℞ </span>{retro.map(([p, s]) => `${p} ${s}`).join(', ')}</div>}
       <div className="k" style={{ marginTop: 4 }}>Click to inspect this date</div>
@@ -436,10 +464,10 @@ function DashaExplorer({ timeline, chart, selection, onSelect }: { timeline: Tim
           const share = (e - s) / (b - a);
           return (
             <button key={i} className="vt-dasha-seg" aria-pressed={sel === p || active === p}
-              style={{ flexGrow: share, flexBasis: 0, background: scoreColor(p.score) }}
+              style={{ flexGrow: share, flexBasis: 0, background: scoreColor(p.score, LABELLED), borderColor: scoreColor(p.score) }}
               title={`${p.path.join(' – ')}\n${fine ? fmtFineRange(p.start, p.end) : fmtRange(p.start, p.end)} (${spanLabel(p.start, p.end)})\n${TONE_LABEL[p.tone].label} (${signed(p.score)})`}
               onClick={() => { onPick(p); onSelect({ kind: 'dasha', period: p }); }}>
-              {share > 0.045 ? `${GLYPH[p.lord]} ${share > 0.09 ? p.lord : ''}` : ''}
+              {share > 0.035 && <PlanetMark planet={p.lord} size={22} />}{share > 0.09 && <span>{p.lord}</span>}
             </button>
           );
         })}
@@ -459,6 +487,7 @@ function DashaExplorer({ timeline, chart, selection, onSelect }: { timeline: Tim
         <span><i style={{ background: scoreColor(60) }} />Strong, supportive lord</span>
         <span><i style={{ background: scoreColor(0) }} />Mixed</span>
         <span><i style={{ background: scoreColor(-60) }} />Testing lord</span>
+        <span><i className="is-now" />Now</span>
       </div>
     </div>
   );
@@ -469,27 +498,30 @@ function TransitTable({ chart, ephemeris, date, timeline, onDate }: { chart: Nat
   const snap = useMemo(() => transitSnapshot(chart, ephemeris.positions(date), date), [chart, ephemeris, date]);
   const chain = activeDashas(timeline.dashas, date);
   const iso = date.toISOString().slice(0, 10);
+  const notes = (p: (typeof snap.planets)[number]) => [p.label, ...p.contacts.map((c) => `${c.kind === 'conjunction' ? 'on' : 'opposite'} your ${c.natal}, ${c.orb}°`)].filter(Boolean).join('; ');
   return (
     <div>
       <div className="vt-row" style={{ marginBottom: 10 }}>
         <input type="date" aria-label="Transit date" value={iso} onChange={(e) => e.target.value && onDate(new Date(`${e.target.value}T12:00:00Z`))} />
-        <button className="vt-chip" style={{ border: 0, cursor: 'pointer' }} onClick={() => onDate(new Date())}>Today</button>
+        <button className="vt-chip vt-chip-btn" onClick={() => onDate(new Date())}>Today</button>
         <ToneBadge score={snap.score} tone={snap.tone} />
         <span className="vt-muted" style={{ fontSize: 12 }}>Dasha: {chain.map((c) => c.lord).join(' – ')}</span>
       </div>
       <div className="vt-scroll">
         <table className="vt-table">
-          <thead><tr><th>Planet</th><th>Sign</th><th>From Moon</th><th>From lagna</th><th>Gochara</th><th>Bindus</th><th>Notes</th><th style={{ minWidth: 90 }}>Effect</th></tr></thead>
+          <thead><tr><th>Planet</th><th>Sign</th><th>From Moon</th><th>From lagna</th><th>Gochara</th><th>Bindus</th><th>Effect</th></tr></thead>
           <tbody>
             {snap.planets.map((p) => (
               <tr key={p.planet}>
-                <td><b>{GLYPH[p.planet]} {p.planet}</b>{p.retrograde ? ' ℞' : ''}</td>
+                <td><span className="vt-who">
+                  <PlanetMark planet={p.planet} size={28} />
+                  <span><b>{p.planet}</b>{p.retrograde ? ' ℞' : ''}{notes(p) && <small className="vt-muted">{notes(p)}</small>}</span>
+                </span></td>
                 <td>{signName(p.sign)}</td>
                 <td>{ordinal(p.houseFromMoon)}</td>
                 <td title={HOUSE_TOPICS[p.houseFromLagna]}>{ordinal(p.houseFromLagna)}</td>
-                <td>{p.favourable ? (p.obstructedBy ? `▲ blocked by ${p.obstructedBy}` : '▲ favourable') : '▼ unfavourable'}</td>
+                <td><span className={`vt-points ${p.favourable ? (p.obstructedBy ? '' : 'is-good') : 'is-bad'}`}>{p.favourable ? '▲' : '▼'}</span> {p.favourable ? (p.obstructedBy ? `blocked by ${p.obstructedBy}` : 'favourable') : 'unfavourable'}</td>
                 <td>{p.bindus ?? '—'}</td>
-                <td className="vt-muted">{[p.label, ...p.contacts.map((c) => `${c.kind === 'conjunction' ? '☌' : '☍'} natal ${c.natal} ${c.orb}°`)].filter(Boolean).join('; ')}</td>
                 <td><ScoreBar score={p.score} /></td>
               </tr>
             ))}
@@ -522,12 +554,12 @@ function AshtakavargaGrid({ timeline, chart }: { timeline: Timeline; chart: Nata
     <div className="vt-scroll">
       <table className="vt-table vt-av">
         <thead>
-          <tr><th />{SIGNS.map((s, i) => <th key={s} className={i === moonS || i === ascS ? 'hl' : ''} title={`${s}${i === ascS ? ' (lagna)' : ''}${i === moonS ? ' (Moon)' : ''}`}>{s.slice(0, 3)}{i === ascS ? ' L' : ''}{i === moonS ? ' ☽' : ''}</th>)}<th>Total</th></tr>
+          <tr><th />{SIGNS.map((s, i) => <th key={s} className={i === moonS || i === ascS ? 'hl' : ''} title={`${s}${i === ascS ? ' (lagna)' : ''}${i === moonS ? ' (Moon)' : ''}`}>{s.slice(0, 3)}{i === ascS && <small>Lagna</small>}{i === moonS && <small>Moon</small>}</th>)}<th>Total</th></tr>
         </thead>
         <tbody>
           {SEVEN.map((p) => (
             <tr key={p}>
-              <th>{GLYPH[p]} {p}</th>
+              <th className="vt-who"><PlanetMark planet={p} size={22} />{p}</th>
               {av.bav[p].map((v, s) => (
                 <td key={s} style={{ background: seqColor(v / 8), color: seqInk(v / 8) }} title={`${p} in ${SIGNS[s]}: ${v} bindus from ${av.prastara[p][s].join(', ') || 'none'}`}>{v}</td>
               ))}
@@ -564,7 +596,7 @@ function downloadText(text: string, filename: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function WindowsCard({ timeline, selection, onSelect, name, calendarId, actions }: { timeline: Timeline; selection: Selection; onSelect: (s: Selection) => void; name?: string; calendarId?: string; actions?: React.ReactNode }) {
+function WindowsCard({ timeline, selection, onSelect, name, calendarId, actions }: { timeline: Timeline; selection: Selection; onSelect: (s: Selection) => void; name?: string; calendarId?: string; actions?: ReactNode }) {
   const now = new Date();
   const [withHard, setWithHard] = useState(false);
   const exportIcs = () => {
@@ -579,8 +611,8 @@ function WindowsCard({ timeline, selection, onSelect, name, calendarId, actions 
   const good = upcoming.filter((w) => w.tone === 'favourable').slice(0, 4);
   const bad = upcoming.filter((w) => w.tone === 'challenging').slice(0, 4);
   const item = (w: TWindow, i: number) => (
-    <button key={i} className="vt-item" aria-pressed={selection?.kind === 'window' && selection.window === w} onClick={() => onSelect({ kind: 'window', window: w })}>
-      <div className="vt-spread"><span className="t">{fmtRange(w.start, w.end)}</span><span className="vt-score">{signed(w.average)}</span></div>
+    <button key={i} className={`vt-item is-${w.tone}`} aria-pressed={selection?.kind === 'window' && selection.window === w} onClick={() => onSelect({ kind: 'window', window: w })}>
+      <div className="vt-spread"><span className="t">{fmtRange(w.start, w.end)}</span><Points score={Math.round(w.average)} /></div>
       <div className="d">{w.dashaPath.join(' – ')} dasha</div>
     </button>
   );
@@ -610,12 +642,12 @@ function RetroCard({ timeline, selection, onSelect }: { timeline: Timeline; sele
     <section className="vt-card">
       <h2>Retrogrades</h2>
       <p className="vt-sub">Each loop, where it lands in your chart, and the natal points it touches.</p>
-      <div className="vt-list">
+      <div className="vt-cards">
         {list.map((r, i) => (
           <button key={i} className="vt-item" aria-pressed={selection?.kind === 'retro' && selection.period === r} onClick={() => onSelect({ kind: 'retro', period: r })}>
             <div className="vt-spread">
-              <span className="t"><span style={{ color: PLANET_COLOR[r.planet] }}>■</span> {GLYPH[r.planet]} {r.planet} ℞</span>
-              <span className="vt-score vt-muted">{signed(r.score)}</span>
+              <span className="t vt-who"><PlanetMark planet={r.planet} size={34} />{r.planet} ℞</span>
+              <Points score={r.score} />
             </div>
             <div className="d">{fmtRange(r.stationRetrograde, r.stationDirect)}</div>
             <div className="d">Houses {r.natalHouses.map(ordinal).join(', ')}{r.contacts.length ? ` · touches ${r.contacts.map((c) => c.planet).join(', ')}` : ''}</div>
@@ -634,10 +666,10 @@ function SaturnCard({ timeline, chart, selection, onSelect }: { timeline: Timeli
       <h2>Sade Sati and Saturn phases</h2>
       <p className="vt-sub">Saturn's 7½-year passage over your Moon in {signName(signOf(chart.planets.Moon.longitude))}, plus Kantaka (4th) and Ashtama (8th) Shani.</p>
       {active ? <p style={{ margin: '0 0 10px' }}><b>Now:</b> {SATURN_PHASE_TEXT[active.kind]} <span className="vt-muted">until {fmtDate(active.end)}</span></p> : <p style={{ margin: '0 0 10px' }}><b>Now:</b> no major Saturn phase is running.</p>}
-      <div className="vt-list">
+      <div className="vt-cards">
         {timeline.saturn.sadeSati.map((s, i) => (
           <button key={i} className="vt-item" aria-pressed={selection?.kind === 'sadesati' && selection.spell === s} onClick={() => onSelect({ kind: 'sadesati', spell: s })}>
-            <div className="vt-spread"><span className="t">Sade Sati {i + 1}</span><ToneBadge score={s.severity.score} tone={s.severity.tone} /></div>
+            <div className="vt-spread"><span className="t vt-who"><PlanetMark planet="Saturn" size={34} />Sade Sati {i + 1}</span><Points score={s.severity.score} /></div>
             <div className="d">{fmtRange(s.start, s.end)}{s.start <= now && now < s.end ? ' · running now' : ''}</div>
             <div className="d">Saturn bindus: {s.bindus.join(' / ')}</div>
           </button>
@@ -676,9 +708,9 @@ function DetailPanel({ selection, chart, onClose }: { selection: Selection; char
       </section>
     );
   }
-  const head = (title: string, sub: string, score?: number, tone?: Tone) => (
+  const head = (title: ReactNode, sub: string, score?: number, tone?: Tone) => (
     <>
-      <div className="vt-spread"><h2>{title}</h2><button className="vt-chip" style={{ border: 0, cursor: 'pointer' }} onClick={onClose} aria-label="Close details">✕</button></div>
+      <div className="vt-spread is-top"><h2 className="vt-who">{title}</h2><button className="vt-chip vt-chip-btn" onClick={onClose} aria-label="Close details">✕</button></div>
       <p className="vt-sub" style={{ marginBottom: 8 }}>{sub}</p>
       {score !== undefined && tone && <div style={{ marginBottom: 10 }}><ToneBadge score={score} tone={tone} /></div>}
     </>
@@ -689,7 +721,7 @@ function DetailPanel({ selection, chart, onClose }: { selection: Selection; char
     const lvl = ['Mahadasha', 'Antardasha', 'Pratyantardasha', 'Sookshma', 'Prana'][p.level - 1];
     body = (
       <>
-        {head(`${p.path.join(' – ')} ${lvl}`, fmtRange(p.start, p.end), p.score, p.tone)}
+        {head(<><PlanetMark planet={p.lord} size={40} /><span>{p.path.join(' – ')} {lvl}</span></>, fmtRange(p.start, p.end), p.score, p.tone)}
         <h3>Life areas activated by {p.lord}</h3>
         <div className="vt-chips">{p.themes.map((t) => <span key={t.house} className="vt-chip">{t.via === 'occupies' ? 'In' : 'Rules'} {ordinal(t.house)}: {t.topic}</span>)}</div>
         <h3>Why</h3>
@@ -700,7 +732,7 @@ function DetailPanel({ selection, chart, onClose }: { selection: Selection; char
     const r = selection.period;
     body = (
       <>
-        {head(`${GLYPH[r.planet]} ${r.planet} retrograde`, r.summary, r.score, r.tone)}
+        {head(<><PlanetMark planet={r.planet} size={40} />{r.planet} retrograde</>, r.summary, r.score, r.tone)}
         <table className="vt-table"><tbody>
           <tr><th>Pre-shadow</th><td>{fmtDate(r.preShadowStart)}</td></tr>
           <tr><th>Stations retrograde</th><td>{fmtDate(r.stationRetrograde)}</td></tr>

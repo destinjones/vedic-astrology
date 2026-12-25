@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { Chart as EngineChart, GrahaId, SignNumber } from '@vedic/engine';
 import { charaDashaAt, charaDashaReading, jaimini, type CharaDashaPeriod, type KarakaScheme } from '@vedic/jaimini';
+import { ART } from '../data/art';
 import { PLANET_BY_ID, signInfo } from '../data/constants';
 import { ReadingBlock } from './ReadingBlock';
 import './jaimini.css';
+import { Glyph } from './Glyph';
 import { Medal, Orb } from './Orb';
 
 const SCHEME_KEY = 'vedic.karakaScheme';
@@ -19,8 +21,9 @@ const CELL: Record<number, [number, number]> = {
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short' });
 const fmtYears = (y: number) => (Number.isInteger(y) ? `${y} yr` : `${Math.round(y * 12)} mo`);
-const SIGN_COLORS = ['#ef4b4b', '#3ecf8e', '#f2c14e', '#cfd8e6', '#f5a524', '#7fd1a8', '#e8a0d8', '#b44b6b', '#f0a050', '#8f8fb8', '#5fb8e8', '#9a8cff'];
-const signColor = (s: number) => SIGN_COLORS[s - 1];
+/** By element, as on the medallions: fire, earth, air, water. */
+const ELEMENT_COLORS = ['#d8452e', '#2f9e5b', '#4a74e0', '#2aa3a8'];
+const signColor = (s: number) => ELEMENT_COLORS[(s - 1) % 4];
 
 /** The Jaimini layer: chara karakas, arudha padas, sign aspects and chara dasha. */
 export default function JaiminiSection({ chart }: { chart: EngineChart }) {
@@ -61,9 +64,9 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
               return (
                 <tr key={k.id} className={k.id === 'AK' ? 'is-ak' : ''}>
                   <td><b>{k.id}</b> <span className="muted">{k.name}</span></td>
-                  <td><Orb id={k.planet} /> {p.name}</td>
+                  <td><Orb id={k.planet} size={30} /> {p.name}</td>
                   <td className="mono">{k.degree.toFixed(2)}°{k.planet === 'rahu' && <span className="muted" title="Rahu moves backward, so its degree is counted from the end of the sign"> (30° − deg)</span>}</td>
-                  <td>{signInfo(k.sign).name} · {k.house}</td>
+                  <td><Glyph sign={k.sign} /> {signInfo(k.sign).name} · {k.house}</td>
                   <td className="muted jm-wrap">{k.signifies}</td>
                 </tr>
               );
@@ -74,7 +77,7 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
       {closeCall && (
         <p className="yd-reason">Close call: {PLANET_BY_ID[closeCall.planet].name} is only {closeCall.margin.toFixed(2)}° ahead of the next karaka, so a small birth-time error could swap their roles.</p>
       )}
-      <div className="yd-grid">
+      <div className="jm-readings">
         <ReadingBlock reading={j.readings.atmakaraka} />
         <ReadingBlock reading={j.readings.karakamsa} />
         <ReadingBlock reading={j.readings.amatyakaraka} />
@@ -85,7 +88,7 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
         <div>
           <h4 className="yd-title">Arudha padas and sign aspects</h4>
           <p className="muted jm-note">Each pada is the image a house projects into the world. Click a sign to light up the signs it aspects by rashi drishti.</p>
-          <div className="jm-grid" role="grid" aria-label="Arudha padas by sign">
+          <div className="jm-grid" role="grid" aria-label="Arudha padas by sign" style={{ backgroundImage: `url(${ART.plate})` }}>
             {Object.entries(CELL).map(([s, [col, row]]) => {
               const sign = Number(s) as SignNumber;
               const padas = j.arudhas.filter((a) => a.sign === sign);
@@ -93,14 +96,15 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
               return (
                 <button key={s} className={cls} style={{ gridColumn: col, gridRow: row }} onClick={() => setFocus(focus === sign ? null : sign)}
                   aria-pressed={focus === sign} aria-label={`${signInfo(sign).name}${padas.length ? `, ${padas.map((p) => p.name).join(', ')}` : ''}`}>
-                  <span className="jm-sign">{signInfo(sign).short}{sign === j.ascendantSign && <em> Asc</em>}</span>
+                  <span className="jm-sign"><Glyph sign={sign} /> {signInfo(sign).short}{sign === j.ascendantSign && <em> Asc</em>}</span>
                   <span className="jm-padas">
                     {padas.map((p) => <b key={p.id} className={p.id === 'AL' || p.id === 'UL' ? 'is-key' : ''} title={p.name}>{p.id}</b>)}
                   </span>
                   <span className="jm-occ">
                     {(occupants[sign] ?? []).map((g) => (
-                      <span key={g} style={{ color: PLANET_BY_ID[g].color }} title={`${PLANET_BY_ID[g].name}${karakaOf[g] ? ` (${karakaOf[g]})` : ''}`}>
-                        {PLANET_BY_ID[g].abbr}{karakaOf[g] && <sub>{karakaOf[g]}</sub>}
+                      <span key={g} title={`${PLANET_BY_ID[g].name}${karakaOf[g] ? ` (${karakaOf[g]})` : ''}`}>
+                        <Orb id={g} size={30} />
+                        {PLANET_BY_ID[g].abbr}{karakaOf[g] && <small>{karakaOf[g]}</small>}
                       </span>
                     ))}
                   </span>
@@ -205,8 +209,10 @@ function CharaDashaView({ j }: { j: ReturnType<typeof jaimini> }) {
           return (
             <button key={i} className={`dasha-seg${i === open ? ' is-open' : ''}${i === currentIdx ? ' is-now' : ''}`}
               style={{ width: `${w}%`, '--c': signColor(d.sign) } as React.CSSProperties}
-              onClick={() => setOpen(i)} title={`${signInfo(d.sign).name} · ${d.years} years · ${fmt(d.start)} – ${fmt(d.end)}`}>
-              <span>{signInfo(d.sign).short}</span>
+              onClick={() => setOpen(i)} title={`${signInfo(d.sign).name} · ${d.years} years · ${fmt(d.start)} – ${fmt(d.end)}`}
+              aria-label={`${signInfo(d.sign).short}: ${signInfo(d.sign).name} dasha, ${d.years} years, ${fmt(d.start)} – ${fmt(d.end)}`}>
+              {w > 4.2 && <Medal sign={d.sign} size={34} />}
+              {w > 2 && <span>{signInfo(d.sign).short}</span>}
             </button>
           );
         })}
@@ -214,7 +220,7 @@ function CharaDashaView({ j }: { j: ReturnType<typeof jaimini> }) {
       </div>
       <div className="dasha-detail">
         <h4>
-          <Medal sign={active.sign} size={40} /> {signInfo(active.sign).name} dasha{' '}
+          <Medal sign={active.sign} size={52} /> {signInfo(active.sign).name} dasha{' '}
           <span className="muted">{fmt(active.start)} – {fmt(active.end)} · {active.years} years{active.cycle > 1 ? ` · cycle ${active.cycle}` : ''}</span>
         </h4>
         <ReadingBlock reading={reading} open />
@@ -223,6 +229,7 @@ function CharaDashaView({ j }: { j: ReturnType<typeof jaimini> }) {
             const isNow = currentAd?.startJd === s.startJd;
             return (
               <div key={s.startJd} className={`antar${isNow ? ' is-now' : ''}`} style={{ '--c': signColor(s.sign) } as React.CSSProperties}>
+                <Medal sign={s.sign} size={32} />
                 <b>{signInfo(active.sign).short}–{signInfo(s.sign).short}</b>
                 <small>{fmt(s.start)} → {fmt(s.end)} · {fmtYears(s.years)}</small>
               </div>

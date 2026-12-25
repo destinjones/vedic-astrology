@@ -14,7 +14,7 @@ export function Medal({ sign, star, size = 34 }: { sign?: number; star?: number;
 
 /** A painted picture behind the head of a card, fading into it. */
 export const CardScene = ({ name, planet, wide }: { name?: SceneName; planet?: PlanetId; /** on a card as wide as the page */ wide?: boolean }) => (
-  <img className={`card-scene${wide ? ' is-wide' : ''}`} src={planet ? grahaArt(planet).banner : sceneArt(name!)} alt="" loading="lazy" decoding="async" />
+  <img className={`card-scene${wide ? ' is-wide' : ''}${planet ? ' is-planet' : ''}`} src={planet ? grahaArt(planet).banner : sceneArt(name!)} alt="" loading="lazy" decoding="async" />
 );
 
 /** The Moon as it is lit, by its distance from the Sun: 0 is new, 180 full. The right side lights up first. */

@@ -16,6 +16,8 @@ import type { Chart, PlanetId } from '../types/chart';
 import type { ChartStyle, Selection } from '../types/ui';
 import { fromEngine } from '../engine/adapter';
 import { searchPlaces } from '../engine';
+import { Dial } from '@vedic/timing/ui/Dial';
+import { grahaArt } from '../data/art';
 import { PLANET_BY_ID, signInfo } from '../data/constants';
 import { NorthChart } from './NorthChart';
 import { SouthChart } from './SouthChart';
@@ -94,14 +96,12 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
       {v && reading && uiChart && (
         <>
           <div className={`vp-hero tone-${reading.tone}`}>
-            <div>
+            <img className="vp-hero-art" src={grahaArt(v.yearLord.planet).banner} alt="" decoding="async" />
+            <div className="vp-score" title="A synthesis of the Muntha, the year lord, Ikkavala or Induvara and the key Ithasalas"><Dial score={v.score} label="year score" /></div>
+            <div className="vp-hero-text">
               <small>Year {v.age + 1} of life · {v.isDayChart ? 'day' : 'night'} chart</small>
               <h4>{reading.headline}</h4>
               {reading.overview.map((t) => <p key={t}>{t}</p>)}
-            </div>
-            <div className="vp-score" title="A synthesis of the Muntha, the year lord, Ikkavala or Induvara and the key Ithasalas">
-              <b>{v.score > 0 ? '+' : ''}{v.score}</b>
-              <small>year score</small>
             </div>
           </div>
 
@@ -167,7 +167,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
                   {v.officeBearers.map((b) => (
                     <tr key={b.role} className={b.planet === v.yearLord.planet ? 'is-lord' : ''}>
                       <td>{b.label}</td>
-                      <td><Orb id={b.planet} /> {pname(b.planet)}{b.planet === v.yearLord.planet && <span className="vp-chip">Year lord</span>}</td>
+                      <td><Orb id={b.planet} size={28} /> {pname(b.planet)}{b.planet === v.yearLord.planet && <span className="vp-chip">Year lord</span>}</td>
                       <td><Bar value={b.strength} /></td>
                       <td>{b.aspectsLagna ? 'Yes' : 'No'}</td>
                     </tr>
@@ -183,7 +183,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
                   <tbody>
                     {Object.values(v.strengths).map((s) => (
                       <tr key={s.planet}>
-                        <td>{pname(s.planet)}</td><td>{s.kshetra.toFixed(2)}</td><td>{s.uchcha.toFixed(2)}</td>
+                        <td><Orb id={s.planet} size={24} /> {pname(s.planet)}</td><td>{s.kshetra.toFixed(2)}</td><td>{s.uchcha.toFixed(2)}</td>
                         <td>{s.hadda.toFixed(2)} <small className="muted">{pname(s.haddaLord)}</small></td>
                         <td>{s.drekkana.toFixed(2)}</td><td>{s.navamsa.toFixed(2)}</td><td><b>{s.total.toFixed(2)}</b> <small className="muted">{s.grade}</small></td>
                       </tr>
@@ -200,17 +200,15 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
             <MuddaBar periods={v.mudda} />
           </section>
 
-          <div className="vp-grid">
-            <section className="vp-panel">
-              <div className="vp-head"><h4>Life areas this year</h4><span className="muted">lagna lord and each house lord</span></div>
-              <ul className="vp-areas">{v.areas.map((a) => <AreaRow key={a.id} a={a} />)}</ul>
-            </section>
-            <section className="vp-panel">
-              <div className="vp-head"><h4>Tajika yogas</h4><span className="muted">{v.yogas.length} found</span></div>
-              {v.yogas.length === 0 && <p className="muted">No Tajika yogas form between the key planets this year.</p>}
-              {v.yogas.map((y, i) => <YogaRow key={y.id + i} y={y} />)}
-            </section>
-          </div>
+          <section className="vp-panel">
+            <div className="vp-head"><h4>Life areas this year</h4><span className="muted">lagna lord and each house lord</span></div>
+            <ul className="vp-areas">{v.areas.map((a) => <AreaRow key={a.id} a={a} />)}</ul>
+          </section>
+          <section className="vp-panel">
+            <div className="vp-head"><h4>Tajika yogas</h4><span className="muted">{v.yogas.length} found</span></div>
+            {v.yogas.length === 0 && <p className="muted">No Tajika yogas form between the key planets this year.</p>}
+            <div className="vp-yogas">{v.yogas.map((y, i) => <YogaRow key={y.id + i} y={y} />)}</div>
+          </section>
 
           <section className="vp-panel">
             <div className="vp-head"><h4>Sahams</h4><span className="muted">sensitive points for each matter of the year</span></div>
@@ -224,7 +222,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
                       <td className="muted">{s.formula}{s.addedSign && ' + 30°'}</td>
                       <td><Glyph sign={s.sign} /> {signInfo(s.sign).short} {dms(s.degreeInSign)}</td>
                       <td>{s.house}</td>
-                      <td>{pname(s.lord)} <small className="muted">{s.lordStrength.toFixed(1)}</small></td>
+                      <td><Orb id={s.lord} size={24} /> {pname(s.lord)} <small className="muted">{s.lordStrength.toFixed(1)}</small></td>
                       <td><span className={`vp-verdict v-${s.verdict}`}>{s.verdict}</span></td>
                     </tr>
                   ))}
@@ -273,7 +271,7 @@ function Reading({ r, open }: { r: ReadingText; open?: boolean }) {
 function Bar({ value }: { value: number }) {
   return (
     <span className="vp-bar" aria-label={`${value.toFixed(1)} of 20`}>
-      <span style={{ width: `${(value / 20) * 100}%` }} />
+      <i><i style={{ width: `${(value / 20) * 100}%` }} /></i>
       <b>{value.toFixed(1)}</b>
     </span>
   );
@@ -283,7 +281,8 @@ function AreaRow({ a }: { a: LifeArea }) {
   return (
     <li>
       <div className="vp-area-top">
-        <b>{a.name}</b> <small className="muted">house {a.house}, lord {pname(a.karyesha)}</small>
+        <Orb id={a.karyesha} size={36} />
+        <span><b>{a.name}</b><small className="muted">house {a.house}, lord {pname(a.karyesha)}</small></span>
         <span className={`vp-verdict v-${a.verdict}`}>{a.verdict}</span>
       </div>
       <p>{a.why}</p>
@@ -294,7 +293,7 @@ function AreaRow({ a }: { a: LifeArea }) {
 function YogaRow({ y }: { y: TajikaYoga }) {
   return (
     <details className={`reading-block tone-${y.tone === 'good' ? 'benefic' : y.tone === 'hard' ? 'challenging' : 'mixed'}`}>
-      <summary><span className="tone-dot" aria-hidden />{y.name}<small className="muted vp-yoga-planets">{y.planets.map(pname).join(', ')}</small></summary>
+      <summary><span className="tone-dot" aria-hidden /><span className="yd-orbs">{y.planets.map((p) => <Orb key={p} id={p} size={26} />)}</span>{y.name}<small className="muted vp-yoga-planets">{y.planets.map(pname).join(', ')}</small></summary>
       <div className="reading-body">
         <p className="lead">{y.meaning}</p>
         <p className="muted">{y.why}</p>
@@ -309,7 +308,7 @@ function PlanetNote({ v, id }: { v: Varshaphal; id: PlanetId }) {
   const offices = v.officeBearers.filter((b) => b.planet === id).map((b) => b.label.toLowerCase());
   return (
     <p className="vp-planet-note">
-      <b style={{ color: PLANET_BY_ID[id].color }}>{pname(id)}</b> at {dms(p.degreeInSign)} {signInfo(p.sign).name}, {ordinal(p.house)} house
+      <Orb id={id} size={26} /> <b>{pname(id)}</b> at {dms(p.degreeInSign)} {signInfo(p.sign).name}, {ordinal(p.house)} house
       {p.retrograde && id !== 'rahu' && id !== 'ketu' ? ', retrograde' : ''}{p.combust ? ', combust' : ''}.
       {s ? ` Tajika strength ${s.total.toFixed(1)} of 20 (${s.grade}).` : ' The nodes hold no office in Tajika.'}
       {offices.length ? ` Office: ${offices.join(', ')}.` : ''}
@@ -331,10 +330,12 @@ function MuddaBar({ periods }: { periods: MuddaPeriod[] }) {
       <div className="dasha-bar">
         {periods.map((p, i) => {
           const info = PLANET_BY_ID[p.lord];
+          const w = pct(+new Date(p.end)) - pct(+new Date(p.start));
           return (
             <button key={i} className={`dasha-seg${i === open ? ' is-open' : ''}${i === nowIdx ? ' is-now' : ''}`}
-              style={{ width: `${pct(+new Date(p.end)) - pct(+new Date(p.start))}%`, '--c': info.color } as React.CSSProperties}
+              style={{ width: `${w}%`, '--c': info.color } as React.CSSProperties}
               onClick={() => setOpen(i)} title={`${info.name} · ${shortDate(p.start)} – ${shortDate(p.end)} · ${p.days.toFixed(0)} days`}>
+              {w > 3.4 && <Orb id={p.lord} size={30} />}
               <span>{info.abbr}</span>
             </button>
           );
@@ -343,7 +344,7 @@ function MuddaBar({ periods }: { periods: MuddaPeriod[] }) {
       </div>
       <div className="dasha-detail">
         <h4>
-          <Orb id={active.lord} size={34} />{' '}
+          <Orb id={active.lord} size={44} />
           {pname(active.lord)} period <span className="muted">{shortDate(active.start)} – {shortDate(active.end)} · {active.days.toFixed(1)} days</span>
         </h4>
         <p className="vp-mudda-text">{MUDDA_TEXT[active.lord]}</p>
@@ -353,6 +354,7 @@ function MuddaBar({ periods }: { periods: MuddaPeriod[] }) {
             const info = PLANET_BY_ID[s.lord];
             return (
               <div key={i} className={`antar${isNow ? ' is-now' : ''}`} style={{ '--c': info.color } as React.CSSProperties}>
+                <Orb id={s.lord} size={30} />
                 <b>{PLANET_BY_ID[active.lord].abbr}–{info.abbr}</b>
                 <small>{shortDate(s.start)} → {shortDate(s.end)}</small>
               </div>

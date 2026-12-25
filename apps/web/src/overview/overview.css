@@ -110,7 +110,7 @@
   .ov-intro h2 { font-size: 36px; }
   .ov-intro > p { font-size: 15.5px; }
   .ov-trio { gap: 8px; }
-  .ov-sign { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 12px 8px; text-align: center; }
+  .ov-sign { grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; padding: 12px 8px; text-align: center; }
   .ov-sign img { grid-row: auto; margin-bottom: 6px; }
   .ov-sign b { font-size: 26px; }
   .ov-orbs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }

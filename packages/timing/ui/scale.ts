@@ -1,30 +1,21 @@
 /** Colour + formatting helpers for the timing UI. */
 import type { Planet, Tone } from '../src/types';
 
-const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const mix = (a: string, b: string, t: number) => {
-  const A = hex(a), B = hex(b);
-  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
-};
-
-export const isDark = () => typeof window !== 'undefined' && (document.documentElement.dataset.theme === 'dark' ||
-  (document.documentElement.dataset.theme !== 'light' && window.matchMedia?.('(prefers-color-scheme: dark)').matches));
-
-/** Diverging blue (favourable) <-> grey <-> red (challenging). score -100..100. */
-export function scoreColor(score: number, dark = isDark()): string {
-  const good = dark ? '#3987e5' : '#2a78d6';
-  const bad = dark ? '#e66767' : '#e34948';
-  const mid = dark ? '#383835' : '#e4e3df';
-  const t = Math.min(1, Math.abs(score) / 60);
-  return score >= 0 ? mix(mid, good, t) : mix(mid, bad, t);
+/**
+ * Diverging colour for a score from -100 to 100: supportive, neutral, demanding. It is mixed from the
+ * page's own --good, --mid and --bad, so the dashboard follows whatever palette it sits in. `most` caps
+ * the strength, for fills that carry a label.
+ */
+export function scoreColor(score: number, most = 1): string {
+  const t = Math.round(Math.min(1, Math.abs(score) / 60) * most * 100);
+  return `color-mix(in srgb, var(${score >= 0 ? '--good' : '--bad'}) ${t}%, var(--vt-mid))`;
 }
+/** The strongest fill a label stays readable on. */
+export const LABELLED = 0.6;
 
-/** Sequential blue for counts (ashtakavarga). */
-const SEQ = ['#cde2fb', '#b7d3f6', '#9ec5f4', '#86b6ef', '#6da7ec', '#5598e7', '#3987e5', '#2a78d6', '#256abf', '#1c5cab', '#184f95'];
-export function seqColor(t: number): string {
-  return SEQ[Math.max(0, Math.min(SEQ.length - 1, Math.round(t * (SEQ.length - 1))))];
-}
-export const seqInk = (t: number) => (t > 0.55 ? '#ffffff' : '#0b0b0b');
+/** One hue from faint to strong for counts (ashtakavarga), and the ink that reads on it. t is 0 to 1. */
+export const seqColor = (t: number) => `color-mix(in srgb, var(--seq-hi) ${Math.round(Math.max(0, Math.min(1, t)) * 100)}%, var(--seq-lo))`;
+export const seqInk = (t: number) => (t > 0.55 ? 'var(--seq-ink-hi)' : 'var(--seq-ink-lo)');
 
 /** Fixed categorical slot per retrograding planet (entity, never rank). */
 export const PLANET_COLOR: Partial<Record<Planet, string>> = {

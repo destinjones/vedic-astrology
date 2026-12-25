@@ -12,6 +12,11 @@
   --gold-hi: #ffe9b4;
   --gold-lo: #b57f2c;
   --accent-2: #b99dff;
+  /* birth chart labels: larger where the chart is drawn small */
+  --chart-text: 1;
+  /* the neutral middle between --good and --bad, and the heading face, for the timing dashboard and its dial */
+  --vt-mid: #3a3266;
+  --vt-head: 600 23px var(--serif);
   --ink: #1b1206;
   --good: #2aa9b8;
   --good-ink: #66d3df;
@@ -125,6 +130,8 @@ a.btn-ghost { text-decoration: none; }
   mask-image: linear-gradient(180deg, #000 30%, transparent); }
 /* on a wide card the painting comes in from the right */
 .card-scene.is-wide { left: auto; right: 0; width: min(66%, 860px); height: 270px; border-radius: 0 17px 0 0; mask-image: linear-gradient(90deg, transparent, #000 62%), linear-gradient(180deg, #000 40%, transparent); mask-composite: intersect; }
+@media (max-width: 700px) { .card-scene.is-wide { left: 0; width: 100%; height: 190px; border-radius: 17px 17px 0 0; mask-image: linear-gradient(180deg, #000 30%, transparent); } }
+.card-scene.is-planet { object-position: 72% center; }
 .card:has(> .card-scene) > .card-head { margin-top: 74px; padding-bottom: 12px; }
 .card:has(> .card-scene) > .card-head h3 { text-shadow: 0 2px 14px rgba(8, 4, 30, 0.95); }
 .card:has(> .card-scene) > .card-head > .muted { color: #e2daf5; text-shadow: 0 1px 8px rgba(8, 4, 30, 0.95); }
@@ -201,6 +208,7 @@ a.btn-ghost { text-decoration: none; }
 
 /* the birth chart */
 .chart-stage { max-width: 600px; margin: 0 auto; }
+.chart-tools { display: flex; gap: 8px; }
 .chart-svg { width: 100%; height: auto; display: block; user-select: none; overflow: visible; }
 .chart-lines { fill: none; stroke: #a87b33; stroke-width: 2.4; }
 .chart-lines.is-light { stroke: #ffe5a8; stroke-width: 0.8; }
@@ -365,6 +373,8 @@ section > h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; lett
   .birth-form { grid-template-columns: 1fr; }
   .span-2 { grid-column: auto; }
   .facts { grid-template-columns: 1fr; }
+  /* the chart goes out to the edges of its card, with larger labels */
+  .chart-stage { --chart-text: 1.08; margin: 0 -17px; }
   .varga-strip { grid-template-columns: repeat(4, 1fr); }
   .brand h1, .brand .brand-title { font-size: 22px; }
 }
@@ -419,14 +429,15 @@ section > h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; lett
 .form-note { font-size: 12.5px; margin: 0; }
 .btn-ghost:disabled { opacity: .5; }
 
-.reading-block { border: 1px solid var(--line-soft); border-radius: 12px; margin-top: 10px; background: rgba(255,255,255,.02); }
-.reading-block > summary { cursor: pointer; padding: 10px 12px; display: flex; gap: 10px; align-items: baseline; list-style: none; font-weight: 600; }
+.reading-block { border: 1px solid var(--line-soft); border-radius: 14px; margin-top: 10px; background: var(--well); transition: border-color 0.15s; }
+.reading-block:hover { border-color: rgba(238, 194, 110, 0.4); }
+.reading-block > summary { cursor: pointer; padding: 12px 15px; display: flex; gap: 10px; align-items: center; list-style: none; font-weight: 600; }
 .reading-block > summary::-webkit-details-marker { display: none; }
-.reading-block > summary::after { content: '+'; margin-left: auto; color: var(--muted); }
+.reading-block > summary::after { content: '+'; margin-left: auto; font-size: 18px; line-height: 1; color: var(--accent); }
 .reading-block[open] > summary::after { content: '\2212'; }
-.reading-block .reading-body { padding: 0 12px 12px; }
+.reading-block .reading-body { padding: 0 15px 14px; }
 .reading-block .reading-body p { margin: 0 0 8px; }
-.reading-block .reading-body h4 { margin: 10px 0 4px; }
+.reading-block .reading-body h4 { margin: 12px 0 4px; font: 600 15px var(--sans); }
 .reading-block .reading-body ul { margin: 0; padding-left: 18px; }
 .cite { font-size: 11px; font-weight: 500; margin-left: 4px; color: var(--muted); }
 .cite a { color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; }
@@ -450,10 +461,13 @@ section > h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; lett
 
 html .app .timing-host .vt-root {
   color-scheme: dark;
-  --surface-0: transparent; --surface-1: rgba(255,255,255,.03); --surface-2: rgba(255,255,255,.06); --border: var(--line-soft);
-  --text-primary: var(--text); --text-secondary: #c9c3dc; --text-muted: var(--muted); --grid: rgba(255,255,255,.08);
-  --accent: #b48cff; --on-accent: #140d26; --good: #3987e5; --bad: #e66767; --gold: var(--accent);
-  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181;
+  --surface-0: rgba(8, 6, 26, 0.42); --surface-1: rgba(90, 66, 170, 0.13); --surface-2: rgba(255, 255, 255, 0.08); --border: var(--line-soft);
+  --text-primary: var(--text); --text-secondary: #cfc7e8; --text-muted: var(--muted); --grid: rgba(255, 255, 255, 0.08);
+  --accent: #ecc06c; --on-accent: var(--ink); --gold: #d6a04a;
+  --good: #2aa9b8; --bad: #ef6f4c; --good-ink: #66d3df; --bad-ink: #ffa184; --on-bad: var(--ink);
+  --seq-lo: #2a2160; --seq-hi: #c9b6ff; --seq-ink-lo: var(--text); --seq-ink-hi: #140d2e;
+  --series-1: #6f95ff; --series-2: #f2643d; --series-3: #35c48a; --series-4: #e3b27c; --series-5: #f0b8d0;
+  --vt-head: 600 23px var(--serif); --vt-mid: #3a3266; --vt-fill: linear-gradient(180deg, #ffe0a0, #ecc06c 55%, #d3a048); --vt-pop: #1c1548;
   background: transparent; min-width: 0;
 }
 
@@ -923,7 +937,34 @@ button.antar:hover { border-color: var(--accent); }
 .flag-good { border-left-color: var(--good); }
 .flag-src { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); font-style: italic; }
 .ayur-caveat { color: var(--mid); }
-.dt-table td .chip { margin: 2px 4px 2px 0; text-transform: none; }
+/* the seams between two mahadashas */
+.ct-seams { list-style: none; margin: 0 0 26px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
+.ct-seams li { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--well); }
+.ct-seams li.is-now { border-color: var(--bad); background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 20%, transparent), transparent 70%), var(--well); }
+.ct-seams li.is-past { opacity: 0.72; }
+.ct-pair { display: flex; align-items: center; flex: none; }
+.ct-pair i { width: 26px; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+.ct-seams small { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.ct-on { display: block; margin: 1px 0 3px; font: 600 19px/1.2 var(--serif); color: var(--gold-hi); }
+
+/* when Jupiter and Saturn both touch a house: one lane for each house */
+.dt-table th:first-child { width: 210px; }
+.dt-axis { position: relative; display: block; height: 14px; }
+.dt-axis i { position: absolute; transform: translateX(-50%); font-style: normal; letter-spacing: 0; }
+.dt-table tbody th, .dt-table tbody td { padding-top: 5px; padding-bottom: 5px; }
+.dt-track { position: relative; height: 28px; }
+.dt-year { position: absolute; top: -5px; bottom: -6px; width: 1px; background: var(--line-soft); }
+.dt-bar { position: absolute; top: 6px; height: 16px; min-width: 4px; border-radius: 5px; background: linear-gradient(90deg, #c08a35, var(--accent)); transition: filter 0.15s; }
+.dt-bar:hover { filter: brightness(1.2); }
+.dt-bar.is-now { background: var(--good); box-shadow: 0 0 14px color-mix(in srgb, var(--good) 60%, transparent); }
+.dt-bar em:not(.sr-only) { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.dt-bar.is-now em { color: var(--good-ink); font-weight: 600; }
+.dt-none { position: absolute; left: 0; top: 5px; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 760px) {
+  .dt-table th:first-child { width: 96px; }
+  .dt-table th small { display: block; white-space: normal; }
+  .dt-bar em:not(.sr-only) { display: none; }
+}
 .ct > .seg { margin: 0 8px 10px 0; }
 @media (max-width: 640px) { .pc-hide-sm { display: none; } }
 .pc-which { display: block; font-size: 11.5px; }
@@ -932,4 +973,4 @@ button.antar:hover { border-color: var(--accent); }
 .pc-table td { white-space: normal; }
 .pc-table td.pc-until { min-width: 0; }
 .pc-table tbody tr, #condition .planet-table tbody tr, .dt-table tbody tr { cursor: default; }
-#condition .planet-table td, .dt-table td { white-space: normal; }
+#condition .planet-table td { white-space: normal; }

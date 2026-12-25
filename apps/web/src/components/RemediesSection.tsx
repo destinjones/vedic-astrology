@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Chart as EngineChart } from '@vedic/engine';
 import { remedies, SOURCES, type Citation, type GrahaRemedy, type RemedyKind, type SourceId } from '@vedic/remedies';
+import { grahaArt, sceneArt } from '../data/art';
 import { PLANET_BY_ID, signInfo } from '../data/constants';
 import './remedies.css';
 import { Orb } from './Orb';
@@ -49,6 +50,7 @@ export default function RemediesSection({ chart }: { chart: EngineChart }) {
       </div>
 
       <section className="rm-ishta" aria-labelledby="rm-ishta-title">
+        <img className="rm-ishta-art" src={sceneArt('lotus')} alt="" loading="lazy" decoding="async" />
         <div>
           <small className="muted">Ishta devata</small>
           <h4 id="rm-ishta-title">{d.deity}<Cite cite={d.cite.slice(0, 2)} /></h4>
@@ -129,7 +131,8 @@ function GrahaCard({ g }: { g: GrahaRemedy }) {
   return (
     <article className={`rm-graha sev-${g.severity}`} aria-label={`${p.name} remedies`}>
       <header>
-        <Orb id={p.id} size={56} />
+        <img className="rm-art" src={grahaArt(p.id).banner} alt="" loading="lazy" decoding="async" />
+        <Orb id={p.id} size={64} />
         <div>
           <h5>{p.name} <span className="muted">{s.sanskrit}</span></h5>
           <div className="rm-chips">

@@ -32,7 +32,7 @@ import { CHAPTERS, loadChapter, onReveal, reveal, storeChapter, type ChapterView
 import { ChapterNav } from './components/ChapterNav';
 import { Menu } from './components/Menu';
 import { Icon } from './components/Icon';
-import { Medal, Orb } from './components/Orb';
+import { CardScene, Medal, Orb } from './components/Orb';
 import { Overview } from './overview/Overview';
 import { Quiz } from './overview/Quiz';
 import { flushSync } from 'react-dom';
@@ -993,6 +993,7 @@ export default function App() {
 
           {chart.engineContext && (
             <section className="card timing-host" id="timing">
+              <CardScene name="trails" wide />
               <div className="card-head"><h3>{t('sections.timing')}</h3><span className="muted">{t('sections.timingSub')}</span></div>
               <WhenVisible minHeight={600}>
                 <Suspense fallback={<div className="sky-overlay static">{t('sections.timingLoading')}</div>}>
@@ -1005,7 +1006,7 @@ export default function App() {
           {chart.engineContext && (
             <section className="card events-card" id="events">
               <div className="card-head"><h3>Life event checker</h3><span className="muted">what was running when something happened</span></div>
-              <WhenVisible minHeight={260}>
+              <WhenVisible minHeight={150}>
                 <Suspense fallback={<div className="sky-overlay static">Loading…</div>}>
                   <EventChecker
                     key={chart.engineContext.chart.meta.utc}
