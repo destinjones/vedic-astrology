@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { houseOf, occupantsByHouse } from '../lib/astro';
 import { SOUTH_CELL, southSpots, type Pt } from '../lib/chartLayout';
 import { useI18n } from '../i18n';
@@ -45,11 +46,19 @@ export function SouthChart(props: ChartViewProps) {
             {...nav.houseProps(h, houseLabel(h, varga, names, overlay && { label: overlay.label, ids: overlay.houses[h] ?? [] }))}>
             <rect x={x} y={y} width={C} height={C}
               className={`house-poly${selected ? ' is-selected' : ''}${targets.includes(h) ? ' is-aspected' : ''}${h === 1 ? ' is-lagna' : ''}`} />
-            <SignMark at={[(col + 0.89) / 4, (row + 0.11) / 4]} sign={sign} number={false} title={t('wheel.signHouse', { sign: v.signs[sign - 1], house: h })} />
-            {h === 1 ? <AscMark {...props} x={x + 53} y={y + 15} focusable={nav.current === h} />
-              : <text x={x + 8} y={y + 15} className="chart-housenum" aria-hidden>{h}</text>}
-            <PlanetMarks {...props} ids={occ[h]} extra={overlay?.houses[h]} spots={spots(sign)} focusable={nav.current === h} />
           </g>
+        );
+      })}
+      {signs.map((sign) => {
+        const h = house(sign);
+        const [col, row] = SOUTH_CELL[sign];
+        return (
+          <Fragment key={sign}>
+            <SignMark at={[(col + 0.89) / 4, (row + 0.11) / 4]} sign={sign} number={false} />
+            {h === 1 ? <AscMark {...props} x={ax + 53} y={ay + 15} focusable={nav.current === h} />
+              : <text x={col * C + 8} y={row * C + 15} className="chart-housenum" aria-hidden>{h}</text>}
+            <PlanetMarks {...props} ids={occ[h]} extra={overlay?.houses[h]} spots={spots(sign)} focusable={nav.current === h} />
+          </Fragment>
         );
       })}
       <Frame />

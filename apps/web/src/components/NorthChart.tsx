@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useI18n } from '../i18n';
 import { addSigns, occupantsByHouse } from '../lib/astro';
 import { northCorner, northMiddle, northShape, northSpots, type Pt } from '../lib/chartLayout';
@@ -28,7 +29,6 @@ export function NorthChart(props: ChartViewProps) {
       ))}
       {home && <Gaze from={spots(home).at[occ[home].indexOf(focus)]} to={targets.map(northMiddle)} />}
       {HOUSES.map((house) => {
-        const sign = addSigns(varga.ascSign, house - 1);
         const selected = selection?.kind === 'house' && selection.num === house;
         return (
           <g key={house} className="chart-house" onClick={() => onSelect({ kind: 'house', num: house })}
@@ -37,12 +37,16 @@ export function NorthChart(props: ChartViewProps) {
               points={northShape(house).map((p) => units(p).join(',')).join(' ')}
               className={`house-poly${selected ? ' is-selected' : ''}${targets.includes(house) ? ' is-aspected' : ''}${house === 1 ? ' is-lagna' : ''}`}
             />
-            <SignMark at={northCorner(house)} sign={sign} title={t('wheel.signHouse', { sign: v.signs[sign - 1], house })} />
-            {house === 1 && <AscMark {...props} x={U / 2} y={29} focusable={nav.current === house} />}
-            <PlanetMarks {...props} ids={occ[house]} extra={overlay?.houses[house]} spots={spots(house)} focusable={nav.current === house} />
           </g>
         );
       })}
+      {HOUSES.map((house) => (
+        <Fragment key={house}>
+          <SignMark at={northCorner(house)} sign={addSigns(varga.ascSign, house - 1)} />
+          {house === 1 && <AscMark {...props} x={U / 2} y={29} focusable={nav.current === house} />}
+          <PlanetMarks {...props} ids={occ[house]} extra={overlay?.houses[house]} spots={spots(house)} focusable={nav.current === house} />
+        </Fragment>
+      ))}
       <Frame />
     </svg>
   );

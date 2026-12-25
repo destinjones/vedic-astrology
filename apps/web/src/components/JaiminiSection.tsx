@@ -88,15 +88,17 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
         <div>
           <h4 className="yd-title">Arudha padas and sign aspects</h4>
           <p className="muted jm-note">Each pada is the image a house projects into the world. Click a sign to light up the signs it aspects by rashi drishti.</p>
-          <div className="jm-grid" role="grid" aria-label="Arudha padas by sign" style={{ backgroundImage: `url(${ART.plate})` }}>
+          <div className="jm-grid" role="group" aria-label="Arudha padas by sign" style={{ backgroundImage: `url(${ART.plate})` }}>
             {Object.entries(CELL).map(([s, [col, row]]) => {
               const sign = Number(s) as SignNumber;
               const padas = j.arudhas.filter((a) => a.sign === sign);
               const cls = ['jm-cell', sign === j.ascendantSign && 'is-lagna', focus === sign && 'is-focus', aspected.has(sign) && 'is-aspected'].filter(Boolean).join(' ');
+              // the button is the sign's name; a click anywhere in its cell reaches the same handler
               return (
-                <button key={s} className={cls} style={{ gridColumn: col, gridRow: row }} onClick={() => setFocus(focus === sign ? null : sign)}
-                  aria-pressed={focus === sign} aria-label={`${signInfo(sign).name}${padas.length ? `, ${padas.map((p) => p.name).join(', ')}` : ''}`}>
-                  <span className="jm-sign"><Glyph sign={sign} /> {signInfo(sign).short}{sign === j.ascendantSign && <em> Asc</em>}</span>
+                <div key={s} className={cls} style={{ gridColumn: col, gridRow: row }} onClick={() => setFocus(focus === sign ? null : sign)}>
+                  <button type="button" className="jm-sign" aria-pressed={focus === sign}>
+                    <Glyph sign={sign} /> {signInfo(sign).short}{sign === j.ascendantSign && <em> Asc</em>}
+                  </button>
                   <span className="jm-padas">
                     {padas.map((p) => <b key={p.id} className={p.id === 'AL' || p.id === 'UL' ? 'is-key' : ''} title={p.name}>{p.id}</b>)}
                   </span>
@@ -108,7 +110,7 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
                       </span>
                     ))}
                   </span>
-                </button>
+                </div>
               );
             })}
             <div className="jm-center">

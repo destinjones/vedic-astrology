@@ -41,12 +41,12 @@ export function focusPlanet(selection: Selection | null, hover: PlanetId | null)
  * A chart takes one Tab stop. Arrow keys move between houses by where they sit on screen, so
  * "right" goes to the house drawn to the right in either style. Page Down and Page Up step through
  * the houses in number order, Home and End go to the 1st and 12th. Enter or Space opens a house.
- * Tab from a house steps through the planets in it, then out of the chart.
+ * Tab from a house steps through the planets in it, then out of the chart. The planets are drawn
+ * after the houses, not inside them, because a button may not hold other buttons.
  */
 const activate = (e: KeyboardEvent, run: () => void) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   e.preventDefault();
-  e.stopPropagation();
   run();
 };
 
@@ -101,7 +101,6 @@ export function useChartNav(centers: Record<number, [number, number]>, selection
       'data-house': house,
       onFocus: () => setCurrent(house),
       onKeyDown: (e) => {
-        if (e.target !== e.currentTarget) return; // a planet inside the house handles its own keys
         const go = (h: number | null) => {
           if (h == null) return;
           e.preventDefault();
@@ -173,11 +172,10 @@ export function Gaze({ from, to }: { from: Pt; to: Pt[] }) {
 }
 
 /** A house's sign: its number and its symbol. */
-export function SignMark({ at, sign, title, number = true }: { at: Pt; sign: number; title: string; number?: boolean }) {
+export function SignMark({ at, sign, number = true }: { at: Pt; sign: number; number?: boolean }) {
   const [x, y] = units(at);
   return (
     <g className="chart-sign" aria-hidden>
-      <title>{title}</title>
       {number && <text x={x - 1.5} y={y + 4} textAnchor="end" className="chart-signnum">{sign}</text>}
       <g transform={`translate(${number ? x + 1.5 : x - 6.5} ${y - 6.5}) scale(0.13)`}><GlyphPaths sign={sign} /></g>
     </g>
@@ -191,9 +189,9 @@ export function AscMark({ x, y, focusable, chart, varga, selection, onSelect }: 
   return (
     <text x={x} y={y} textAnchor="middle" className={`chart-asc${selection?.kind === 'asc' ? ' is-selected' : ''}`}
       tabIndex={focusable ? 0 : -1} role="button" aria-pressed={selection?.kind === 'asc'}
-      aria-label={`${t('table.ascendant')}${deg}, ${v.signs[varga.ascSign - 1]}`}
+      aria-label={`${t('chart.asc')}${deg}, ${t('table.ascendant')}, ${v.signs[varga.ascSign - 1]}`}
       onKeyDown={(e) => activate(e, () => onSelect({ kind: 'asc' }))}
-      onClick={(e) => { e.stopPropagation(); onSelect({ kind: 'asc' }); }}>
+      onClick={() => onSelect({ kind: 'asc' })}>
       {t('chart.asc')}{deg}
     </text>
   );
@@ -230,9 +228,11 @@ export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, o
         const selected = over ? overlay!.selected === id : selection?.kind === 'planet' && selection.id === id;
         const open = () => (over ? overlay!.onSelect(id) : onSelect({ kind: 'planet', id }));
         const name = over ? `${overlay!.label}'s ${PLANET_BY_ID[id].name}` : v.planets[id].name;
-        const label = over
-          ? `${name}, ${Math.floor(pos.degreeInSign)}°${retro ? ', retrograde' : ''}`
-          : [name, v.signs[varga.planets[id].sign - 1], isD1 ? `${Math.floor(pos.degreeInSign)}°` : '', retro ? t('table.retrograde') : '', combust ? t('table.combust') : ''].filter(Boolean).join(', ');
+        const deg = isD1 || over ? `${Math.floor(pos.degreeInSign)}°` : '';
+        const full = `${name}${retro ? t('chart.retrogradeSuffix') : ''}${combust ? t('chart.combustSuffix') : ''}`;
+        // the letters beside the portrait are part of the name too, for people who speak to their computer
+        const seen = [v.planets[id].short, deg, retro && t('chart.retroFlag'), combust && t('chart.combustFlag')].filter(Boolean).join(' ');
+        const label = [full, seen, !over && v.signs[varga.planets[id].sign - 1]].filter(Boolean).join(', ');
         return (
           <g key={`${over}${id}`} transform={`translate(${x} ${y})`}
             className={`chart-planet${over ? ' is-overlay' : ''}${selected ? ' is-selected' : ''}`}
@@ -242,8 +242,8 @@ export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, o
             onBlur={over ? undefined : () => onHoverPlanet(null)}
             onMouseEnter={over ? undefined : () => onHoverPlanet(id)}
             onMouseLeave={over ? undefined : () => onHoverPlanet(null)}
-            onClick={(e) => { e.stopPropagation(); open(); }}>
-            <title>{`${name}${retro ? t('chart.retrogradeSuffix') : ''}${combust ? t('chart.combustSuffix') : ''}`}</title>
+            onClick={open}>
+            <title>{`${full} `}</title>
             <rect x={-17.6 * s} y={-19.4 * s} width={35.2 * s} height={38.8 * s} fill="transparent" />
             <g className="chart-orb" transform={`translate(0 ${-6.6 * s})`}>
               <g>
@@ -253,7 +253,7 @@ export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, o
             </g>
             <text y={17.2 * s} textAnchor="middle" className="chart-abbr" style={{ fontSize: `calc(${Math.max(10, 11.8 * s)}px * var(--chart-text))` }}>
               {v.planets[id].short}
-              {(isD1 || over) && <tspan className="chart-deg" style={{ fontSize: `calc(${Math.max(7.6, 9.2 * s)}px * var(--chart-text))` }} dx={1.6}>{Math.floor(pos.degreeInSign)}°</tspan>}
+              {deg && <tspan className="chart-deg" style={{ fontSize: `calc(${Math.max(7.6, 9.2 * s)}px * var(--chart-text))` }} dx={-0.8}> {deg}</tspan>}
             </text>
             {retro && <Flag x={r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.retroFlag')} />}
             {combust && <Flag x={-r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.combustFlag')} hot />}
@@ -268,6 +268,6 @@ export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, o
 const Flag = ({ x, y, text, hot }: { x: number; y: number; text: string; hot?: boolean }) => (
   <g className={`chart-flag${hot ? ' is-hot' : ''}`} transform={`translate(${x} ${y})`}>
     <circle r={5.2} />
-    <text y={2.7} textAnchor="middle">{text}</text>
+    <text y={2.7} textAnchor="middle"> {text}</text>
   </g>
 );

@@ -3,10 +3,10 @@
 .prep-card h4 { margin: 20px 0 8px; font: 600 23px/1.2 var(--serif); color: var(--accent); }
 .prep-card cite { font-style: normal; font-size: 12px; color: var(--muted); }
 .prep-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-.prep-big3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 0 0 14px; }
-.prep-big3 > div { display: flex; align-items: center; gap: 14px; background: var(--well); border: 1px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; min-width: 0; }
-.prep-big3 dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-.prep-big3 dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.prep-big3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+.prep-big3 > li { display: flex; align-items: center; gap: 14px; background: var(--well); border: 1px solid var(--line-soft); border-radius: 16px; padding: 12px 14px; min-width: 0; }
+.prep-big3 small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.prep-big3 b { display: block; margin-top: 2px; font-weight: 600; overflow-wrap: anywhere; }
 .prep-flags { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
 .prep-flags li { border-left: 3px solid var(--muted); padding: 8px 14px; background: var(--well); border-radius: 0 12px 12px 0; }
 .prep-flags li.is-high { border-color: var(--bad); }

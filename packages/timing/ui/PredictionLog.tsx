@@ -111,7 +111,7 @@ function Record({ record, onClear }: { record: ReturnType<typeof predictionRecor
     <>
       <p style={{ margin: '0 0 6px' }}><b>{record.hits} of {record.total}</b> marked windows delivered ({pct(record.rate)}).</p>
       <p className="vt-sub">{toneLine(record.favourable, '▲ favourable')} · {toneLine(record.challenging, '▼ challenging')}</p>
-      <div className="vt-scroll">
+      <div className="vt-scroll" tabIndex={0} role="region" aria-label="Hit rate of each rule">
         <table className="vt-table">
           <thead><tr><th>Rule</th><th>Hits</th><th>Rate</th><th title="90% Wilson interval: with few marks it is wide">Likely range</th></tr></thead>
           <tbody>{record.rules.map((r) => <RuleRow key={r.rule.key} r={r} base={record.rate} />)}</tbody>

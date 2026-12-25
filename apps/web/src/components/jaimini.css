@@ -12,12 +12,12 @@
 .jm-readings .reading-block { margin: 0; }
 /* set in the same jewelled plate and gold frame as the birth chart */
 .jm-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, minmax(112px, auto)); max-width: 600px; background: #100b30 center / cover; border: 3px solid #bf8a3a; outline: 1px solid #ffe5a8; outline-offset: -2px; }
-.jm-cell { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 8px; text-align: left; color: var(--text); border: 1px solid rgba(236, 192, 108, 0.55); background: none; transition: background .15s; }
+.jm-cell { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 8px; text-align: left; color: var(--text); border: 1px solid rgba(236, 192, 108, 0.55); transition: background .15s; cursor: pointer; }
 .jm-cell:hover { background: rgba(255, 160, 100, 0.14); }
 .jm-cell.is-lagna { background: rgba(255, 150, 90, 0.13); }
 .jm-cell.is-focus { background: rgba(255, 140, 80, 0.28); }
 .jm-cell.is-aspected { background: rgba(185, 157, 255, 0.26); }
-.jm-sign { font-size: 12.5px; font-weight: 600; color: var(--gold-hi); }
+.jm-sign { padding: 0; border: 0; background: none; font: 600 12.5px/1.4 var(--sans); text-align: left; color: var(--gold-hi); cursor: inherit; }
 .jm-sign .glyph { color: var(--accent); }
 .jm-sign em { font-style: normal; color: var(--accent); }
 .jm-padas { display: flex; flex-wrap: wrap; gap: 3px; }

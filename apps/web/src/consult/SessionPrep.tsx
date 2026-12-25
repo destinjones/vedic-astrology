@@ -73,12 +73,12 @@ function SnapshotView({ ctx, name, chart }: { ctx: ConsultContext; name: string;
         <span className="muted">Prepared {day(s.at)}</span>
         <button className="btn-ghost sm" onClick={() => void printHtml(snapshotHtml(s, chart))}>Print one page</button>
       </div>
-      <dl className="prep-big3">
-        <div><Medal sign={chart.ascendant.sign} size={54} /><span><dt>Lagna</dt><dd>{s.bigThree.lagna}</dd></span></div>
-        <div><Medal sign={moon.sign} size={54} /><span><dt>Moon</dt><dd>{s.bigThree.moon}</dd></span></div>
-        <div><Medal star={moon.nakshatra} size={54} /><span><dt>Birth star</dt><dd>{s.bigThree.nakshatra}</dd></span></div>
-        <div>{s.dasha.maha && <NamedOrb name={s.dasha.maha.lord} size={54} />}<span><dt>Running</dt><dd>{running(s)}</dd></span></div>
-      </dl>
+      <ul className="prep-big3">
+        <li><Medal sign={chart.ascendant.sign} size={54} /><span><small>Lagna</small><b>{s.bigThree.lagna}</b></span></li>
+        <li><Medal sign={moon.sign} size={54} /><span><small>Moon</small><b>{s.bigThree.moon}</b></span></li>
+        <li><Medal star={moon.nakshatra} size={54} /><span><small>Birth star</small><b>{s.bigThree.nakshatra}</b></span></li>
+        <li>{s.dasha.maha && <NamedOrb name={s.dasha.maha.lord} size={54} />}<span><small>Running</small><b>{running(s)}</b></span></li>
+      </ul>
       {s.flags.length > 0 && (
         <ul className="prep-flags" aria-label="Flags">
           {s.flags.map((f) => (

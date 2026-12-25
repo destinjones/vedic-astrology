@@ -438,7 +438,7 @@ html .app .timing-host .vt-root {
   --text-primary: var(--text); --text-secondary: #cfc7e8; --text-muted: var(--muted); --grid: rgba(255, 255, 255, 0.08);
   --accent: #ecc06c; --on-accent: var(--ink); --gold: #d6a04a;
   --good: #2aa9b8; --bad: #ef6f4c; --good-ink: #66d3df; --bad-ink: #ffa184; --on-bad: var(--ink);
-  --seq-lo: #2a2160; --seq-hi: #c9b6ff; --seq-ink-lo: var(--text); --seq-ink-hi: #140d2e;
+  --seq-lo: #2a2160; --seq-hi: #c9b6ff; --seq-ink-lo: #fff; --seq-ink-hi: #06020f;
   --series-1: #6f95ff; --series-2: #f2643d; --series-3: #35c48a; --series-4: #e3b27c; --series-5: #f0b8d0;
   --vt-head: 600 23px var(--serif); --vt-mid: #3a3266; --vt-fill: linear-gradient(180deg, #ffe0a0, #ecc06c 55%, #d3a048); --vt-pop: #1c1548;
   background: transparent; min-width: 0;

@@ -12,7 +12,11 @@ import { AxeBuilder } from '@axe-core/playwright';
 
 const BASELINE = join(dirname(fileURLToPath(import.meta.url)), 'a11y-baseline.json');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-const PAGES = ['', 'compare/', 'match/', 'family/', 'tools/', 'app/#sample'];
+const PAGES = [
+  '', 'compare/', 'match/', 'family/', 'tools/', 'app/#sample', 'study/', 'check/', 'intake/', 'embed/#famous=bob-dylan',
+  'learn/', 'learn/yogas/', 'learn/planets/saturn/', 'learn/houses/7th-house/', 'learn/glossary/',
+  'how-it-works/', 'privacy/', 'credits/', 'accuracy/', 'limitations/',
+];
 
 async function openEverySection(page) {
   await page.waitForSelector('.chapter-nav', { timeout: 60000 });

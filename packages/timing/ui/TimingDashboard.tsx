@@ -515,7 +515,7 @@ function TransitTable({ chart, ephemeris, date, timeline, onDate }: { chart: Nat
         <ToneBadge score={snap.score} tone={snap.tone} />
         <span className="vt-muted" style={{ fontSize: 12 }}>Dasha: {chain.map((c) => c.lord).join(' – ')}</span>
       </div>
-      <div className="vt-scroll">
+      <div className="vt-scroll" tabIndex={0} role="region" aria-label="Transits on the chosen day">
         <table className="vt-table">
           <thead><tr><th>Planet</th><th>Sign</th><th>From Moon</th><th>From lagna</th><th>Gochara</th><th>Bindus</th><th>Effect</th></tr></thead>
           <tbody>
@@ -559,7 +559,7 @@ function AshtakavargaGrid({ timeline, chart }: { timeline: Timeline; chart: Nata
   const moonS = signOf(chart.planets.Moon.longitude), ascS = signOf(chart.ascendant);
   const maxSav = Math.max(...av.sav), minSav = Math.min(...av.sav);
   return (
-    <div className="vt-scroll">
+    <div className="vt-scroll" tabIndex={0} role="region" aria-label="Ashtakavarga by sign">
       <table className="vt-table vt-av">
         <thead>
           <tr><th />{SIGNS.map((s, i) => <th key={s} className={i === moonS || i === ascS ? 'hl' : ''} title={`${s}${i === ascS ? ' (lagna)' : ''}${i === moonS ? ' (Moon)' : ''}`}>{s.slice(0, 3)}{i === ascS && <small>Lagna</small>}{i === moonS && <small>Moon</small>}</th>)}<th>Total</th></tr>

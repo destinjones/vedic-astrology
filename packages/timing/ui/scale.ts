@@ -15,7 +15,8 @@ export const LABELLED = 0.6;
 
 /** One hue from faint to strong for counts (ashtakavarga), and the ink that reads on it. t is 0 to 1. */
 export const seqColor = (t: number) => `color-mix(in srgb, var(--seq-hi) ${Math.round(Math.max(0, Math.min(1, t)) * 100)}%, var(--seq-lo))`;
-export const seqInk = (t: number) => (t > 0.55 ? 'var(--seq-ink-hi)' : 'var(--seq-ink-lo)');
+/** Near the middle of the scale only this split keeps both inks above 4.5 to 1. */
+export const seqInk = (t: number) => (t > 0.49 ? 'var(--seq-ink-hi)' : 'var(--seq-ink-lo)');
 
 /** Fixed categorical slot per retrograding planet (entity, never rank). */
 export const PLANET_COLOR: Partial<Record<Planet, string>> = {
