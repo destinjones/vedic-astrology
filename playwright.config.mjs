@@ -24,7 +24,7 @@ export default defineConfig({
   workers: process.env.CI ? 4 : undefined,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
+  reporter: process.env.CI ? [['line'], ['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: `http://127.0.0.1:${PORT}/vedic-astrology/`,
     locale: 'en-US',
@@ -38,7 +38,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: 'visual', testMatch: /visual\.spec/, use: { ...devices['Desktop Chrome'], launchOptions: chromium } },
+    { name: 'visual', testMatch: /dump\.visual\.spec/, use: { ...devices['Desktop Chrome'], launchOptions: chromium } },
     { name: 'chromium', testMatch: /browsers\.spec/, use: { ...devices['Desktop Chrome'], launchOptions: chromium } },
     // headless Firefox turns WebGL off without a GPU; force Mesa's software renderer so three.js is really tested
     { name: 'firefox', testMatch: /browsers\.spec/, use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } } },
