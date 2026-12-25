@@ -1,0 +1,41 @@
+# Temporary: retakes the 96 chart pictures on this kind of machine and prints them. Removed in the next commit.
+name: Retake chart pictures
+on:
+  push:
+    branches: [claude/graphics-upgrade-17981652149229]
+permissions:
+  contents: read
+concurrency:
+  group: pictures
+  cancel-in-progress: true
+jobs:
+  take:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [north, south]
+        size: [phone, tablet, desktop]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:pages
+      - run: npx playwright install --with-deps chromium
+      - name: Take them
+        run: npx playwright test --project=visual --update-snapshots=all -g "chart ${{ matrix.style }} ${{ matrix.size }}"
+      - name: Check they hold
+        run: npx playwright test --project=visual -g "chart ${{ matrix.style }} ${{ matrix.size }}"
+      - name: Print them
+        if: always()
+        run: |
+          cd e2e/__screenshots__/linux/visual.spec.mjs
+          for f in ${{ matrix.style }}-${{ matrix.size }}-*.png; do
+            base64 -w 4000 "$f" | awk -v n="${f%.png}" '{ print "@@PNG", n, NR - 1, $0 }'
+          done
