@@ -1,6 +1,4 @@
-.check-main { display: grid; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 0 16px 24px; }
-.check-title { margin: 0 0 8px; font: 500 34px/1.15 var(--serif); }
-.check-lede { margin: 0; max-width: 760px; color: var(--muted); }
+.check-main { display: grid; gap: 16px; margin: 16px 0 24px; }
 .check-meta { font-size: 13px; margin: 0 0 8px; }
 .check-input { width: 150px; background: var(--well); border: 1px solid var(--line-soft); border-radius: 8px; padding: 5px 8px; color: var(--text); }
 .check-input:focus { outline: none; border-color: var(--accent); }
@@ -9,4 +7,4 @@
 .check-steps li { display: grid; gap: 2px; }
 .check-steps li b { font-weight: 600; }
 .check-steps li .mono { font-size: 15px; color: var(--accent); }
-@media (max-width: 760px) { .check-main .tools-grid { grid-template-columns: 1fr; } .check-title { font-size: 28px; } }
+@media (max-width: 760px) { .check-main .tools-grid { grid-template-columns: 1fr; } }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PRASHNA_TOPICS, castPrashna, localToUtc, prashnaTiming, type Engine, type PrashnaResult, type PrashnaTopic, type PrashnaVerdict } from '@vedic/engine';
-import { KpCuspTable, KpSignificationTable, KpWheel, PlaceField, Planet, RulingPlanets, fmtLocal, loadPlace, localParts, ordinal, pname, savePlace, signDeg, type Place } from './shared';
+import { KpCuspTable, KpSignificationTable, KpWheel, PlaceField, Planet, RulingPlanets, ToolLayout, fmtLocal, loadPlace, localParts, ordinal, pname, savePlace, signDeg, type Place } from './shared';
+import { CardScene } from '../components/Orb';
 
 const VERDICT: Record<PrashnaVerdict, { label: string; cls: string }> = {
   yes: { label: 'Yes', cls: 'v-yes' },
@@ -40,9 +41,9 @@ export function PrashnaTool({ engine }: { engine: Engine }) {
   };
 
   return (
-    <div className="tools-grid">
-      <section className="card tools-form">
-        <h3>Your question</h3>
+    <ToolLayout
+      title="Your question"
+      form={(
         <form className="birth-form" onSubmit={(e) => { e.preventDefault(); ask(); }}>
           <label className="field span-2">
             <span>What is it about?</span>
@@ -84,37 +85,43 @@ export function PrashnaTool({ engine }: { engine: Engine }) {
           {err && <p className="form-error span-2" role="alert">{err}</p>}
           <button className="btn-primary span-2">Cast the Prashna</button>
         </form>
-        <details className="kp-explain">
-          <summary>How the answer is worked out</summary>
+      )}
+      helpTitle="How the answer is worked out"
+      help={(
+        <>
           <p>For {def.label.toLowerCase()}, the deciding point is the <b>{ordinal(def.cusp)} cusp</b>. Its sub lord must signify houses <b>{def.favourable.join(', ')}</b> and not <b>{def.adverse.join(', ')}</b>: {def.why}.</p>
           <p>In the number method the ascendant is set to the start of the KP sub with that number, and the other cusps are cast for the moment that degree rises where you are today. The planets stay where they are at the moment you ask.</p>
           <p>Ask once, sincerely, about something that matters to you. Asking the same question again and again does not give a better answer.</p>
-        </details>
-      </section>
-
-      {res && <PrashnaAnswer res={res} tz={place.timezone} placeName={place.name} />}
-    </div>
+        </>
+      )}
+      beside={res && (
+        <section className="card kp-wheel-card">
+          <div className="card-head"><h3>Prashna chart</h3><span className="muted">the {ordinal(res.topic.cusp)} house is lit</span></div>
+          <KpWheel chart={res.chart} highlight={res.topic.cusp} />
+          <p className="muted kp-note">Deciding sub lord: {pname(res.subLord)}, signifying {res.subLordHouses.join(', ') || 'no houses'}.</p>
+        </section>
+      )}
+      answer={res && <PrashnaAnswer res={res} tz={place.timezone} placeName={place.name} />}
+    >
+      {res && <PrashnaDetails res={res} tz={place.timezone} />}
+    </ToolLayout>
   );
 }
 
 function PrashnaAnswer({ res, tz, placeName }: { res: PrashnaResult; tz: string; placeName: string }) {
   const v = VERDICT[res.verdict];
-  const pct = (res.score + 100) / 2;
-  const timing = useMemo(() => prashnaTiming(res), [res]);
-  const day = (iso: string) => fmtLocal(iso, tz, { dateStyle: 'medium' });
   return (
     <>
-      <section className="card prashna-verdict" id="prashna-result">
-        <div className={`verdict-badge ${v.cls}`}>{v.label}</div>
-        <div className="verdict-body">
-          {res.question && <p className="verdict-q">“{res.question}”</p>}
-          <p>{res.summary}</p>
-          <div className="meter" aria-label={`Score ${res.score} from -100 to 100`}><span style={{ left: `${pct}%` }} /></div>
-          <div className="meter-scale muted"><span>No</span><span>Mixed</span><span>Yes</span></div>
-          <p className="muted kp-note">
-            {res.topic.label} · {res.method === 'kp_number' ? `KP number ${res.kpNumber}, ascendant ${signDeg(res.chart.cusps[0].longitude)}` : `asked ${fmtLocal(res.chart.utc, tz)}`} · {placeName}
-          </p>
-        </div>
+      <section className={`card prashna-verdict ${v.cls}`} id="prashna-result">
+        <CardScene name="lotus" />
+        {res.question && <p className="verdict-q">“{res.question}”</p>}
+        <p className="verdict-word">{v.label}</p>
+        <div className="meter" role="img" aria-label={`Score ${res.score} on a scale from -100 to 100`}><span style={{ left: `${(res.score + 100) / 2}%` }} /></div>
+        <div className="meter-scale" aria-hidden><span>No</span><span>Mixed</span><span>Yes</span></div>
+        <p>{res.summary}</p>
+        <p className="muted kp-note">
+          {res.topic.label} · {res.method === 'kp_number' ? `KP number ${res.kpNumber}, ascendant ${signDeg(res.chart.cusps[0].longitude)}` : `asked ${fmtLocal(res.chart.utc, tz)}`} · {placeName}
+        </p>
       </section>
 
       <section className="card">
@@ -128,24 +135,32 @@ function PrashnaAnswer({ res, tz, placeName }: { res: PrashnaResult; tz: string;
           ))}
         </ul>
       </section>
+    </>
+  );
+}
 
+function PrashnaDetails({ res, tz }: { res: PrashnaResult; tz: string }) {
+  const timing = useMemo(() => prashnaTiming(res), [res]);
+  const day = (iso: string) => fmtLocal(iso, tz, { dateStyle: 'medium' });
+  return (
+    <>
       <section className="card">
         <div className="card-head"><h3>When</h3><span className="muted">the dasha of the question</span></div>
         <p><b>{timing.summary}</b></p>
         {timing.windows.length > 0 && (
           <div className="table-wrap">
-          <table className="kp-table prashna-timing">
-            <thead><tr><th>From</th><th>To</th><th>Dasha – bhukti – antara</th></tr></thead>
-            <tbody>
-              {timing.windows.map((w, i) => (
-                <tr key={w.start} className={i === 0 ? 'is-first' : ''} title={w.why}>
-                  <td>{day(w.start)}</td>
-                  <td>{day(w.end)}</td>
-                  <td>{w.path.map(pname).join(' – ')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <table className="kp-table prashna-timing">
+              <thead><tr><th>From</th><th>To</th><th>Dasha, bhukti, antara</th></tr></thead>
+              <tbody>
+                {timing.windows.map((w, i) => (
+                  <tr key={w.start} className={i === 0 ? 'is-hl' : ''} title={w.why}>
+                    <td>{day(w.start)}</td>
+                    <td>{day(w.end)}</td>
+                    <td><span className="kp-plist">{w.path.map((g, k) => <Planet key={k} id={g} />)}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
         {timing.first?.sookshma && timing.first.sookshma.length > 0 && (
@@ -157,17 +172,11 @@ function PrashnaAnswer({ res, tz, placeName }: { res: PrashnaResult; tz: string;
         <RulingPlanets chart={res.chart} />
       </section>
 
-      <section className="card kp-wheel-card">
-        <div className="card-head"><h3>Prashna chart</h3><span className="muted">the {ordinal(res.topic.cusp)} house is highlighted</span></div>
-        <KpWheel chart={res.chart} highlight={res.topic.cusp} />
-        <p className="muted kp-note">Deciding sub lord: {pname(res.subLord)}, signifying {res.subLordHouses.join(', ') || 'no houses'}.</p>
-      </section>
-
-      <section className="card span-all">
+      <section className="card">
         <div className="card-head"><h3>Cusps</h3></div>
         <KpCuspTable chart={res.chart} highlight={res.topic.cusp} />
       </section>
-      <section className="card span-all">
+      <section className="card">
         <div className="card-head"><h3>Significators</h3><span className="muted"><span className="h-good">green</span> fulfils, <span className="h-bad">red</span> denies</span></div>
         <KpSignificationTable chart={res.chart} mark={{ good: res.topic.favourable, bad: res.topic.adverse }} />
       </section>

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AyanamsaId, Chart, PlanetId } from '@vedic/engine';
-import { ART } from '../data/art';
 import { signInfo } from '../data/constants';
 import { PlaceField, loadPlace, loadSavedBirth, useEngine, type Place } from '../tools/shared';
 import { TrustFooter } from '../trust/TrustFooter';
+import { PageBar, PageHero } from '../components/PageHead';
 
 type Body = 'asc' | PlanetId;
 type Zodiac = 'sidereal' | 'tropical';
@@ -87,26 +87,14 @@ export default function CheckApp() {
 
   return (
     <div className="app tools-app check-app">
-      <div className="backdrop backdrop-cosmos" aria-hidden style={{ '--bg-desktop': `url("${ART.cosmosDesktop}")`, '--bg-mobile': `url("${ART.cosmosMobile}")` } as React.CSSProperties} />
-      <div className="starfield" aria-hidden />
-      <header className="topbar">
-        <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark" aria-hidden />
-          <div><h1>Jyotisha Explorer</h1><p>Check us against another program</p></div>
-        </a>
-        <a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Birth chart</a>
-      </header>
+      <PageBar><a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Birth chart</a></PageBar>
+      <PageHero scene="rings" eyebrow="Check our numbers" title="Don’t take our word for it">
+        Cast the same birth in Astro.com, Jagannatha Hora, Parashara’s Light or any program you trust. Paste its positions here and
+        see how far ours are from theirs, in arc minutes. Below the table, every step of our arithmetic is shown for one planet, so
+        you can redo it by hand.
+      </PageHero>
 
       <main className="check-main">
-        <section className="card">
-          <h2 className="check-title">Don't take our word for it.</h2>
-          <p className="check-lede">
-            Cast the same birth in Astro.com, Jagannatha Hora, Parashara's Light or any program you trust. Paste its positions here and
-            see how far ours are from theirs, in arc minutes (a sixtieth of a degree). Below the table, every step of our arithmetic is
-            shown for one planet, so you can redo it by hand.
-          </p>
-        </section>
-
         <div className="tools-grid">
           <section className="card tools-form">
             <h3>The birth</h3>

@@ -3,7 +3,7 @@ import type { Selection } from '../types/ui';
 import { NAK_SPAN, NAKSHATRAS, PLANET_BY_ID, SIGNS } from '../data/constants';
 import { ART, grahaArt } from '../data/art';
 import { houseOf } from '../lib/astro';
-import { spread } from '../lib/chartLayout';
+import { onWheel, spread, wedge } from '../lib/chartLayout';
 import { useI18n } from '../i18n';
 import { GlyphPaths } from './Glyph';
 
@@ -15,21 +15,6 @@ interface Props {
   mode: WheelMode;
   onSelect: (s: Selection) => void;
   onHoverPlanet: (id: PlanetId | null) => void;
-}
-
-/** Longitude runs counter-clockwise; `turn` is the longitude at 3 o'clock (0° sidereal Aries on the diagram). */
-const polarAt = (turn: number) => (deg: number, r: number): [number, number] => {
-  const a = ((deg - turn) * Math.PI) / 180;
-  return [200 + r * Math.cos(a), 200 - r * Math.sin(a)];
-};
-
-function arc(polar: ReturnType<typeof polarAt>, d0: number, d1: number, r0: number, r1: number) {
-  const [x0, y0] = polar(d0, r1);
-  const [x1, y1] = polar(d1, r1);
-  const [x2, y2] = polar(d1, r0);
-  const [x3, y3] = polar(d0, r0);
-  const large = d1 - d0 > 180 ? 1 : 0;
-  return `M${x0},${y0} A${r1},${r1} 0 ${large} 0 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${large} 1 ${x3},${y3} Z`;
 }
 
 /** Rings in SVG units. The golden wheel follows the painted plate's radii (rim = 10 units), with the planets around it. */
@@ -48,7 +33,7 @@ export function NakshatraWheel({ chart, selection, mode, onSelect, onHoverPlanet
 
   // the golden wheel is turned so the ascendant sits at the left, on the horizon
   const turn = art ? chart.ascendant.longitude - 180 : 0;
-  const polar = polarAt(turn);
+  const polar = onWheel(turn);
 
   // on the wheel, neighbours make room for each other around the rim; on the diagram they step inward
   const around = spread(chart.planets.map((p) => p.longitude), 10.8);
@@ -88,7 +73,7 @@ export function NakshatraWheel({ chart, selection, mode, onSelect, onHoverPlanet
         const sel = selection?.kind === 'house' && selection.num === house;
         return (
           <g key={s.num} className="wheel-sign-g" onClick={() => onSelect({ kind: 'house', num: house })}>
-            <path d={arc(polar, i * 30, i * 30 + 30, R.signIn, R.signOut)}
+            <path d={wedge(polar, i * 30, i * 30 + 30, R.signIn, R.signOut)}
               className={art ? `wheel-hit${sel ? ' is-selected' : ''}` : `wheel-sign el-${s.element.toLowerCase()}${sel ? ' is-selected' : ''}`} />
             {!art && <g className="wheel-glyph" transform={`translate(${tx - 9} ${ty - 9}) scale(0.18)`}><GlyphPaths sign={s.num} /></g>}
             <title>{t('wheel.signHouse', { sign: v.signs[s.num - 1], house })}</title>
@@ -103,7 +88,7 @@ export function NakshatraWheel({ chart, selection, mode, onSelect, onHoverPlanet
         const hasPlanet = chart.planets.some((p) => p.nakshatra === n.num) || chart.ascendant.nakshatra === n.num;
         return (
           <g key={n.num} className="wheel-nak-g" onClick={() => onSelect({ kind: 'nakshatra', num: n.num })}>
-            <path d={arc(polar, d0, d0 + NAK_SPAN, art ? R.nakIn : R.nakIn, art ? R.nakOut : R.signIn)}
+            <path d={wedge(polar, d0, d0 + NAK_SPAN, art ? R.nakIn : R.nakIn, art ? R.nakOut : R.signIn)}
               className={art ? `wheel-hit${sel ? ' is-selected' : ''}${hasPlanet ? ' is-occupied' : ''}` : `wheel-nak${sel ? ' is-selected' : ''}${hasPlanet ? ' is-occupied' : ''}`} />
             {!art && <text x={tx} y={ty + 4} textAnchor="middle" className="wheel-naknum">{n.num}</text>}
             <title>{v.nakshatras[n.num - 1]}</title>

@@ -136,7 +136,7 @@ function page(r: { generated: string; engineVersion: string; swissEphemeris: str
       </nav>
     </header>
     <main class="page">
-      <header class="page-hero panel">
+      <header class="page-hero">
         <img class="page-scene" src="%BASE_URL%cosmos/scenes/rings.webp" srcset="%BASE_URL%cosmos/scenes/small/rings.webp 800w, %BASE_URL%cosmos/scenes/rings.webp 1600w" sizes="(max-width: 1200px) 100vw, 1120px" alt="" fetchpriority="high" />
         <div>
           <p class="eyebrow">Measured, not claimed</p>

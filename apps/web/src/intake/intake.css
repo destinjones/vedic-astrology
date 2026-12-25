@@ -1,17 +1,10 @@
 /* Client intake page (intake/). Builds on the tokens and cards in ../index.css. */
 
-.eyebrow { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); }
 .small { font-size: 13px; }
 
-.intake-page { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
-.intake-hero { text-align: center; margin: 10px 0 8px; }
-.intake-hero h1 {
-  font: 600 clamp(30px, 5vw, 46px)/1.08 var(--serif); margin: 0 0 12px;
-  background: linear-gradient(120deg, #fff 10%, #f6d48f 60%, var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.intake-hero p { max-width: 58ch; margin: 0 auto; }
+.intake-page { max-width: 760px; margin: 20px auto 0; display: grid; gap: 16px; }
 .intake-note {
-  margin: 0 auto 14px; max-width: 56ch; padding: 12px 16px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
+  margin: 0 0 14px; padding: 12px 16px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
   background: rgba(236, 192, 108, .07); text-align: left; white-space: pre-line; font-size: 15.5px;
 }
 .intake-card { display: grid; gap: 12px; }

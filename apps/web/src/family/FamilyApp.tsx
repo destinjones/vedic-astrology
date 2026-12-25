@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { BirthInput, Chart, DashaPeriod } from '../types/chart';
 import { BirthForm } from '../components/BirthForm';
 import { computeChart } from '../engine';
-import { ART } from '../data/art';
 import { NAKSHATRAS, PLANET_BY_ID, signInfo } from '../data/constants';
 import { TrustFooter } from '../trust/TrustFooter';
 import { compareHash, toChartInput } from '../compare/sources';
@@ -12,6 +11,8 @@ import {
   type FamilyLink, type Relation, type Relative,
 } from '../lib/family';
 import type { FamilyMember, FamilyTheme, PairReading } from '../lib/familyReading';
+import { PageBar, PageHero } from '../components/PageHead';
+import { CardScene, Medal } from '../components/Orb';
 
 type ReadingLib = typeof import('../lib/familyReading');
 
@@ -159,31 +160,14 @@ export default function FamilyApp() {
 
   return (
     <div className="app family-app">
-      <div className="backdrop backdrop-cosmos" aria-hidden style={{ '--bg-desktop': `url("${ART.cosmosDesktop}")`, '--bg-mobile': `url("${ART.cosmosMobile}")` } as React.CSSProperties} />
-      <div className="starfield" aria-hidden />
-      <header className="topbar">
-        <a className="brand" href={BASE}>
-          <span className="brand-mark" aria-hidden />
-          <div>
-            <p className="brand-title">Jyotisha Explorer</p>
-            <p>Family charts, read together</p>
-          </div>
-        </a>
-        <div className="topbar-actions">
-          <a className="btn-ghost" href={`${BASE}app/`}>Birth chart explorer</a>
-          <a className="btn-ghost" href={`${BASE}compare/`}>Compare charts</a>
-        </div>
-      </header>
-
-      <section className="fam-intro">
-        <p className="fam-eyebrow">Linked family charts</p>
-        <h1>Family charts: one family, read together.</h1>
-        <p className="muted">
-          Link a person’s spouse, children, parents and siblings from your saved charts, then read each relative against them: where
-          the relative’s Lagna and Moon fall among the houses that stand for that bond, how their Moons and Lagnas relate, the closest
-          contacts between the charts, and Ashtakoota matching for the couple. The links stay in this browser.
-        </p>
-      </section>
+      <PageBar>
+        <a className="btn-ghost" href={`${BASE}compare/`}>Compare charts</a>
+        <a className="btn-ghost" href={`${BASE}app/`}>Birth chart</a>
+      </PageBar>
+      <PageHero scene="parade" eyebrow="Linked family charts" title="One family, read together">
+        Link a person’s spouse, children, parents and siblings from your saved charts, then read each relative against them: where
+        the relative’s Lagna and Moon fall, how their Moons relate, and Ashtakoota matching for the couple. The links stay in this browser.
+      </PageHero>
 
       {saveError && <p className="form-error" role="alert">{saveError}</p>}
       {libFailed && <p className="form-error" role="alert">The family readings could not load. Check your connection and reload the page.</p>}
@@ -213,7 +197,8 @@ export default function FamilyApp() {
             </div>
           </section>
 
-          <section className="fam-map" aria-label={`${focus.label}'s family`}>
+          <section className="card fam-map" aria-label={`${focus.label}'s family`}>
+            <CardScene name="trails" wide />
             {ROWS.slice(0, 1).map(mapRow)}
             <div className="fam-row fam-row-centre">
               <h2 className="sr-only">{focus.label}</h2>
@@ -308,6 +293,7 @@ function PersonCard({ profile, chart, error, relationLabel, isFocus, tone, marke
   const moon = chart?.planets.find((p) => p.id === 'moon');
   const body = (
     <>
+      {moon ? <Medal sign={moon.sign} size={isFocus ? 104 : 72} /> : <span className="medal" aria-hidden />}
       <span className="fam-rel">{relationLabel}{marked && <span className="fam-mark" title="Classical bhava link"> ✦</span>}</span>
       <b className="fam-name">{profile.label}</b>
       {chart && moon ? (

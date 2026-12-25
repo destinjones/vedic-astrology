@@ -218,7 +218,7 @@ function shell(o: LearnOptions, s: PageSpec): string {
     </header>
     <main class="page">
       <article>
-        <header class="page-hero panel${s.medal ? ' has-medal' : ''}">
+        <header class="page-hero${s.medal ? ' has-medal' : ''}">
           <img class="page-scene${typeof s.picture === 'string' ? '' : ' is-planet'}" src="${href(`cosmos/${scene.path}`)}" srcset="${href(`cosmos/${scene.small.path}`)} 800w, ${href(`cosmos/${scene.path}`)} 1600w" sizes="(max-width: 1200px) 100vw, 1120px" alt="${typeof s.picture === 'string' ? '' : esc(`A painting of ${label(P(s.picture.planet))}`)}" fetchpriority="high" />
           <div>
             <nav class="crumbs" aria-label="Breadcrumb"><a href="${href('')}">Home</a>${s.crumbs.map((c, i) => (i === s.crumbs.length - 1 ? ` <span aria-hidden="true">›</span> <span aria-current="page">${esc(c.name)}</span>` : ` <span aria-hidden="true">›</span> <a href="${href(c.path)}">${esc(c.name)}</a>`)).join('')}</nav>

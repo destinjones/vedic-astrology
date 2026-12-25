@@ -146,3 +146,15 @@ export function spread(lons: number[], apart: number): number[] {
   }
   return at.sort((a, b) => a.i - b.i).map((p) => p.pos);
 }
+
+/** Points on a wheel 400 units wide. Longitude runs counter-clockwise, and `turn` is the longitude at 3 o'clock. */
+export const onWheel = (turn: number) => (deg: number, r: number): Pt => {
+  const a = ((deg - turn) * Math.PI) / 180;
+  return [200 + r * Math.cos(a), 200 - r * Math.sin(a)];
+};
+
+/** The outline of a piece of a ring, from one longitude round to another. */
+export function wedge(polar: ReturnType<typeof onWheel>, d0: number, d1: number, r0: number, r1: number): string {
+  const large = d1 - d0 > 180 ? 1 : 0;
+  return `M${polar(d0, r1)} A${r1},${r1} 0 ${large} 0 ${polar(d1, r1)} L${polar(d1, r0)} A${r0},${r0} 0 ${large} 1 ${polar(d0, r0)} Z`;
+}

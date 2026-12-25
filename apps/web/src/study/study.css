@@ -1,4 +1,4 @@
-/* /study: primer, glossary, quiz and rule builder. Tabs reuse .tools-tabs from the tools page. */
+/* /study: primer, glossary, quiz and rule builder. */
 @import '../tools/tools.css';
 
 .learn-h2 { margin: 0; font: 600 24px/1.15 var(--serif); color: var(--accent); }
