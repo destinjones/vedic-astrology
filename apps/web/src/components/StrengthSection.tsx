@@ -11,6 +11,8 @@ import {
   SIGN_TYPE_LABEL,
   STHANA_PARTS,
 } from '../lib/strengthText';
+import { Glyph, GlyphPaths } from './Glyph';
+import { CardScene, Orb } from './Orb';
 
 const f1 = (x: number) => x.toFixed(1);
 const f2 = (x: number) => x.toFixed(2);
@@ -25,6 +27,7 @@ export function StrengthSection({ strength }: { strength: ChartStrength }) {
 
   return (
     <section className="card" id="strength">
+      <CardScene name="parade" wide />
       <div className="card-head">
         <h3>Planet and house strength</h3>
         <span className="muted">Shadbala and Bhava Bala · {strong} of 7 planets reach their minimum</span>
@@ -54,9 +57,9 @@ export function StrengthSection({ strength }: { strength: ChartStrength }) {
                   aria-pressed={sel === r.planet}
                   title={`${info.name}: ${f2(r.rupas)} rupas, needs ${r.requiredRupas}`}
                 >
-                  <span className="sb-name"><span style={{ color: info.color }}>{info.glyph}</span> {info.name}</span>
+                  <span className="sb-name"><Orb id={r.planet} size={30} /> {info.name}</span>
                   <span className="sb-track">
-                    <span className="sb-fill" style={{ width: `${(r.rupas / max) * 100}%`, background: info.color }} />
+                    <span className="sb-fill" style={{ width: `${(r.rupas / max) * 100}%` }} />
                     <span className="sb-tick" style={{ left: `${(r.requiredRupas / max) * 100}%` }} />
                   </span>
                   <span className="sb-val mono">
@@ -75,6 +78,7 @@ export function StrengthSection({ strength }: { strength: ChartStrength }) {
         </div>
         <PlanetBreakdown e={shadbala.planets[sel]} />
       </div>
+      <PlanetParts e={shadbala.planets[sel]} />
 
       <BhavaChart houses={bhavaBala} />
     </section>
@@ -99,7 +103,7 @@ function PlanetBreakdown({ e }: { e: ShadbalaEntry }) {
 
   return (
     <div className="sb-detail">
-      <h4 className="sb-title"><span style={{ color: info.color }}>{info.glyph}</span> {info.name} · rank {e.rank} of 7</h4>
+      <h4 className="sb-title sb-who"><Orb id={e.planet} size={56} /> {info.name} <small>rank {e.rank} of 7</small></h4>
       <p className="sb-note">
         {f2(e.rupas)} rupas against a minimum of {e.requiredRupas}, so {info.name} is{' '}
         <b>{e.strong ? 'strong enough' : 'below the classical minimum'}</b> to deliver{' '}
@@ -118,7 +122,7 @@ function PlanetBreakdown({ e }: { e: ShadbalaEntry }) {
             <div key={c.key} className="sb-comp-row" role="row" title={c.text}>
               <span role="cell" className="sb-comp-name">{c.english}<small className="muted"> {c.name}</small></span>
               <span role="cell" className="sb-track thin">
-                <span className={`sb-fill ${notCounted ? 'hatched' : ''}`} style={{ left: `${left}%`, width: `${width}%`, background: info.color }} />
+                <span className={`sb-fill${v < 0 ? ' is-minus' : ''}${notCounted ? ' hatched' : ''}`} style={{ left: `${left}%`, width: `${width}%` }} />
                 {lo < 0 && <span className="sb-zero" style={{ left: `${zero}%` }} />}
               </span>
               <span role="cell" className="sb-val mono">
@@ -131,39 +135,46 @@ function PlanetBreakdown({ e }: { e: ShadbalaEntry }) {
         })}
       </div>
       <p className="sb-note muted">Virupas. ✓ or ✗ marks whether that part reaches its own BPHS minimum. Hover a row for what it measures.</p>
-
-      <div className="sb-tables">
-        <table className="planet-table sb-table">
-          <caption>Sthana Bala (position)</caption>
-          <tbody>
-            {STHANA_PARTS.map((p) => (
-              <tr key={p.key} title={p.text}><td>{p.name}<div className="sb-sub">{p.text}</div></td><td className="mono">{f1(e.sthana[p.key])}<small className="muted"> / {p.max}</small></td></tr>
-            ))}
-          </tbody>
-        </table>
-        <table className="planet-table sb-table">
-          <caption>Kala Bala (time)</caption>
-          <tbody>
-            {KALA_PARTS.filter((p) => p.key !== 'yuddha' || e.kala.yuddha !== 0).map((p) => (
-              <tr key={p.key} title={p.text}><td>{p.name}<div className="sb-sub">{p.text}</div></td><td className="mono">{f1(e.kala[p.key])}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <h5 className="sb-mini">Dignity in the seven vargas</h5>
-      <div className="chips">
-        {Object.entries(e.sthana.vargas).map(([v, x]) => (
-          <span key={v} className={`chip ${x.virupas >= 22.5 ? 'chip-good' : x.virupas <= 3.75 ? 'chip-bad' : ''}`} title={`${f1(x.virupas)} virupas`}>
-            {v} {signInfo(x.sign).glyph} {RELATION_LABEL[x.relation]}
-          </span>
-        ))}
-      </div>
-
       <div className="sb-phala">
         <div><small>Ishta Phala</small><b className="mono">{f1(e.ishtaPhala)}</b><span className="muted">capacity for good, of 60</span></div>
         <div><small>Kashta Phala</small><b className="mono">{f1(e.kashtaPhala)}</b><span className="muted">capacity for trouble, of 60</span></div>
       </div>
+    </div>
+  );
+}
+
+/** What the position and time parts of a planet's strength are made of. */
+function PlanetParts({ e }: { e: ShadbalaEntry }) {
+  return (
+    <div className="sb-tables">
+      <table className="planet-table sb-table">
+        <caption>Sthana Bala (position)</caption>
+        <tbody>
+          {STHANA_PARTS.map((p) => (
+            <tr key={p.key} title={p.text}><td>{p.name}<div className="sb-sub">{p.text}</div></td><td className="mono">{f1(e.sthana[p.key])}<small className="muted"> / {p.max}</small></td></tr>
+          ))}
+        </tbody>
+      </table>
+      <table className="planet-table sb-table">
+        <caption>Kala Bala (time)</caption>
+        <tbody>
+          {KALA_PARTS.filter((p) => p.key !== 'yuddha' || e.kala.yuddha !== 0).map((p) => (
+            <tr key={p.key} title={p.text}><td>{p.name}<div className="sb-sub">{p.text}</div></td><td className="mono">{f1(e.kala[p.key])}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <table className="planet-table sb-table">
+        <caption>Dignity in the seven vargas</caption>
+        <tbody>
+          {Object.entries(e.sthana.vargas).map(([v, x]) => (
+            <tr key={v} title={`${f1(x.virupas)} virupas`}>
+              <td>{v}</td>
+              <td><Glyph sign={x.sign} /> {signInfo(x.sign).name}</td>
+              <td><span className={`chip ${x.virupas >= 22.5 ? 'chip-good' : x.virupas <= 3.75 ? 'chip-bad' : ''}`}>{RELATION_LABEL[x.relation]}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -203,7 +214,7 @@ function BhavaChart({ houses }: { houses: BhavaBalaEntry[] }) {
                 <path d={roundedTop(x + 4, y(h.rupas), bw - 8, y(0) - y(h.rupas), 4)} className={`sb-col ${on ? 'is-on' : ''}`} />
                 <text x={x + bw / 2} y={y(h.rupas) - 5} textAnchor="middle" className={`sb-col-val ${on || h.rank <= 3 ? '' : 'faint'}`}>{f1(h.rupas)}</text>
                 <text x={x + bw / 2} y={H - pad.b + 15} textAnchor="middle" className="sb-axis strong">{h.house}</text>
-                <text x={x + bw / 2} y={H - pad.b + 30} textAnchor="middle" className="sb-axis">{signInfo(h.sign).glyph}</text>
+                <g transform={`translate(${x + bw / 2 - 7} ${H - pad.b + 19}) scale(0.14)`} color="var(--accent)"><GlyphPaths sign={h.sign} /></g>
               </g>
             );
           })}

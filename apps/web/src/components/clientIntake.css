@@ -10,13 +10,13 @@
 .client-intake-linkrow { display: flex; gap: 8px; align-items: center; }
 .client-intake-linkrow input, .client-intake textarea {
   flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line-soft);
-  background: rgba(11, 10, 26, .6); color: var(--text); font: inherit; font-size: 13px;
+  background: var(--well); color: var(--text); font: inherit; font-size: 13px;
 }
 .client-intake textarea { resize: vertical; }
 .client-intake .small, .client-intake-incoming .small { font-size: 13px; margin: 0; }
 
 .client-intake-incoming { max-width: 720px; margin: 0 auto 20px; border-color: var(--accent); }
-.client-intake-reply { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(232, 182, 90, .06); border: 1px solid var(--line-soft); }
+.client-intake-reply { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: rgba(236, 192, 108, .06); border: 1px solid var(--line-soft); }
 .client-intake-incoming .client-intake-reply { background: none; border: 0; padding: 0; }
 .client-intake-who { margin: 0; font-size: 17px; }
 .client-intake-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }

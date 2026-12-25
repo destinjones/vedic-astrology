@@ -24,7 +24,6 @@ import { NakshatraWheel, type WheelMode } from './components/NakshatraWheel';
 import { PlanetTable } from './components/PlanetTable';
 import { DashaCard } from './components/DashaCard';
 import { VargaSwitcher } from './components/VargaSwitcher';
-import { signInfo } from './data/constants';
 import { getVarga } from './lib/astro';
 import { ART } from './data/art';
 import { QuickSwitch } from './components/QuickSwitch';
@@ -32,6 +31,8 @@ import { chartCommands, jumpTo } from './lib/chartCommands';
 import { CHAPTERS, loadChapter, onReveal, reveal, storeChapter, type ChapterView } from './lib/chapters';
 import { ChapterNav } from './components/ChapterNav';
 import { Menu } from './components/Menu';
+import { Icon } from './components/Icon';
+import { Medal, Orb } from './components/Orb';
 import { Overview } from './overview/Overview';
 import { Quiz } from './overview/Quiz';
 import { flushSync } from 'react-dom';
@@ -610,6 +611,7 @@ export default function App() {
   const quality = chart && !famous ? birthQuality(chart.input) : null;
   const moon = chart?.planets.find((p) => p.id === 'moon');
   const sun = chart?.planets.find((p) => p.id === 'sun');
+  const retro = chart?.planets.filter((p) => p.retrograde && p.id !== 'rahu' && p.id !== 'ketu') ?? [];
 
   return (
     <div className={`app ${presenting ? 'is-presenting' : ''}`}>
@@ -625,7 +627,7 @@ export default function App() {
       <div className="starfield" aria-hidden />
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
+          <span className="brand-mark" aria-hidden />
           <div>
             <h1>{t('app.title')}</h1>
             <p>{t('app.tagline')}</p>
@@ -635,22 +637,7 @@ export default function App() {
           <QuickSwitch commands={session ? [] : commands} />
           <LanguageSwitcher />
           <DisplaySettings />
-          {chart && (
-            <>
-              <ChartActions input={chart.input} profiles={profiles} onSave={saveCurrent} onShowSaved={showSaved} famousId={famous?.id} onExport={() => setExportTab('card')} />
-              {!editing && <button className="btn-ghost" onClick={() => setEditing(true)}>{t('app.editBirth')}</button>}
-              <Menu label="Download" stay>
-                <ReportActions chart={chart} />
-              </Menu>
-              <Menu label="Present">
-                <button className="btn-ghost" onClick={startPresent} title="Full screen walkthrough for a client, a screen share or a recording">▶ Present</button>
-                <button className="btn-ghost" onClick={() => setSession(true)} title="A clean screen to share on a video call: the chart and your talking points, never your private notes">◉ Session</button>
-                <button className="btn-ghost" aria-pressed={dashboard} onClick={() => { setDashboard((d) => !d); window.scrollTo({ top: 0 }); }} title="D1, D9, D10 and the dasha on one screen, arranged your way">▦ Dashboard</button>
-                {speechSupported() && <button className="btn-ghost" aria-pressed={narrating} onClick={() => setNarrating((x) => !x)} title="Read the chart aloud, moving through it as it goes">🔊 Listen</button>}
-              </Menu>
-            </>
-          )}
-          <Menu label="Explore">
+          <Menu label="Explore" icon="compass">
             <a className="btn-ghost" href={`${import.meta.env.BASE_URL}match/`}>Compatibility</a>
             <a className="btn-ghost" href={familyHref()}>Family charts</a>
             <a className="btn-ghost" href={`${import.meta.env.BASE_URL}compare/${chart ? compareHash([chart.input]) : ''}`}>Compare charts</a>
@@ -658,22 +645,40 @@ export default function App() {
             <a className="btn-ghost" href={`${import.meta.env.BASE_URL}tools/`}>KP · Prashna · Muhurta</a>
             <a className="btn-ghost" href={`${import.meta.env.BASE_URL}study/`}>Study</a>
           </Menu>
-          <Menu label="For astrologers">
+          <Menu label="For astrologers" icon="people">
             <button className="btn-ghost" aria-expanded={showClients} onClick={() => setShowClients((x) => !x)} title="Your clients, their readings and follow-ups, and dasha and transit alerts coming up">Clients</button>
             <button className="btn-ghost" aria-expanded={showPractice} onClick={() => (showPractice ? setShowPractice(false) : openPractice())} title="Prediction track record, invoices and packages">Practice</button>
           </Menu>
         </div>
       </header>
 
-      <TabBar
-        tabs={ws.tabs}
-        activeId={ws.activeId}
-        busy={busy}
-        onSelect={switchTab}
-        onNew={() => newTab()}
-        onClose={closeTab}
-        onRename={(id, label) => patchTab(id, { label, named: true })}
-      />
+      {/* the open charts, and what can be done with the one on show */}
+      <div className="tab-row">
+        <TabBar
+          tabs={ws.tabs}
+          activeId={ws.activeId}
+          busy={busy}
+          onSelect={switchTab}
+          onNew={() => newTab()}
+          onClose={closeTab}
+          onRename={(id, label) => patchTab(id, { label, named: true })}
+        />
+        {chart && (
+          <div className="tab-tools">
+            <ChartActions input={chart.input} profiles={profiles} onSave={saveCurrent} onShowSaved={showSaved} famousId={famous?.id} onExport={() => setExportTab('card')} />
+            {!editing && <button className="btn-ghost" onClick={() => setEditing(true)}><Icon name="edit" /> {t('app.editBirth')}</button>}
+            <Menu label="Download" icon="download" stay>
+              <ReportActions chart={chart} />
+            </Menu>
+            <Menu label="Present" icon="screen">
+              <button className="btn-ghost" onClick={startPresent} title="Full screen walkthrough for a client, a screen share or a recording"><Icon name="screen" /> Present</button>
+              <button className="btn-ghost" onClick={() => setSession(true)} title="A clean screen to share on a video call: the chart and your talking points, never your private notes"><Icon name="talk" /> Session</button>
+              <button className="btn-ghost" aria-pressed={dashboard} onClick={() => { setDashboard((d) => !d); window.scrollTo({ top: 0 }); }} title="D1, D9, D10 and the dasha on one screen, arranged your way"><Icon name="grid" /> Dashboard</button>
+              {speechSupported() && <button className="btn-ghost" aria-pressed={narrating} onClick={() => setNarrating((x) => !x)} title="Read the chart aloud, moving through it as it goes"><Icon name="sound" /> Listen</button>}
+            </Menu>
+          </div>
+        )}
+      </div>
 
       {chart?.meta.source === 'mock' && (
         <div className="preview-banner" role="status">
@@ -765,24 +770,28 @@ export default function App() {
         <main className="explorer">
           <section className="summary-strip">
             <div className="summary-item">
+              <Medal sign={chart.ascendant.sign} />
               <small>{t('summary.lagna')}</small>
-              <b>{signInfo(chart.ascendant.sign).glyph} {v.signs[chart.ascendant.sign - 1]}</b>
+              <b>{v.signs[chart.ascendant.sign - 1]}</b>
             </div>
             <div className="summary-item">
+              <Medal sign={moon!.sign} />
               <small>{t('summary.moonSign')}</small>
-              <b>{signInfo(moon!.sign).glyph} {v.signs[moon!.sign - 1]}</b>
+              <b>{v.signs[moon!.sign - 1]}</b>
             </div>
             <div className="summary-item">
+              <Medal star={moon!.nakshatra} />
               <small>{t('summary.janmaNakshatra')}</small>
               <b>{v.nakshatras[moon!.nakshatra - 1]} {moon!.pada}</b>
             </div>
             <div className="summary-item">
+              <Medal sign={sun!.sign} />
               <small>{t('summary.sunSign')}</small>
-              <b>{signInfo(sun!.sign).glyph} {v.signs[sun!.sign - 1]}</b>
+              <b>{v.signs[sun!.sign - 1]}</b>
             </div>
             <div className="summary-item">
               <small>{t('summary.retrograde')}</small>
-              <b>{chart.planets.filter((p) => p.retrograde && p.id !== 'rahu' && p.id !== 'ketu').map((p) => v.planets[p.id].short).join(', ') || t('summary.none')}</b>
+              <b>{retro.length ? retro.map((p) => <span key={p.id} className="with-orb"><Orb id={p.id} /> {v.planets[p.id].short}</span>) : t('summary.none')}</b>
             </div>
             <div className="summary-item muted-item">
               <small>{chart.input.name || t('summary.birth')}</small>
@@ -852,8 +861,8 @@ export default function App() {
                   <button role="radio" aria-checked={style === 'south'} className={style === 'south' ? 'is-active' : ''} onClick={() => setStyle('south')}>{t('chart.south')}</button>
                 </div>
                 <div className="chart-tools">
-                  <button className="btn-ghost sm" aria-pressed={annotating} onClick={() => setAnnotating((x) => !x)} title="Pin notes to houses and planets">✎ Notes{notes.length ? ` (${notes.length})` : ''}</button>
-                  <button className="btn-ghost sm" onClick={() => setExportTab('image')} title="PNG or SVG of this chart, a share card, embed code or stickers">⤓ Export</button>
+                  <button className="btn-ghost sm" aria-pressed={annotating} onClick={() => setAnnotating((x) => !x)} title="Pin notes to houses and planets"><Icon name="pin" /> Notes{notes.length ? ` (${notes.length})` : ''}</button>
+                  <button className="btn-ghost sm" onClick={() => setExportTab('image')} title="PNG or SVG of this chart, a share card, embed code or stickers"><Icon name="export" /> Export</button>
                 </div>
               </div>
               <VargaSwitcher value={vargaId} onChange={setVargaId} />

@@ -163,7 +163,7 @@ export default function FamilyApp() {
       <div className="starfield" aria-hidden />
       <header className="topbar">
         <a className="brand" href={BASE}>
-          <span className="brand-mark">✦</span>
+          <span className="brand-mark" aria-hidden />
           <div>
             <p className="brand-title">Jyotisha Explorer</p>
             <p>Family charts, read together</p>

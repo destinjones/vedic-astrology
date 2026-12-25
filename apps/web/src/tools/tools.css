@@ -1,6 +1,6 @@
 /* KP, Prashna and Muhurta tools page */
 .tools-tabs { display: flex; gap: 6px; margin: 0 0 6px; flex-wrap: wrap; }
-.tools-tabs button { background: rgba(23, 20, 47, .7); border: 1px solid var(--line-soft); border-radius: 999px; padding: 8px 18px; font-weight: 600; color: var(--muted); }
+.tools-tabs button { background: rgba(24, 19, 58, .7); border: 1px solid var(--line-soft); border-radius: 999px; padding: 8px 18px; font-weight: 600; color: var(--muted); }
 .tools-tabs button.is-active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .tools-blurb { margin: 0 0 16px; }
 .tools-loading { text-align: center; padding: 40px; }
@@ -9,7 +9,7 @@
 .tools-form { grid-row: span 3; }
 .tools-form h3, .card h3 { margin: 0 0 12px; font: 600 22px var(--serif); color: var(--accent); }
 .card h4 { margin: 16px 0 8px; font: 600 17px var(--serif); color: var(--text); }
-.field textarea { background: rgba(11, 10, 26, .6); border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px; color: var(--text); font: inherit; resize: vertical; }
+.field textarea { background: var(--well); border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px; color: var(--text); font: inherit; resize: vertical; }
 .field textarea:focus { outline: none; border-color: var(--accent); }
 .field.check { display: flex; align-items: center; gap: 10px; }
 .field.check > span { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
@@ -26,10 +26,9 @@
 .kp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .kp-table th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .kp-table td { padding: 6px 8px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
-.kp-table tr.is-hl td { background: rgba(232, 182, 90, .1); }
+.kp-table tr.is-hl td { background: rgba(236, 192, 108, .1); }
 .kp-table td.kp-sub { font-weight: 600; }
-.kp-planet { display: inline-flex; align-items: center; gap: 4px; color: var(--c); }
-.kp-glyph { font-size: 15px; width: 16px; text-align: center; }
+.kp-planet { display: inline-flex; align-items: center; gap: 7px; }
 .kp-retro { color: var(--mid); font-weight: 600; }
 .kp-houses { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .kp-houses > span { min-width: 22px; text-align: center; padding: 0 5px; border-radius: 6px; background: rgba(255, 255, 255, .05); }
@@ -37,14 +36,14 @@
 .h-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent) !important; }
 .kp-plist { display: inline-flex; gap: 10px; flex-wrap: wrap; }
 .kp-rp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.kp-rp-item { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(11, 10, 26, .45); border: 1px solid var(--line-soft); }
+.kp-rp-item { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--well); border: 1px solid var(--line-soft); }
 .kp-rp-item small { font-size: 11px; }
 
 .kp-wheel-card { text-align: center; }
 .kp-wheel { width: 100%; max-width: 400px; display: block; margin: 0 auto; }
 .kp-wheel-ring { fill: none; stroke: var(--line); }
-.kp-wheel-house { fill: rgba(11, 10, 26, .45); stroke: none; }
-.kp-wheel-house.is-hl { fill: rgba(232, 182, 90, .2); }
+.kp-wheel-house { fill: rgba(8, 6, 26, .45); stroke: none; }
+.kp-wheel-house.is-hl { fill: rgba(236, 192, 108, .2); }
 .kp-wheel-cusp { stroke: var(--line); stroke-width: 1; }
 .kp-wheel-angle { stroke: var(--accent); stroke-width: 1.6; }
 .kp-wheel-num { fill: var(--muted); font-size: 11px; }
@@ -66,7 +65,7 @@
 .meter-scale { display: flex; justify-content: space-between; font-size: 11px; }
 
 .factor-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.factor { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; border-left: 3px solid var(--line-soft); background: rgba(11, 10, 26, .45); font-size: 14px; }
+.factor { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; border-left: 3px solid var(--line-soft); background: var(--well); font-size: 14px; }
 .factor > span { color: var(--muted); }
 .f-positive { border-left-color: var(--good); }
 .f-negative { border-left-color: var(--bad); }
@@ -74,7 +73,7 @@
 .f-block > b::after { content: ' · rejects this time'; color: var(--bad); font-size: 12px; font-weight: 500; }
 
 .mw-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.mw { border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(11, 10, 26, .45); overflow: hidden; }
+.mw { border: 1px solid var(--line-soft); border-radius: 12px; background: var(--well); overflow: hidden; }
 .mw > .factor-list { padding: 0 12px 12px; }
 .mw-head { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 12px; background: none; border: 0; text-align: left; }
 .mw-score { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--c); border: 2px solid var(--c); }
@@ -85,11 +84,11 @@
 .mw-avoid { opacity: .75; }
 
 .mday-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
-.mday { display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--line-soft); border-bottom: 4px solid var(--c); background: rgba(11, 10, 26, .5); }
+.mday { display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--line-soft); border-bottom: 4px solid var(--c); background: var(--well); }
 .mday small { color: var(--muted); font-size: 11px; }
 .mday b { font-size: 17px; }
 .mday-score { font-size: 11px; color: var(--c); }
-.mday.is-active { border-color: var(--accent); background: rgba(232, 182, 90, .1); }
+.mday.is-active { border-color: var(--accent); background: rgba(236, 192, 108, .1); }
 .mday-detail { margin-top: 16px; }
 .mday-detail h4 { margin: 0; }
 .mday-bar { display: flex; height: 22px; border-radius: 8px; overflow: hidden; margin: 12px 0; border: 1px solid var(--line-soft); }
@@ -125,7 +124,7 @@
 .cal-card .card-head { justify-content: space-between; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-wd { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-align: center; padding-bottom: 4px; }
-.cal-day { display: grid; gap: 1px; align-content: start; text-align: left; min-height: 82px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 8px; background: rgba(11,10,26,.45); color: inherit; font: inherit; cursor: pointer; }
+.cal-day { display: grid; gap: 1px; align-content: start; text-align: left; min-height: 82px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--well); color: inherit; font: inherit; cursor: pointer; }
 .cal-day.krishna { background: rgba(6,5,16,.6); }
 .cal-day.is-active { border-color: var(--accent); }
 .cal-day.is-today .cal-num { color: var(--accent); }
@@ -136,7 +135,7 @@
 .flag { font-style: normal; font-size: 10px; line-height: 15px; min-width: 15px; text-align: center; border-radius: 4px; padding: 0 3px; background: rgba(255,255,255,.08); }
 .flag-bhadra, .flag-c8, .flag-tara { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
 .flag-panchaka { background: color-mix(in srgb, var(--mid) 18%, transparent); color: var(--mid); }
-.flag-moon { background: rgba(232,182,90,.18); color: var(--accent); }
+.flag-moon { background: rgba(236, 192, 108,.18); color: var(--accent); }
 .cal-key { margin: 8px 0 0; }
 .cal-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
 .cal-detail h4 { margin: 0 0 8px; }
@@ -147,7 +146,7 @@
 .hora-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; font-size: 13px; }
 .hora-list li { display: flex; gap: 8px; padding: 2px 4px; border-radius: 4px; }
 .hora-list li.night { opacity: .75; }
-.hora-list li.is-now { background: rgba(232,182,90,.15); opacity: 1; }
+.hora-list li.is-now { background: rgba(236, 192, 108,.15); opacity: 1; }
 @media (max-width: 640px) {
   .cal-day { min-height: 64px; padding: 4px; }
   .cal-nak { display: none; }
@@ -156,14 +155,14 @@
 /* sarvatobhadra */
 .sbc-card { overflow-x: auto; }
 .sbc-grid { display: grid; grid-template-columns: repeat(9, minmax(52px, 1fr)); gap: 2px; min-width: 470px; }
-.sbc-cell { position: relative; aspect-ratio: 1; display: grid; align-content: center; justify-items: center; text-align: center; padding: 2px; border-radius: 4px; background: rgba(11,10,26,.5); border: 1px solid var(--line-soft); font-size: 11px; line-height: 1.15; }
-.sbc-cell.k-nakshatra { background: rgba(23,20,47,.8); }
+.sbc-cell { position: relative; aspect-ratio: 1; display: grid; align-content: center; justify-items: center; text-align: center; padding: 2px; border-radius: 4px; background: var(--well); border: 1px solid var(--line-soft); font-size: 11px; line-height: 1.15; }
+.sbc-cell.k-nakshatra { background: rgba(24, 19, 58,.8); }
 .sbc-cell.k-sign { background: rgba(40,30,70,.6); }
 .sbc-cell.k-tithi { background: rgba(60,45,20,.45); }
 .sbc-cell.k-letter .sbc-label, .sbc-cell.k-vowel .sbc-label { font-size: 15px; }
 .sbc-cell.k-vowel { color: var(--muted); }
-.sbc-cell.vedha-other { background: rgba(232,182,90,.14); }
-.sbc-cell.vedha-primary { background: rgba(232,182,90,.34); }
+.sbc-cell.vedha-other { background: rgba(236, 192, 108,.14); }
+.sbc-cell.vedha-primary { background: rgba(236, 192, 108,.34); }
 .sbc-cell.is-natal { outline: 2px solid var(--accent-2, #9b8cff); outline-offset: -2px; }
 .sbc-wd { font-size: 9px; color: var(--muted); }
 .sbc-pl { display: flex; gap: 2px; font-size: 14px; flex-wrap: wrap; justify-content: center; }
@@ -179,6 +178,6 @@
   .cal-tithi-short { display: block; }
   .cal-grid { gap: 3px; }
 }
-.sbc-grid .sbc-cell.vedha-other { background: rgba(232,182,90,.26); border-color: rgba(232,182,90,.55); }
-.sbc-grid .sbc-cell.vedha-primary { background: rgba(232,182,90,.5); border-color: rgba(246,212,143,.95); color: #fff; }
+.sbc-grid .sbc-cell.vedha-other { background: rgba(236, 192, 108,.26); border-color: rgba(236, 192, 108,.55); }
+.sbc-grid .sbc-cell.vedha-primary { background: rgba(236, 192, 108,.5); border-color: rgba(246,212,143,.95); color: #fff; }
 .sbc-cell.k-nakshatra .sbc-label { font-size: 10.5px; word-break: break-word; }

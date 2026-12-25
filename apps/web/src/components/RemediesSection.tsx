@@ -3,6 +3,7 @@ import type { Chart as EngineChart } from '@vedic/engine';
 import { remedies, SOURCES, type Citation, type GrahaRemedy, type RemedyKind, type SourceId } from '@vedic/remedies';
 import { PLANET_BY_ID, signInfo } from '../data/constants';
 import './remedies.css';
+import { Orb } from './Orb';
 
 const KIND_LABEL: Record<RemedyKind, string> = {
   mantra: 'Mantra', charity: 'Charity', fast: 'Fast', practice: 'Daily practice', yantra: 'Yantra', gem: 'Gemstone',
@@ -128,7 +129,7 @@ function GrahaCard({ g }: { g: GrahaRemedy }) {
   return (
     <article className={`rm-graha sev-${g.severity}`} aria-label={`${p.name} remedies`}>
       <header>
-        <span className="rm-glyph" style={{ color: p.color }} aria-hidden>{p.glyph}</span>
+        <Orb id={p.id} size={56} />
         <div>
           <h5>{p.name} <span className="muted">{s.sanskrit}</span></h5>
           <div className="rm-chips">

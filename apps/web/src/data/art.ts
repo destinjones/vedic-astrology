@@ -44,6 +44,8 @@ export const sceneArt = (name: SceneName) => cosmos(manifest.scenes[name].path);
 
 export const ART = {
   wheelTop: cosmos(manifest.wheel.top.path),
+  /** The same plate at the size a screen shows it. */
+  wheelDisc: cosmos(manifest.wheel.disc.path),
   wheelHero: cosmos(manifest.wheel.hero.path),
   wheelModel: cosmos(manifest.wheel.model.path),
   heroDesktop: cosmos(manifest.backgrounds.heroDesktop.path),
@@ -54,5 +56,7 @@ export const ART = {
   cover: cosmos(manifest.pages.cover.path),
   paper: cosmos(manifest.pages.paper.path),
   plate: cosmos(manifest.pages.plate.path),
+  /** A plum nebula with room for words on it. */
+  nebula: cosmos(manifest.pages.cover.path),
   radii: manifest.conventions.wheelRadii,
 };

@@ -44,7 +44,7 @@ export default function ToolsApp() {
       <div className="starfield" aria-hidden />
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
+          <span className="brand-mark" aria-hidden />
           <div>
             <h1>Jyotisha Explorer</h1>
             <p>KP, Prashna, Muhurta, event charts and the panchanga</p>

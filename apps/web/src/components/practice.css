@@ -4,7 +4,7 @@
 .practice-col h4 { margin: 0 0 4px; font: 600 18px var(--serif); }
 .practice-col p { margin: 4px 0 10px; }
 .practice-card input:not([type=checkbox]), .practice-card select, .practice-view input:not([type=checkbox]), .practice-view select, .log-about select {
-  padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line-soft); background: rgba(11, 10, 26, 0.6); color: var(--text); font: inherit; font-size: 13.5px; min-width: 0;
+  padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line-soft); background: var(--well); color: var(--text); font: inherit; font-size: 13.5px; min-width: 0;
 }
 .practice-card input:focus, .practice-card select:focus, .practice-view input:focus, .practice-view select:focus { outline: none; border-color: var(--accent); }
 .log-about:has(+ .log-about) { margin-right: 0; }

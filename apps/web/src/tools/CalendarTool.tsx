@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { panchangaMonth, type Engine, type GrahaId, type PanchangaDay, type PanchangaDayNatal, type TimeSpan } from '@vedic/engine';
 import { PLANET_BY_ID } from '../data/constants';
 import { PlaceField, fmtLocal, loadPlace, loadSavedBirth, localParts, savePlace, type Place } from './shared';
+import { Orb } from '../components/Orb';
 
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const LIMB_LABEL = { tithi: 'Tithi', nakshatra: 'Nakshatra', yoga: 'Yoga', karana: 'Karana', rashi: 'Moon enters' } as const;
@@ -169,7 +170,7 @@ function DayDetail({ d, tz }: { d: PanchangaDay; tz: string }) {
                 return (
                   <li key={i} className={`${h.day ? 'day' : 'night'} ${on ? 'is-now' : ''}`}>
                     <span className="mono">{t(h.start, tz)}</span>
-                    <span style={{ color: info.color }}>{info.glyph} {info.name}</span>
+                    <span><Orb id={h.lord as GrahaId} size={20} /> {info.name}</span>
                   </li>
                 );
               })}

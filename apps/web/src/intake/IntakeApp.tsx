@@ -43,7 +43,7 @@ export default function IntakeApp() {
       <div className="starfield" aria-hidden />
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
+          <span className="brand-mark" aria-hidden />
           <div>
             <p className="brand-title">Jyotisha Explorer</p>
             <p>Birth details for your reading</p>

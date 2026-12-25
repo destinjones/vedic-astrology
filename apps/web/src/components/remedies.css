@@ -9,7 +9,7 @@
 .rm-cite a + a::before { content: ','; color: var(--muted); }
 .rm-cite a:hover { text-decoration: underline; }
 .rm-ishta { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: 8px 24px; margin-top: 14px; padding: 14px 16px; border-radius: 12px;
-  border: 1px solid var(--line); background: linear-gradient(135deg, rgba(180, 140, 255, .1), rgba(232, 182, 90, .06)); }
+  border: 1px solid var(--line); background: linear-gradient(135deg, rgba(185, 157, 255, .1), rgba(236, 192, 108, .06)); }
 @media (max-width: 760px) { .rm-ishta { grid-template-columns: 1fr; } }
 .rm-ishta small { text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
 .rm-ishta h4 { margin: 2px 0 4px; font: 600 24px var(--serif); color: var(--accent); }
@@ -23,7 +23,6 @@
 .rm-graha.sev-moderate, .rm-graha.sev-strong { border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
 .rm-graha.sev-mild { border-color: color-mix(in srgb, var(--mid) 30%, transparent); }
 .rm-graha header { display: flex; gap: 10px; align-items: flex-start; }
-.rm-glyph { font-size: 26px; line-height: 1; width: 30px; text-align: center; }
 .rm-graha h5 { margin: 0 0 4px; font: 600 18px var(--serif); }
 .rm-graha h5 .muted { font: 400 13px var(--sans); }
 .rm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -34,7 +33,7 @@
 .rm-do { margin: 8px 0 0; }
 .rm-do > div { padding: 8px 0; border-top: 1px solid var(--line-soft); }
 .rm-do dt { font-weight: 600; font-size: 13px; color: var(--accent); display: flex; align-items: center; gap: 6px; }
-.rm-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; background: var(--accent); color: #1a1206; }
+.rm-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; background: var(--accent); color: var(--ink); }
 .rm-do dd { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
 .rm-do dd p { margin: 3px 0; }
 .rm-say { font-weight: 600; color: var(--text); }
@@ -48,5 +47,5 @@
 .rm-method summary { cursor: pointer; color: var(--accent); }
 .rm-sources { margin: 14px 0 0; padding-left: 22px; font-size: 12.5px; line-height: 1.5; }
 .rm-sources li { margin: 4px 0; }
-.rm-sources li:target { background: rgba(180, 140, 255, .14); border-radius: 4px; }
+.rm-sources li:target { background: rgba(185, 157, 255, .14); border-radius: 4px; }
 .rm-caveat { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line-soft); font-size: 12px; color: var(--muted); }

@@ -217,7 +217,7 @@ export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, o
   const isD1 = varga.id === 'D1';
   const tab = focusable ? 0 : -1;
   const s = spots.scale;
-  const r = 13.6 * s;
+  const r = 13.2 * s;
   const own = ids.map((id) => ({ id, over: false }));
   const guests = overlay ? extra.map((id) => ({ id, over: true })) : [];
   return (
@@ -245,18 +245,18 @@ export function PlanetMarks({ ids, extra = [], spots, chart, varga, selection, o
             onClick={(e) => { e.stopPropagation(); open(); }}>
             <title>{`${name}${retro ? t('chart.retrogradeSuffix') : ''}${combust ? t('chart.combustSuffix') : ''}`}</title>
             <rect x={-17.6 * s} y={-19.4 * s} width={35.2 * s} height={38.8 * s} fill="transparent" />
-            <g className="chart-orb" transform={`translate(0 ${-6.2 * s})`}>
+            <g className="chart-orb" transform={`translate(0 ${-6.6 * s})`}>
               <g>
-                <circle r={r + 1.2} />
+                <circle r={r + 1.1} />
                 <image href={grahaArt(id).orb} x={-r} y={-r} width={2 * r} height={2 * r} />
               </g>
             </g>
-            <text y={17.4 * s} textAnchor="middle" className="chart-abbr" style={{ fontSize: `${Math.max(10, 11.8 * s)}px` }}>
+            <text y={17.2 * s} textAnchor="middle" className="chart-abbr" style={{ fontSize: `${Math.max(10, 11.8 * s)}px` }}>
               {v.planets[id].short}
               {(isD1 || over) && <tspan className="chart-deg" style={{ fontSize: `${Math.max(7.6, 9.2 * s)}px` }} dx={1.6}>{Math.floor(pos.degreeInSign)}°</tspan>}
             </text>
-            {retro && <Flag x={r * 0.9} y={-6.2 * s - r * 0.74} text={t('chart.retroFlag')} />}
-            {combust && <Flag x={-r * 0.9} y={-6.2 * s - r * 0.74} text={t('chart.combustFlag')} hot />}
+            {retro && <Flag x={r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.retroFlag')} />}
+            {combust && <Flag x={-r * 0.9} y={-6.6 * s - r * 0.74} text={t('chart.combustFlag')} hot />}
           </g>
         );
       })}

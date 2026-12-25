@@ -6,14 +6,17 @@ import { ReadingBlock } from './ReadingBlock';
 import { useI18n } from '../i18n';
 import './yogaLevels.css';
 import { Glossed } from './Gloss';
+import type { PlanetId } from '../types/chart';
+import { CardScene, Orb } from './Orb';
 
 const BEGINNER_KEY = 'vedic.beginner';
 const loadBeginner = () => { try { return localStorage.getItem(BEGINNER_KEY) === '1'; } catch { return false; } };
 
-function Level({ f }: { f: Finding }) {
+function Level({ f, planets = [] }: { f: Finding; planets?: PlanetId[] }) {
   const r = rarityOf(f.kind, f.id);
   return (
     <p className="yd-meta">
+      {planets.length > 0 && planets.length < 6 && <span className="yd-orbs">{planets.map((id) => <Orb key={id} id={id} size={30} />)}</span>}
       <span className={`yd-level l${f.level}`} title={LEVEL_HINT[f.level]}>{LEVEL_LABEL[f.level]}</span>
       {r && <span className="yd-rarity" title={`Counted in ${r.of.toLocaleString()} random charts`}>{r.band}, {r.label}</span>}
     </p>
@@ -37,6 +40,7 @@ export function YogaDoshaCard({ report }: { report: ChartInterpretation }) {
   };
   return (
     <section className="card" id="yogas">
+      <CardScene name="yoga" wide />
       <div className="card-head">
         <h3>{t('yd.title')}</h3>
         <span className="muted">{t('yd.count', { yogas: tp('yd.yogaCount', report.yogas.length), doshas: tp('yd.doshaCount', presentDoshas) })}</span>
@@ -55,7 +59,7 @@ export function YogaDoshaCard({ report }: { report: ChartInterpretation }) {
           const y = report.yogas.find((x) => `yoga:${x.id}:${x.reason}` === f.key)!;
           return (
             <div key={f.key}>
-              <Level f={f} />
+              <Level f={f} planets={y.involved} />
               <ReadingBlock reading={{ ...y.reading, title: `${y.name} (${v.strength[y.strength]})` }} />
               <p className="yd-reason"><Glossed text={y.reason} /></p>
             </div>

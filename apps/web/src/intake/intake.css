@@ -12,16 +12,16 @@
 .intake-hero p { max-width: 58ch; margin: 0 auto; }
 .intake-note {
   margin: 0 auto 14px; max-width: 56ch; padding: 12px 16px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
-  background: rgba(232, 182, 90, .07); text-align: left; white-space: pre-line; font-size: 15.5px;
+  background: rgba(236, 192, 108, .07); text-align: left; white-space: pre-line; font-size: 15.5px;
 }
 .intake-card { display: grid; gap: 12px; }
 .intake-card .card-head { margin-bottom: 0; }
 .intake-card > .field > span { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
 .intake-card textarea {
   width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line-soft);
-  background: rgba(11, 10, 26, .6); color: var(--text); font: inherit; resize: vertical; outline: none;
+  background: var(--well); color: var(--text); font: inherit; resize: vertical; outline: none;
 }
-.intake-card textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232, 182, 90, .18); }
+.intake-card textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(236, 192, 108, .18); }
 .intake-tip { margin: 0; }
 .intake-card p { margin: 0; }
 .coords-more summary { cursor: pointer; color: var(--muted); font-size: 13px; }

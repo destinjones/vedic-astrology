@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { chartStory, controlBirth } from '@vedic/personal';
 import type { ChartInterpretation } from '@vedic/interpretations';
-import type { Chart } from '../types/chart';
+import type { Chart, PlanetId } from '../types/chart';
 import type { Selection } from '../types/ui';
+import { grahaArt, sceneArt, type SceneName } from '../data/art';
 import { compareHash } from '../compare/sources';
+
+/** The painting beside each chapter. A chapter about a planet shows that planet. */
+const PICTURE: Record<string, SceneName> = { rising: 'dawn', mind: 'moonrise', gifts: 'yoga', 'light-shade': 'lotus', end: 'trails' };
+const picture = (id: string, focus?: string) => (PICTURE[id] ? sceneArt(PICTURE[id]) : grahaArt((focus ?? 'sun') as PlanetId).banner);
 
 /** Each chapter fades up as it scrolls into view. */
 function Reveal({ children }: { children: React.ReactNode }) {
@@ -57,11 +62,14 @@ export default function ChartStory({ chart, report, onSelect }: { chart: Chart; 
     <div className="story">
       {visible.map((c) => (
         <Reveal key={c.id}>
-          <small className="story-kicker">{c.kicker}</small>
-          <h4>{c.title}</h4>
-          {c.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
-          {c.points && <p className="story-points">Its gifts: {c.points.join(', ')}.</p>}
-          {c.focus && <button className="link-btn" onClick={() => show(c.focus!)}>Show it in the chart</button>}
+          <img className="story-art" src={picture(c.id, c.focus)} alt="" loading="lazy" decoding="async" />
+          <div>
+            <small className="kicker">{c.kicker}</small>
+            <h4>{c.title}</h4>
+            {c.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+            {c.points && <p className="story-points">Its gifts: {c.points.join(', ')}.</p>}
+            {c.focus && <button className="link-btn" onClick={() => show(c.focus!)}>Show it in the chart</button>}
+          </div>
         </Reveal>
       ))}
       {!open

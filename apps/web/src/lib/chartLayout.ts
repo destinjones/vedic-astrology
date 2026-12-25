@@ -5,7 +5,7 @@
 export type Pt = [number, number];
 
 /** The room one planet takes: its picture with its short name and degree under it. */
-export const ITEM = { w: 0.088, h: 0.097, gap: 0.005 };
+export const ITEM = { w: 0.088, h: 0.1, gap: 0.005 };
 
 /** A place for each planet in a house, and how much smaller than usual they are drawn when it is full. */
 export interface Spots { at: Pt[]; scale: number }
@@ -128,4 +128,21 @@ export function pinSpots(style: 'north' | 'south', house: number, ascSign: numbe
     const out = house === 1 ? 0.142 : 0.18;
     return mid[0] === 0.5 ? [0.5 + side, mid[1] + Math.sign(mid[1] - 0.5) * out] : [mid[0] + Math.sign(mid[0] - 0.5) * out, 0.5 + side];
   });
+}
+
+/** Longitudes nudged apart until every planet has room on the track, each as near its true place as it can be. */
+export function spread(lons: number[], apart: number): number[] {
+  const at = lons.map((lon, i) => ({ i, lon, pos: lon })).sort((a, b) => a.lon - b.lon);
+  const n = at.length;
+  for (let pass = 0; pass < 200; pass++) {
+    let moved = false;
+    for (let k = 0; k < n && n > 1; k++) {
+      const a = at[k];
+      const b = at[(k + 1) % n];
+      const gap = b.pos + (k === n - 1 ? 360 : 0) - a.pos;
+      if (gap < apart - 0.01) { const push = (apart - gap) / 2; a.pos -= push; b.pos += push; moved = true; }
+    }
+    if (!moved) break;
+  }
+  return at.sort((a, b) => a.i - b.i).map((p) => p.pos);
 }

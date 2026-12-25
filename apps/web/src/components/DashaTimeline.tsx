@@ -3,6 +3,7 @@ import { DASHA_ORDER, DASHA_YEARS, DASHA_TOTAL_YEARS } from '@vedic/engine';
 import type { DashaPeriod, DashaSystemId } from '../types/chart';
 import { PLANET_BY_ID, signInfo } from '../data/constants';
 import { useI18n, type I18n } from '../i18n';
+import { Orb } from './Orb';
 
 interface Props { dasha: DashaPeriod[]; system?: DashaSystemId }
 
@@ -12,12 +13,12 @@ function look(d: DashaPeriod, system: DashaSystemId, v: I18n['v']) {
   const name = v.planets[d.lord].name;
   if (system === 'kalachakra' && d.sign) {
     const s = signInfo(d.sign);
-    return { abbr: s.short, glyph: s.glyph, title: `${s.name} (${name})`, color: p.color };
+    return { abbr: s.short, title: `${s.name} (${name})`, color: p.color };
   }
   if (system === 'yogini' && d.name) {
-    return { abbr: d.name.slice(0, 3), glyph: p.glyph, title: `${d.name} (${name})`, color: p.color };
+    return { abbr: d.name.slice(0, 3), title: `${d.name} (${name})`, color: p.color };
   }
-  return { abbr: v.planets[d.lord].short, glyph: p.glyph, title: name, color: p.color };
+  return { abbr: v.planets[d.lord].short, title: name, color: p.color };
 }
 
 const LEVELS = ['Mahadasha', 'Antardasha', 'Pratyantardasha', 'Sookshma', 'Prana'];
@@ -82,6 +83,7 @@ export function DashaTimeline({ dasha, system = 'vimshottari' }: Props) {
               style={{ width: `${w}%`, '--c': l.color } as React.CSSProperties}
               onClick={() => { setOpen(i); setTrail([]); }} title={`${label(l.title)} · ${fmt(d.start)} – ${fmt(d.end)}`}
               aria-label={`${l.abbr}: ${label(l.title)}, ${fmt(d.start)} – ${fmt(d.end)}`}>
+              {w > 3.4 && <Orb id={d.lord} size={30} />}
               <span>{l.abbr}</span>
             </button>
           );
@@ -90,7 +92,7 @@ export function DashaTimeline({ dasha, system = 'vimshottari' }: Props) {
       </div>
       <div className="dasha-detail">
         <h4>
-          <span style={{ color: a.color }}>{a.glyph}</span>{' '}
+          <Orb id={active.lord} size={44} />
           {label(a.title)} <span className="muted">{fmt(active.start)} – {fmt(active.end)}</span>
         </h4>
         {[active, ...trail].map((parent, depth) => {
@@ -109,6 +111,7 @@ export function DashaTimeline({ dasha, system = 'vimshottari' }: Props) {
                   const canOpen = level < 5 && (deep || !!s.sub?.length);
                   const inner = (
                     <>
+                      <Orb id={s.lord} size={30} />
                       <b>{pathAbbr}–{l.abbr}</b>
                       <small>{fine(s.start, level)} → {fine(s.end, level)}</small>
                     </>

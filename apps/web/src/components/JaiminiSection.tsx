@@ -4,6 +4,7 @@ import { charaDashaAt, charaDashaReading, jaimini, type CharaDashaPeriod, type K
 import { PLANET_BY_ID, signInfo } from '../data/constants';
 import { ReadingBlock } from './ReadingBlock';
 import './jaimini.css';
+import { Medal, Orb } from './Orb';
 
 const SCHEME_KEY = 'vedic.karakaScheme';
 const loadScheme = (): KarakaScheme => {
@@ -60,7 +61,7 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
               return (
                 <tr key={k.id} className={k.id === 'AK' ? 'is-ak' : ''}>
                   <td><b>{k.id}</b> <span className="muted">{k.name}</span></td>
-                  <td><span style={{ color: p.color }}>{p.glyph}</span> {p.name}</td>
+                  <td><Orb id={k.planet} /> {p.name}</td>
                   <td className="mono">{k.degree.toFixed(2)}°{k.planet === 'rahu' && <span className="muted" title="Rahu moves backward, so its degree is counted from the end of the sign"> (30° − deg)</span>}</td>
                   <td>{signInfo(k.sign).name} · {k.house}</td>
                   <td className="muted jm-wrap">{k.signifies}</td>
@@ -213,7 +214,7 @@ function CharaDashaView({ j }: { j: ReturnType<typeof jaimini> }) {
       </div>
       <div className="dasha-detail">
         <h4>
-          {signInfo(active.sign).glyph} {signInfo(active.sign).name} dasha{' '}
+          <Medal sign={active.sign} size={40} /> {signInfo(active.sign).name} dasha{' '}
           <span className="muted">{fmt(active.start)} – {fmt(active.end)} · {active.years} years{active.cycle > 1 ? ` · cycle ${active.cycle}` : ''}</span>
         </h4>
         <ReadingBlock reading={reading} open />

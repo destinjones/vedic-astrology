@@ -16,6 +16,7 @@ import {
   type DashboardLayout, type Panel, type PanelKind,
 } from '../lib/session';
 import './dashboard.css';
+import { Orb } from './Orb';
 
 interface Props {
   chart: Chart;
@@ -214,7 +215,7 @@ function DashaNow({ chart, onSelect }: { chart: Chart; onSelect: (s: Selection) 
           return (
             <li key={i}>
               <button className="db-lord" onClick={() => onSelect({ kind: 'planet', id: p.lord })} style={{ '--lord': info.color } as React.CSSProperties}>
-                <span aria-hidden>{info.glyph}</span> {v.planets[p.lord].name}
+                <Orb id={p.lord} size={26} /> {v.planets[p.lord].name}
               </button>
               <span className="db-level muted">{LEVELS[i]}</span>
               <span className="db-dates mono">{fmtDate(p.start)} to {fmtDate(p.end)}</span>
@@ -228,7 +229,7 @@ function DashaNow({ chart, onSelect }: { chart: Chart; onSelect: (s: Selection) 
           <p className="db-next-head muted">Next antardashas in {v.planets[maha.lord].name}</p>
           <ul className="db-next">
             {upcoming.map((p) => (
-              <li key={p.start}><span style={{ color: PLANET_BY_ID[p.lord].color }} aria-hidden>{PLANET_BY_ID[p.lord].glyph}</span> {v.planets[p.lord].name} <span className="mono muted">from {fmtDate(p.start)}</span></li>
+              <li key={p.start}><Orb id={p.lord} size={20} /> {v.planets[p.lord].name} <span className="mono muted">from {fmtDate(p.start)}</span></li>
             ))}
           </ul>
         </>

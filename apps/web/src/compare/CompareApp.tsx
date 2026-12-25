@@ -16,6 +16,8 @@ import {
   COUNTRY_NAMES, birthParams, compareHash, famousCharts, parseCompareHash, parsePastedLink, sameBirth, savedCharts,
   toChartInput, type SourceChart,
 } from './sources';
+import { Glyph } from '../components/Glyph';
+import { Orb } from '../components/Orb';
 
 const MAX = 4;
 const STORE_KEY = 'vedic.compare.v1';
@@ -117,7 +119,7 @@ export default function CompareApp() {
       <div className="starfield" aria-hidden />
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
+          <span className="brand-mark" aria-hidden />
           <div>
             <h1>Compare charts</h1>
             <p>Side by side, and one chart read against another</p>
@@ -340,13 +342,13 @@ function CompareTable({ entries, vargaId, highlight }: { entries: Entry[]; varga
           <tbody>
             <tr className={shared(ascSigns) ? 'is-shared-row' : ''}>
               <th>Lagna</th>
-              {vargas.map((v, n) => <td key={n} className={cell(v?.ascSign, ascSigns) ? 'is-shared' : ''}>{v ? `${signInfo(v.ascSign).glyph} ${signInfo(v.ascSign).name}` : '…'}</td>)}
+              {vargas.map((v, n) => <td key={n} className={cell(v?.ascSign, ascSigns) ? 'is-shared' : ''}>{v ? <><Glyph sign={v.ascSign} /> {signInfo(v.ascSign).name}</> : '…'}</td>)}
             </tr>
             {PLANETS.map((pl) => {
               const signs = vargas.map((v) => v?.planets[pl.id]?.sign);
               return (
                 <tr key={pl.id} className={`${shared(signs) ? 'is-shared-row' : ''}${highlight === pl.id ? ' is-focus' : ''}`}>
-                  <th><span className="pt-glyph" style={{ color: pl.color }}>{pl.glyph}</span>{pl.name}</th>
+                  <th><Orb id={pl.id} size={26} /> {pl.name}</th>
                   {vargas.map((v, n) => {
                     const c = charts[n];
                     if (!v || !c) return <td key={n}>…</td>;
@@ -356,9 +358,9 @@ function CompareTable({ entries, vargaId, highlight }: { entries: Entry[]; varga
                     const tone = dignityTone(dig);
                     return (
                       <td key={n} className={cell(vp.sign, signs) ? 'is-shared' : ''}>
-                        {signInfo(vp.sign).glyph} {signInfo(vp.sign).name} <span className="muted">· H{vp.house}</span>
+                        <Glyph sign={vp.sign} /> {signInfo(vp.sign).name} <span className="muted">· H{vp.house}</span>
                         {vargaId === 'D1' && <span className="muted"> · {Math.floor(pos.degreeInSign)}°</span>}
-                        {pos.retrograde && pl.id !== 'rahu' && pl.id !== 'ketu' && <span className="chart-flag"> R</span>}
+                        {pos.retrograde && pl.id !== 'rahu' && pl.id !== 'ketu' && <span className="chip cmp-dig" title="Retrograde">R</span>}
                         {(dig === 'Exalted' || dig === 'Debilitated' || dig === 'Own sign' || dig === 'Moolatrikona') && <span className={`chip chip-${tone} cmp-dig`}>{dig}</span>}
                       </td>
                     );
@@ -524,7 +526,7 @@ function OverlayItem({ o, active, onPick }: { o: HouseOverlay; active: boolean; 
   return (
     <li data-planet={o.planet} className={`cmp-overlay${active ? ' is-active' : ''}`}>
       <button className="cmp-overlay-head" onClick={onPick ?? (() => setOpen((x) => !x))} aria-expanded={shown}>
-        <span className="pt-glyph" style={{ color: info.color }}>{info.glyph}</span>
+        <Orb id={o.planet} size={30} />
         <b>{info.name} in the {ordinal(o.house)}</b>
         <span className={`chip chip-${TONE_CLASS[o.tone]}`}>{o.tone === 'benefic' ? 'supportive' : o.tone === 'challenging' ? 'needs care' : 'mixed'}</span>
       </button>
@@ -538,9 +540,9 @@ function ContactItem({ c }: { c: CrossContact }) {
   return (
     <li className="cmp-contact">
       <span className="cmp-contact-glyphs">
-        <span style={{ color: PLANET_BY_ID[c.a].color }}>{PLANET_BY_ID[c.a].glyph}</span>
+        <Orb id={c.a} size={30} />
         <span className="muted">{c.kind === 'conjunction' ? '☌' : c.kind === 'mutual aspect' ? '⇄' : c.from === 'a' ? '→' : '←'}</span>
-        <span style={{ color: PLANET_BY_ID[c.b].color }}>{PLANET_BY_ID[c.b].glyph}</span>
+        <Orb id={c.b} size={30} />
       </span>
       <div>
         <b>{c.title}</b> <span className={`chip chip-${TONE_CLASS[c.tone]}`}>{c.kind}</span>

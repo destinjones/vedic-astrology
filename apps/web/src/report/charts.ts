@@ -5,7 +5,7 @@ import type { ReportDoc } from './doc';
 import type { Img } from './assets';
 import { dms } from './format';
 import { C, CONTENT_W, F, heat, heatSteps, MARGIN, PAGE } from './theme';
-import { northCorner, northMiddle, northShape, northSpots, SOUTH_CELL, southSpots, type Pt } from '../lib/chartLayout';
+import { northCorner, northMiddle, northShape, northSpots, SOUTH_CELL, southSpots, type Pt, spread } from '../lib/chartLayout';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const PLANET_IDS: PlanetId[] = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
@@ -185,23 +185,6 @@ export function southChart(doc: ReportDoc, chart: Chart, v: VargaChart, x: numbe
 }
 
 // ------------------------------------------------------------------ the wheel
-
-/** Longitudes nudged apart until every planet has room on the track, each as near its true place as it can be. */
-export function spread(lons: number[], apart: number): number[] {
-  const at = lons.map((lon, i) => ({ i, lon, pos: lon })).sort((a, b) => a.lon - b.lon);
-  const n = at.length;
-  for (let pass = 0; pass < 200; pass++) {
-    let moved = false;
-    for (let k = 0; k < n && n > 1; k++) {
-      const a = at[k];
-      const b = at[(k + 1) % n];
-      const gap = b.pos + (k === n - 1 ? 360 : 0) - a.pos;
-      if (gap < apart - 0.01) { const push = (apart - gap) / 2; a.pos -= push; b.pos += push; moved = true; }
-    }
-    if (!moved) break;
-  }
-  return at.sort((a, b) => a.i - b.i).map((p) => p.pos);
-}
 
 /**
  * The gold wheel (already turned so the ascendant is at 9 o'clock) with every planet on its track.

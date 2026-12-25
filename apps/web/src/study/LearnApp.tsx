@@ -48,7 +48,7 @@ export default function LearnApp() {
       <div className="starfield" aria-hidden />
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark" aria-hidden>✦</span>
+          <span className="brand-mark" aria-hidden />
           <div>
             <h1>Jyotisha Explorer</h1>
             <p>Learn to read a Vedic chart</p>

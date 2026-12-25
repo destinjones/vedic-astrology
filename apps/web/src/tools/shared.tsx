@@ -4,6 +4,7 @@ import { CITIES, type City } from '../data/cities';
 import { readLastChart } from '../lib/lastChart';
 import { NAKSHATRAS, PLANET_BY_ID, signInfo } from '../data/constants';
 import { searchPlaces } from '../engine';
+import { Orb } from '../components/Orb';
 
 // ------------------------------------------------------------ engine
 
@@ -108,7 +109,7 @@ export function PlaceField({ label, value, onChange }: { label: string; value: P
 export const pname = (g: GrahaId) => PLANET_BY_ID[g].name;
 export function Planet({ id, short }: { id: GrahaId; short?: boolean }) {
   const p = PLANET_BY_ID[id];
-  return <span className="kp-planet" style={{ '--c': p.color } as React.CSSProperties} title={p.name}><span className="kp-glyph">{p.glyph}</span>{short ? p.abbr : p.name}</span>;
+  return <span className="kp-planet" title={p.name}><Orb id={id} size={20} />{short ? p.abbr : p.name}</span>;
 }
 export const dms = (deg: number) => {
   let s = Math.round(deg * 3600);
@@ -118,7 +119,7 @@ export const dms = (deg: number) => {
 };
 export const signDeg = (lon: number) => {
   const sign = Math.floor(lon / 30) + 1;
-  return `${signInfo(sign).glyph} ${signInfo(sign).short} ${dms(lon - (sign - 1) * 30)}`;
+  return `${signInfo(sign).short} ${dms(lon - (sign - 1) * 30)}`;
 };
 export const nakName = (n: number) => NAKSHATRAS[n - 1].name;
 

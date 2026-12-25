@@ -46,6 +46,13 @@ def main():
         # +Y stays up in the frame, so 0 deg Aries lands exactly at 3 o'clock
         scene.camera.rotation_euler = (0, 0, 0)
         render_webp(scene, os.path.join(out, "wheel-top.webp"), quality=84, contrast=1.24, saturation=1.10)
+        # the same plate at the size the screen shows it, and a small one for the top of every page
+        from PIL import Image
+        top = Image.open(os.path.join(out, "wheel-top.webp"))
+        top.resize((1100, 1100), Image.LANCZOS).save(os.path.join(out, "wheel-disc.webp"), quality=82, method=6)
+        mark = Image.new("RGBA", (144, 144), (10, 8, 32, 255))
+        mark.alpha_composite(top.resize((144, 144), Image.LANCZOS))
+        mark.convert("RGB").save(os.path.join(os.path.dirname(out), "..", "..", "apps", "web", "src", "brand.webp"), quality=82, method=6)
     if "hero" in which:
         scene = stage(False, 0.25)
         scene.render.resolution_x = int(size * 1.25)

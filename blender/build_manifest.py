@@ -37,8 +37,8 @@ def main():
     manifest = {
         "version": 1,
         "conventions": {
-            "wheelPlate": "wheel/wheel-top.webp is an orthographic plate: the wheel's rim (radius 10 units) fills 20/20.4 of the "
-                          "image width. 0 deg sidereal Aries is at 3 o'clock and longitude increases counterclockwise.",
+            "wheelPlate": "wheel/wheel-top.webp (and wheel-disc.webp, the same at screen size) is an orthographic plate: the wheel's rim "
+                          "(radius 10 units) fills 20/20.4 of the image width. 0 deg sidereal Aries is at 3 o'clock and longitude increases counterclockwise.",
             "pointOnWheelPlate": "x = 0.5 + r/20.4 * cos(lon), y = 0.5 - r/20.4 * sin(lon) in image fractions (y down); r in wheel units.",
             "rotatingThePlate": "Rotating the image clockwise by a degrees moves longitude lon to screen angle lon - a "
                                 "(counterclockwise from 3 o'clock). To put the ascendant at 9 o'clock, use a = ascendant - 180.",
@@ -72,7 +72,7 @@ def main():
         ],
         "scenes": {name: entry(f"scenes/{name}.webp") for name in SCENES},
         "pages": {"cover": entry("scenes/cover.webp"), "paper": entry("scenes/paper.webp"), "plate": entry("scenes/plate.webp")},
-        "wheel": {"top": entry("wheel/wheel-top.webp"), "hero": entry("wheel/wheel-hero.webp"), "model": entry("models/wheel.glb")},
+        "wheel": {"top": entry("wheel/wheel-top.webp"), "disc": entry("wheel/wheel-disc.webp"), "hero": entry("wheel/wheel-hero.webp"), "model": entry("models/wheel.glb")},
         "backgrounds": {
             "cosmosDesktop": entry("backgrounds/cosmos-desktop.webp"),
             "cosmosMobile": entry("backgrounds/cosmos-mobile.webp"),

@@ -278,7 +278,7 @@ export function ClientView({ chart, points, at, prefs, style, blank, fallbackVar
   if (blank) {
     return (
       <div className="ss-client ss-blank" aria-live="polite">
-        <span className="brand-mark" aria-hidden>✦</span>
+        <span className="brand-mark" aria-hidden />
         <p>Back in a moment</p>
         {controls && <button className="btn-ghost" onClick={controls.toggleBlank}>Show the chart</button>}
       </div>

@@ -20,6 +20,8 @@ import { PLANET_BY_ID, signInfo } from '../data/constants';
 import { NorthChart } from './NorthChart';
 import { SouthChart } from './SouthChart';
 import './varshaphal.css';
+import { Glyph } from './Glyph';
+import { Orb } from './Orb';
 
 type Ctx = NonNullable<Chart['engineContext']>;
 interface Place { name: string; latitude: number; longitude: number; timezone: string }
@@ -141,7 +143,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
                   : <SouthChart chart={uiChart} varga={uiChart.vargas.D1!} selection={selection} hoverPlanet={hover} onSelect={setSelection} onHoverPlanet={setHover} />}
               </div>
               <p className="vp-legend muted">
-                Lagna {signInfo(v.lagna.sign).glyph} {signInfo(v.lagna.sign).name} {dms(v.lagna.degreeInSign)} · Muntha {signInfo(v.muntha.sign).glyph} {signInfo(v.muntha.sign).name}, house {v.muntha.house}
+                Lagna <Glyph sign={v.lagna.sign} /> {signInfo(v.lagna.sign).name} {dms(v.lagna.degreeInSign)} · Muntha <Glyph sign={v.muntha.sign} /> {signInfo(v.muntha.sign).name}, house {v.muntha.house}
               </p>
               {selection?.kind === 'planet' && <PlanetNote v={v} id={selection.id} />}
             </section>
@@ -165,7 +167,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
                   {v.officeBearers.map((b) => (
                     <tr key={b.role} className={b.planet === v.yearLord.planet ? 'is-lord' : ''}>
                       <td>{b.label}</td>
-                      <td><span style={{ color: PLANET_BY_ID[b.planet].color }}>{PLANET_BY_ID[b.planet].glyph}</span> {pname(b.planet)}{b.planet === v.yearLord.planet && <span className="vp-chip">Year lord</span>}</td>
+                      <td><Orb id={b.planet} /> {pname(b.planet)}{b.planet === v.yearLord.planet && <span className="vp-chip">Year lord</span>}</td>
                       <td><Bar value={b.strength} /></td>
                       <td>{b.aspectsLagna ? 'Yes' : 'No'}</td>
                     </tr>
@@ -220,7 +222,7 @@ export default function VarshaphalSection({ context, chart, style }: { context: 
                     <tr key={s.id} title={`${s.signifies}. ${SAHAM_VERDICT_TEXT[s.verdict]}`}>
                       <td><b>{s.name}</b> <small className="muted">{s.sanskrit}</small><div className="vp-sub">{s.signifies}</div></td>
                       <td className="muted">{s.formula}{s.addedSign && ' + 30°'}</td>
-                      <td>{signInfo(s.sign).glyph} {dms(s.degreeInSign)}</td>
+                      <td><Glyph sign={s.sign} /> {signInfo(s.sign).short} {dms(s.degreeInSign)}</td>
                       <td>{s.house}</td>
                       <td>{pname(s.lord)} <small className="muted">{s.lordStrength.toFixed(1)}</small></td>
                       <td><span className={`vp-verdict v-${s.verdict}`}>{s.verdict}</span></td>
@@ -341,7 +343,7 @@ function MuddaBar({ periods }: { periods: MuddaPeriod[] }) {
       </div>
       <div className="dasha-detail">
         <h4>
-          <span style={{ color: PLANET_BY_ID[active.lord].color }}>{PLANET_BY_ID[active.lord].glyph}</span>{' '}
+          <Orb id={active.lord} size={34} />{' '}
           {pname(active.lord)} period <span className="muted">{shortDate(active.start)} – {shortDate(active.end)} · {active.days.toFixed(1)} days</span>
         </h4>
         <p className="vp-mudda-text">{MUDDA_TEXT[active.lord]}</p>

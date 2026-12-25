@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { localToUtc, sarvatobhadra, type Engine, type GrahaId, type SbcInput } from '@vedic/engine';
 import { PLANET_BY_ID } from '../data/constants';
 import { loadPlace, loadSavedBirth, localParts } from './shared';
+import { Orb } from '../components/Orb';
 
 const ORDER: GrahaId[] = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
 const LINE_LABEL = { forward: 'forward diagonal', opposite: 'straight across', backward: 'backward diagonal' } as const;
@@ -71,8 +72,8 @@ export function SarvatobhadraTool({ engine }: { engine: Engine }) {
           <span>Show the vedha lines of</span>
           <div className="seg sbc-planets" role="radiogroup" aria-label="Planet">
             {ORDER.map((g) => (
-              <button key={g} type="button" role="radio" aria-checked={focus === g} className={focus === g ? 'is-active' : ''} onClick={() => setFocus(focus === g ? null : g)} style={{ color: PLANET_BY_ID[g].color }}>
-                {PLANET_BY_ID[g].glyph}
+              <button key={g} type="button" role="radio" aria-checked={focus === g} className={focus === g ? 'is-active' : ''} onClick={() => setFocus(focus === g ? null : g)} title={PLANET_BY_ID[g].name}>
+                <Orb id={g} size={28} /><span className="sr-only">{PLANET_BY_ID[g].name}</span>
               </button>
             ))}
           </div>
@@ -98,7 +99,7 @@ export function SarvatobhadraTool({ engine }: { engine: Engine }) {
                   {c.kind === 'tithi' && <small className="sbc-wd">{c.weekdays!.map((w) => ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][w]).join(' ')}</small>}
                   {here.length > 0 && (
                     <span className="sbc-pl">
-                      {here.map((p) => <b key={p.planet} style={{ color: PLANET_BY_ID[p.planet].color }} title={`${PLANET_BY_ID[p.planet].name}, ${p.motion}`}>{PLANET_BY_ID[p.planet].glyph}{p.motion === 'retrograde' && p.planet !== 'rahu' && p.planet !== 'ketu' ? 'ᴿ' : ''}</b>)}
+                      {here.map((p) => <b key={p.planet} title={`${PLANET_BY_ID[p.planet].name}, ${p.motion}`}><Orb id={p.planet} size={20} />{p.motion === 'retrograde' && p.planet !== 'rahu' && p.planet !== 'ketu' ? 'ᴿ' : ''}</b>)}
                     </span>
                   )}
                 </div>

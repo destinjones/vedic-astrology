@@ -37,8 +37,8 @@
 .score-copy p { margin: 0 0 14px; color: #d8d2ea; font-size: 15.5px; }
 .score-dial svg { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
 .dial-track { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 14; }
-.dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; transition: stroke-dasharray .9s ease; filter: drop-shadow(0 0 6px rgba(232,182,90,.45)); }
-.dial-adjusted { fill: none; stroke: rgba(232,182,90,.25); stroke-width: 14; stroke-linecap: round; stroke-dashoffset: 0; }
+.dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; transition: stroke-dasharray .9s ease; filter: drop-shadow(0 0 6px rgba(236, 192, 108,.45)); }
+.dial-adjusted { fill: none; stroke: rgba(236, 192, 108,.25); stroke-width: 14; stroke-linecap: round; stroke-dashoffset: 0; }
 .dial-tick { stroke: rgba(255,255,255,.14); stroke-width: 1.4; }
 .dial-tick.on { stroke: var(--accent); }
 .dial-num { fill: var(--text); font: 600 56px var(--serif); text-anchor: middle; }
@@ -52,13 +52,13 @@
 
 /* kootas */
 .koota-list { display: grid; gap: 8px; }
-.koota { border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(11,10,26,.4); transition: border-color .15s; --c: var(--mid); }
+.koota { border: 1px solid var(--line-soft); border-radius: 12px; background: var(--well); transition: border-color .15s; --c: var(--mid); }
 .koota.tone-good { --c: var(--good); }
 .koota.tone-bad { --c: var(--bad); }
 .koota[open] { border-color: color-mix(in srgb, var(--c) 45%, transparent); }
 .koota > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 30px minmax(150px, 1.1fr) minmax(0, 1.4fr) 62px; gap: 14px; align-items: center; padding: 12px 14px; }
 .koota > summary::-webkit-details-marker { display: none; }
-.koota > summary:hover { background: rgba(232,182,90,.04); border-radius: 12px; }
+.koota > summary:hover { background: rgba(236, 192, 108,.04); border-radius: 12px; }
 .koota-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 15px var(--serif); color: var(--accent); border: 1px solid var(--line); }
 .koota-name b { display: block; font: 600 19px/1.1 var(--serif); }
 .koota-name small { color: var(--muted); font-size: 12.5px; }
@@ -80,7 +80,7 @@
 
 /* doshas */
 .dosha-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.dosha-card { border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px; background: rgba(11,10,26,.4); }
+.dosha-card { border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px; background: var(--well); }
 .dosha-card.is-active { border-left: 3px solid var(--bad); }
 .dosha-card.is-cancelled { border-left: 3px solid var(--good); }
 .dosha-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -94,7 +94,7 @@
 .manglik-head h4 { margin: 0 0 6px; font: 600 22px/1.15 var(--serif); }
 .manglik-head p { margin: 0; color: #d8d2ea; }
 .manglik-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.manglik-col { border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px; background: rgba(11,10,26,.4); }
+.manglik-col { border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px; background: var(--well); }
 .manglik-col header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .manglik-col header b { font: 600 19px var(--serif); }
 .manglik-col p { margin: 0 0 6px; }
@@ -126,11 +126,11 @@
 
 /* three traditions, porutham, jaimini, wedding dates */
 .traditions { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.tradition a { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 12px; color: inherit; text-decoration: none; background: rgba(11,10,26,.4); height: 100%; }
+.tradition a { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 12px; color: inherit; text-decoration: none; background: var(--well); height: 100%; }
 .tradition a:hover { border-color: var(--line); }
 .tradition .chip { justify-self: start; text-transform: none; }
 .porutham-list { display: grid; gap: 6px; margin: 10px 0; }
-.porutham { border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(11,10,26,.4); }
+.porutham { border: 1px solid var(--line-soft); border-radius: 10px; background: var(--well); }
 .porutham > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 1.4fr) auto; gap: 12px; align-items: center; padding: 10px 14px; }
 .porutham > summary::-webkit-details-marker { display: none; }
 .porutham .chip { text-transform: none; }
@@ -144,7 +144,7 @@
 .wedding-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0; }
 .wedding-form .field { min-width: 160px; }
 .wedding-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
-.wd { border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(11,10,26,.4); }
+.wd { border: 1px solid var(--line-soft); border-radius: 12px; background: var(--well); }
 .wd-head { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; }
 .wd-head:focus-visible { outline: 2px solid var(--accent); border-radius: 12px; }
 .wd-score { font: 600 22px var(--serif); text-align: center; color: var(--good); }

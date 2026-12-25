@@ -45,15 +45,15 @@ export interface PlanetInfo {
 }
 
 export const PLANETS: PlanetInfo[] = [
-  { id: 'sun', name: 'Sun', sanskrit: 'Surya', glyph: '☉', abbr: 'Su', color: '#f5a524', nature: 'malefic', karaka: 'Soul, father, authority, vitality', exalted: 1, debilitated: 7, own: [5], moolatrikona: 5, aspects: [7], dashaYears: 6 },
-  { id: 'moon', name: 'Moon', sanskrit: 'Chandra', glyph: '☽', abbr: 'Mo', color: '#cfd8e6', nature: 'benefic', karaka: 'Mind, mother, emotions, nourishment', exalted: 2, debilitated: 8, own: [4], moolatrikona: 2, aspects: [7], dashaYears: 10 },
-  { id: 'mars', name: 'Mars', sanskrit: 'Mangala', glyph: '♂', abbr: 'Ma', color: '#ef4b4b', nature: 'malefic', karaka: 'Courage, siblings, land, energy', exalted: 10, debilitated: 4, own: [1, 8], moolatrikona: 1, aspects: [4, 7, 8], dashaYears: 7 },
-  { id: 'mercury', name: 'Mercury', sanskrit: 'Budha', glyph: '☿', abbr: 'Me', color: '#3ecf8e', nature: 'neutral', karaka: 'Intellect, speech, trade, learning', exalted: 6, debilitated: 12, own: [3, 6], moolatrikona: 6, aspects: [7], dashaYears: 17 },
-  { id: 'jupiter', name: 'Jupiter', sanskrit: 'Guru', glyph: '♃', abbr: 'Ju', color: '#f7d046', nature: 'benefic', karaka: 'Wisdom, children, dharma, fortune', exalted: 4, debilitated: 10, own: [9, 12], moolatrikona: 9, aspects: [5, 7, 9], dashaYears: 16 },
-  { id: 'venus', name: 'Venus', sanskrit: 'Shukra', glyph: '♀', abbr: 'Ve', color: '#f28fd0', nature: 'benefic', karaka: 'Love, marriage, art, comforts', exalted: 12, debilitated: 6, own: [2, 7], moolatrikona: 7, aspects: [7], dashaYears: 20 },
-  { id: 'saturn', name: 'Saturn', sanskrit: 'Shani', glyph: '♄', abbr: 'Sa', color: '#7f8cff', nature: 'malefic', karaka: 'Discipline, longevity, labor, karma', exalted: 7, debilitated: 1, own: [10, 11], moolatrikona: 11, aspects: [3, 7, 10], dashaYears: 19 },
-  { id: 'rahu', name: 'Rahu', sanskrit: 'Rahu', glyph: '☊', abbr: 'Ra', color: '#9aa4b2', nature: 'malefic', karaka: 'Ambition, foreign, obsession, innovation', exalted: 2, debilitated: 8, own: [], aspects: [5, 7, 9], dashaYears: 18 },
-  { id: 'ketu', name: 'Ketu', sanskrit: 'Ketu', glyph: '☋', abbr: 'Ke', color: '#c08a5b', nature: 'malefic', karaka: 'Detachment, moksha, past life, intuition', exalted: 8, debilitated: 2, own: [], aspects: [5, 7, 9], dashaYears: 7 },
+  { id: 'sun', name: 'Sun', sanskrit: 'Surya', glyph: '☉', abbr: 'Su', color: '#ffb02e', nature: 'malefic', karaka: 'Soul, father, authority, vitality', exalted: 1, debilitated: 7, own: [5], moolatrikona: 5, aspects: [7], dashaYears: 6 },
+  { id: 'moon', name: 'Moon', sanskrit: 'Chandra', glyph: '☽', abbr: 'Mo', color: '#d4dcf5', nature: 'benefic', karaka: 'Mind, mother, emotions, nourishment', exalted: 2, debilitated: 8, own: [4], moolatrikona: 2, aspects: [7], dashaYears: 10 },
+  { id: 'mars', name: 'Mars', sanskrit: 'Mangala', glyph: '♂', abbr: 'Ma', color: '#f2643d', nature: 'malefic', karaka: 'Courage, siblings, land, energy', exalted: 10, debilitated: 4, own: [1, 8], moolatrikona: 1, aspects: [4, 7, 8], dashaYears: 7 },
+  { id: 'mercury', name: 'Mercury', sanskrit: 'Budha', glyph: '☿', abbr: 'Me', color: '#35c48a', nature: 'neutral', karaka: 'Intellect, speech, trade, learning', exalted: 6, debilitated: 12, own: [3, 6], moolatrikona: 6, aspects: [7], dashaYears: 17 },
+  { id: 'jupiter', name: 'Jupiter', sanskrit: 'Guru', glyph: '♃', abbr: 'Ju', color: '#e3b27c', nature: 'benefic', karaka: 'Wisdom, children, dharma, fortune', exalted: 4, debilitated: 10, own: [9, 12], moolatrikona: 9, aspects: [5, 7, 9], dashaYears: 16 },
+  { id: 'venus', name: 'Venus', sanskrit: 'Shukra', glyph: '♀', abbr: 'Ve', color: '#f4e0c6', nature: 'benefic', karaka: 'Love, marriage, art, comforts', exalted: 12, debilitated: 6, own: [2, 7], moolatrikona: 7, aspects: [7], dashaYears: 20 },
+  { id: 'saturn', name: 'Saturn', sanskrit: 'Shani', glyph: '♄', abbr: 'Sa', color: '#6f95ff', nature: 'malefic', karaka: 'Discipline, longevity, labor, karma', exalted: 7, debilitated: 1, own: [10, 11], moolatrikona: 11, aspects: [3, 7, 10], dashaYears: 19 },
+  { id: 'rahu', name: 'Rahu', sanskrit: 'Rahu', glyph: '☊', abbr: 'Ra', color: '#a884ee', nature: 'malefic', karaka: 'Ambition, foreign, obsession, innovation', exalted: 2, debilitated: 8, own: [], aspects: [5, 7, 9], dashaYears: 18 },
+  { id: 'ketu', name: 'Ketu', sanskrit: 'Ketu', glyph: '☋', abbr: 'Ke', color: '#4fc3c9', nature: 'malefic', karaka: 'Detachment, moksha, past life, intuition', exalted: 8, debilitated: 2, own: [], aspects: [5, 7, 9], dashaYears: 7 },
 ];
 
 export const PLANET_BY_ID = Object.fromEntries(PLANETS.map((p) => [p.id, p])) as Record<PlanetId, PlanetInfo>;

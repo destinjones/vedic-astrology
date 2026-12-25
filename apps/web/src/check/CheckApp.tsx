@@ -91,7 +91,7 @@ export default function CheckApp() {
       <div className="starfield" aria-hidden />
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL}>
-          <span className="brand-mark">✦</span>
+          <span className="brand-mark" aria-hidden />
           <div><h1>Jyotisha Explorer</h1><p>Check us against another program</p></div>
         </a>
         <a className="btn-ghost" href={`${import.meta.env.BASE_URL}app/`}>Birth chart</a>

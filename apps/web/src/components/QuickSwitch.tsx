@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isTyping, matchStep, scoreCommand, shortcutLabel, type Command } from '../lib/commands';
+import { Icon } from './Icon';
 
 interface Props {
   commands: Command[];
@@ -147,7 +148,7 @@ export function QuickSwitch({ commands }: Props) {
   return (
     <>
       <button type="button" className="btn-ghost quick-open" onClick={openPalette} aria-keyshortcuts="Control+K Meta+K" title="Jump to any chart, view or person (Ctrl or Cmd K)">
-        <span>Quick switch</span> <Keys shortcut="Mod+K" />
+        <Icon name="search" /> <span>Quick switch</span> <Keys shortcut="Mod+K" />
       </button>
 
       {palette && (

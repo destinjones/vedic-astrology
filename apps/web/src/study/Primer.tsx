@@ -9,6 +9,7 @@ import { HOUSES, PLANETS, signInfo } from '../data/constants';
 import { DIGNITY_KEY, dignityOf, dignityTone, housesRuledBy, ordinal } from '../lib/astro';
 import { useI18n } from '../i18n';
 import { interpretInput, lastInput, SAMPLE_INPUT } from './chart';
+import { Glyph } from '../components/Glyph';
 
 const DASHA_YEARS: Record<PlanetId, number> = { ketu: 7, venus: 20, sun: 6, moon: 10, mars: 7, rahu: 18, jupiter: 16, saturn: 19, mercury: 17 };
 const at = (periods: DashaPeriod[] | undefined, now: number) => periods?.find((p) => Date.parse(p.start) <= now && now < Date.parse(p.end));
@@ -68,7 +69,7 @@ export function Primer() {
         id: 'lagna', title: '1. The lagna, where the chart begins', select: { kind: 'asc' },
         body: <>
           <p><Glossed text="Every Vedic chart is built on the lagna: the sign rising on the eastern horizon at the moment of birth. It becomes the 1st house, and every other house is counted from it, one sign per house. Two people born on the same day hours apart share their planets' signs but not their lagna, so their charts read very differently." /></p>
-          <p className="primer-you">In {who} the lagna is <b>{sign(asc.sign)}</b> {ascSign.glyph}, at {Math.floor(asc.degreeInSign)}°. {sign(asc.sign)} is a {ascSign.element.toLowerCase()} sign of {ascSign.modality.toLowerCase()} quality, and its lord is <b>{name(lord)}</b>, which sits in the {ordinal(lordPos.house)} house. The lagna lord is the chart’s own representative: where it goes, the life tends to follow.</p>
+          <p className="primer-you">In {who} the lagna is <b>{sign(asc.sign)}</b> <Glyph sign={asc.sign} />, at {Math.floor(asc.degreeInSign)}°. {sign(asc.sign)} is a {ascSign.element.toLowerCase()} sign of {ascSign.modality.toLowerCase()} quality, and its lord is <b>{name(lord)}</b>, which sits in the {ordinal(lordPos.house)} house. The lagna lord is the chart’s own representative: where it goes, the life tends to follow.</p>
           <p className="muted">In the drawing, the lagna is the top diamond, marked “Asc”. The chart always keeps the 1st house there; the signs move around it.</p>
         </>,
       },
