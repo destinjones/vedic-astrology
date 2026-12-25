@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   COUNTRY_NAMES, FAMOUS_CHARTS, RODDEN_MEANING, famousErrorReportUrl,
   type FamousChart, type FamousCountry, type RoddenRating,
 } from '../data/famousCharts';
 import { caseStudyFor } from '../data/caseStudies';
+import { rashiArt } from '../data/art';
+import { signInfo } from '../data/constants';
+import { risingAndMoon } from '../engine';
 import './famous.css';
 
 interface Props {
@@ -21,7 +24,32 @@ const fmtDate = (iso: string) => {
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 };
 
+type Signs = Record<string, { rising: number; moon: number }>;
+
+/** Each person's rising and Moon sign, filled in a few at a time so the page stays quick. */
+function useSigns(): Signs {
+  const [signs, setSigns] = useState<Signs>({});
+  useEffect(() => {
+    let open = true;
+    (async () => {
+      const found: Signs = {};
+      for (const [i, c] of FAMOUS_CHARTS.entries()) {
+        const s = await risingAndMoon(c.input);
+        if (!open) return;
+        if (s) found[c.id] = s;
+        if (i % 6 === 5 || i === FAMOUS_CHARTS.length - 1) {
+          setSigns({ ...found });
+          await new Promise((done) => { setTimeout(done); });
+        }
+      }
+    })();
+    return () => { open = false; };
+  }, []);
+  return signs;
+}
+
 export function FamousCharts({ busy, onOpen, onClose }: Props) {
+  const signs = useSigns();
   const [q, setQ] = useState('');
   const [country, setCountry] = useState<FamousCountry | 'all'>('all');
   const [minRating, setMinRating] = useState<'all' | 'A'>('all');
@@ -82,6 +110,7 @@ export function FamousCharts({ busy, onOpen, onClose }: Props) {
           {list.map((c) => (
             <li key={c.id} className="famous-item">
               <div className="famous-top">
+                <span className="famous-medal" aria-hidden>{signs[c.id] && <img src={rashiArt(signs[c.id].rising, true)} alt="" width={58} height={58} decoding="async" />}</span>
                 <div>
                   <b className="famous-name">{c.label}{caseStudyFor(c.id) && <span className="case-badge" title="Opens with an annotated case study">Case study</span>}</b>
                   <small className="muted">{c.field} <span className="famous-asof">(as of {fmtDate(c.asOf)})</span></small>
@@ -90,6 +119,9 @@ export function FamousCharts({ busy, onOpen, onClose }: Props) {
                   {c.rodden}
                 </span>
               </div>
+              <p className="famous-signs">
+                {signs[c.id] ? <>{signInfo(signs[c.id].rising).name} rising · Moon in {signInfo(signs[c.id].moon).name}</> : '\u00a0'}
+              </p>
               <p className="famous-data">
                 {fmtDate(c.input.date)} · {c.input.time}<br />
                 <span className="muted">{c.input.place}</span>

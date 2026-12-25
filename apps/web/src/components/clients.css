@@ -1,5 +1,5 @@
 /* Client list and upcoming alerts */
-.clients-card { display: grid; gap: 12px; }
+.clients-card { display: grid; gap: 12px; margin-bottom: 16px; }
 .clients-tabs { justify-self: start; }
 .clients-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .clients-toolbar select, .clients-search {

@@ -1,9 +1,12 @@
 /* Session mode: a private preparation screen and a clean client view to share on a call. */
 .ss-overlay { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow: auto; }
-.ss-prep { padding: 20px clamp(16px, 3vw, 32px) 40px; }
+.ss-prep { padding: 20px clamp(16px, 3vw, 32px) 40px; background: linear-gradient(180deg, rgba(10, 8, 32, 0.3), rgba(10, 8, 32, 0.6)), var(--bg-desktop) 50% 0 / cover var(--bg); }
 .ss-prep-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .ss-prep-head h2 { margin: 0; font: 600 28px/1.15 var(--serif); }
 .ss-private { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.ss-private .icon { width: 16px; height: 16px; vertical-align: -2px; color: var(--accent); }
+.ss-field .ss-private { margin: 0; font-size: 12px; }
+.ss-field .ss-private .icon { width: 14px; height: 14px; }
 .ss-prep-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ss-live-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); font-weight: 600; font-size: 14px; }
 .ss-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
@@ -38,28 +41,39 @@
   position: relative; min-height: 100vh; height: 100vh; box-sizing: border-box;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 34%); grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: 'head head' 'chart point'; gap: 12px 32px; padding: clamp(16px, 3vh, 32px) clamp(16px, 4vw, 56px);
-  background: radial-gradient(1000px 600px at 75% -10%, #2a1f5c 0%, transparent 60%), var(--bg);
+  background: var(--bg); isolation: isolate; overflow: hidden;
 }
+.ss-sky, .ss-client::before { position: absolute; inset: 0; z-index: -2; }
+.ss-sky img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.ss-client::before { content: ''; z-index: -1; background: linear-gradient(90deg, rgba(8, 6, 28, 0.5), rgba(8, 6, 28, 0.12) 45%, rgba(8, 6, 28, 0.5)), linear-gradient(180deg, rgba(8, 6, 28, 0.5), transparent 26%); }
+html[data-contrast='high'] .ss-sky { display: none; }
+html[data-contrast='high'] .ss-prep { background: #000; }
 .ss-client.no-point { grid-template-columns: 1fr; grid-template-areas: 'head' 'chart'; }
 .ss-client-head { grid-area: head; text-align: center; }
-.ss-client-head h1 { margin: 0; font: 600 clamp(26px, 4vh, 40px)/1.1 var(--serif); }
+.ss-client-head h1 { margin: 0; font: 600 clamp(28px, 4.6vh, 46px)/1.1 var(--serif); }
+.ss-client-head, .ss-client-point, .ss-blank p { text-shadow: 0 2px 14px rgba(5, 3, 22, 0.85), 0 1px 3px rgba(5, 3, 22, 0.7); }
 .ss-client-head p { margin: 2px 0 0; }
-.ss-varga { font-size: 16px; }
+.ss-varga { font-size: clamp(16px, 2vh, 22px); }
 .ss-client-chart { grid-area: chart; display: flex; align-items: center; justify-content: center; min-height: 0; }
-.ss-client-chart .chart-svg { width: auto; height: 100%; max-height: calc(100vh - 160px); max-width: 100%; aspect-ratio: 1; }
+.ss-client-chart .chart-svg { width: auto; height: 100%; max-height: calc(100vh - 160px); max-width: 100%; aspect-ratio: 1; box-shadow: 0 26px 90px rgba(3, 2, 18, 0.75); }
 .ss-client-point { grid-area: point; align-self: center; }
-.ss-client-point small { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
-.ss-client-point h2 { margin: 4px 0 10px; font: 600 clamp(28px, 4.4vh, 44px)/1.1 var(--serif); color: var(--accent); }
+.ss-point-in { animation: ss-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes ss-in { from { opacity: 0; transform: translateY(14px); } }
+.ss-point-art { display: block; width: clamp(120px, 27vh, 250px); height: auto; margin: 0 0 2vh -8px; filter: drop-shadow(0 14px 30px rgba(3, 2, 18, 0.65)); }
+.ss-client-point small { text-transform: uppercase; letter-spacing: .1em; font-size: clamp(12px, 1.5vh, 15px); }
+.ss-client-point h2 { margin: 4px 0 10px; font: 600 clamp(32px, 5.6vh, 58px)/1.05 var(--serif); color: var(--accent); text-wrap: balance; }
 .ss-client-point p { margin: 0; font-size: clamp(17px, 2.3vh, 22px); line-height: 1.5; white-space: pre-wrap; }
-.ss-agenda { margin: 24px 0 0; padding: 14px 0 0 20px; border-top: 1px solid var(--line-soft); display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
+.ss-agenda { margin: 24px 0 0; padding: 14px 0 0 20px; border-top: 1px solid var(--line-soft); display: grid; gap: 4px; color: #d9d0f2; font-size: clamp(15px, 1.9vh, 20px); }
 .ss-agenda .is-current { color: var(--text); font-weight: 600; }
-.ss-agenda .is-done { opacity: .6; }
-.ss-blank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.ss-blank .brand-mark { width: 88px; height: 88px; }
-.ss-blank p { margin: 0; font: 500 28px/1.2 var(--serif); color: var(--muted); }
+.ss-agenda .is-done { opacity: .72; }
+.ss-blank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; }
+.ss-blank-wheel { width: min(48vh, 70vw); height: auto; border-radius: 50%; box-shadow: 0 0 110px rgba(255, 190, 110, 0.3); animation: ss-turn 240s linear infinite; }
+@keyframes ss-turn { to { transform: rotate(-360deg); } }
+.ss-blank p { margin: 0; font: 500 clamp(30px, 5.4vh, 52px)/1.15 var(--serif); color: var(--text); }
+.ss-blank .btn-ghost { background: rgba(10, 8, 32, 0.6); }
 
 .ss-controls {
-  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2;
+  position: fixed; right: clamp(16px, 4vw, 56px); bottom: 18px; z-index: 2;
   display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   transition: opacity .3s;
@@ -71,6 +85,9 @@
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .ss-client { height: auto; grid-template-columns: 1fr; grid-template-areas: 'head' 'chart' 'point'; padding-bottom: 90px; }
   .ss-client-chart .chart-svg { width: 100%; height: auto; max-height: none; }
+  .ss-client:not(.ss-blank) { overflow: visible; }
+  .ss-point-art { width: 120px; }
+  .ss-controls { right: 50%; transform: translateX(50%); }
 }
 @media (prefers-reduced-motion: reduce) { .ss-controls { transition: none; } }
 :root[data-motion='reduce'] .ss-controls { transition: none; }

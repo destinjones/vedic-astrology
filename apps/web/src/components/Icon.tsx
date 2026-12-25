@@ -27,14 +27,23 @@ const ICONS = {
   next: 'M5 12h13.5M13 6.5l5.5 5.5-5.5 5.5',
   sun: 'M12 16.3a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6ZM12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4',
   check: 'm5 12.5 4.7 4.7L19.3 7.5',
+  lock: 'M6 11h12v9H6ZM8.5 11V7.8a3.5 3.5 0 0 1 7 0V11M12 14.6v1.9',
+  unlock: 'M6 11h12v9H6ZM8.5 11V7.8a3.5 3.5 0 0 1 6.8-1.2M12 14.6v1.9',
+  start: 'M8 5.6v12.8L18.4 12Z',
+  pause: 'M8.6 6v12M15.4 6v12',
+  back: 'M18 6.2v11.6L9 12ZM6 6.2v11.6',
+  forward: 'M6 6.2v11.6L15 12ZM18 6.2v11.6',
 } as const;
 
 export type IconName = keyof typeof ICONS;
 
+/** Drawn as filled shapes; the rest are outlines. */
+const SOLID = new Set<IconName>(['start', 'back', 'forward']);
+
 export function Icon({ name, size }: { name: IconName; size?: number }) {
   return (
     <svg className="icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden>
-      <path d={ICONS[name]} fill="none" stroke="currentColor" strokeWidth={name === 'chart' ? 1.4 : 1.7} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={ICONS[name]} fill={SOLID.has(name) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={name === 'chart' ? 1.4 : name === 'pause' ? 3 : 1.7} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

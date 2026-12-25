@@ -10,13 +10,15 @@ export function VargaSwitcher({ value, onChange }: Props) {
   const current = VARGAS.find((v) => v.id === value)!;
   return (
     <div className="varga-switch">
-      <div className="varga-tabs" role="tablist" aria-label={t('chart.divisional')}>
-        {VARGAS.map((v) => (
-          <button key={v.id} role="tab" aria-selected={v.id === value} className={v.id === value ? 'is-active' : ''}
-            onClick={() => onChange(v.id)} title={`${vocab.vargas[v.id]}: ${area[v.id]}`}>
-            {v.id}
-          </button>
-        ))}
+      <div className="varga-fit">
+        <div className="varga-tabs" role="tablist" aria-label={t('chart.divisional')}>
+          {VARGAS.map((v) => (
+            <button key={v.id} role="tab" aria-selected={v.id === value} className={v.id === value ? 'is-active' : ''}
+              onClick={() => onChange(v.id)} title={`${vocab.vargas[v.id]}: ${area[v.id]}`}>
+              {v.id}
+            </button>
+          ))}
+        </div>
       </div>
       <p className="varga-caption"><b>{vocab.vargas[current.id]}</b> <span className="muted">· {area[current.id]}</span></p>
     </div>

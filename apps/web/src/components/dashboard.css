@@ -15,7 +15,7 @@
 @media (max-width: 1200px) { .db-grid { grid-template-columns: repeat(min(var(--db-cols, 4), 3), minmax(0, 1fr)); } }
 @media (max-width: 900px) { .db-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .db-grid { grid-template-columns: minmax(0, 1fr); } .db-panel.is-wide { grid-column: auto; } }
-.db-panel { padding: 12px 14px; min-width: 0; margin: 0; }
+.db-panel { display: flex; flex-direction: column; padding: 12px 14px; min-width: 0; margin: 0; }
 .db-panel.is-wide { grid-column: span 2; }
 .db-panel.is-dragging { opacity: .45; }
 .db-panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-height: 30px; }
@@ -27,15 +27,15 @@
 .db-grip { color: var(--muted); letter-spacing: -2px; }
 .db-panel-tools { display: inline-flex; gap: 4px; }
 .db-panel-tools .btn-ghost.sm { padding: 3px 8px; }
-.db-chart { max-width: 520px; margin: 0 auto; }
+.db-chart { width: 100%; max-width: 520px; margin: auto; }
 .db-panel.is-wide .db-chart { max-width: 640px; }
 .db-table { overflow-x: auto; }
 
-.db-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.db-chain li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; }
-.db-lord { grid-row: span 2; display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line-soft); background: var(--surface-2); border-radius: 999px; padding: 4px 14px 4px 5px; font-weight: 600; text-align: left; }
-.db-level { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.db-dates { font-size: 13px; }
+.db-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 13px; }
+.db-chain li { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; align-items: center; }
+.db-lord { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line-soft); background: var(--surface-2); border-radius: 999px; padding: 4px 14px 4px 5px; font-weight: 600; text-align: left; }
+.db-level { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; text-align: right; }
+.db-dates { grid-column: 1 / -1; font-size: 13px; }
 .db-meter { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden; }
 .db-meter span { display: block; height: 100%; background: var(--accent); }
 .db-next-head { margin: 16px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }

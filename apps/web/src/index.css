@@ -164,14 +164,24 @@ a.btn-ghost { text-decoration: none; }
 .seg button:hover { color: var(--text); }
 .seg button.is-active { background: var(--gold); color: var(--ink); font-weight: 600; }
 
-.varga-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.varga-tabs button { flex: 0 0 auto; border: 1px solid var(--line-soft); background: var(--well); color: var(--muted);
-  padding: 5px 9px; border-radius: 9px; font-size: 13px; font-variant-numeric: tabular-nums; }
+/* the sixteen divisional charts: one row where it fits, otherwise two rows of eight */
+.varga-fit { container-type: inline-size; }
+.varga-tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+@container (min-width: 560px) { html:not([data-text='large']) .varga-tabs { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
+@container (max-width: 480px) { html[data-text='large'] .varga-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.varga-tabs button { border: 1px solid var(--line-soft); background: var(--well); color: var(--muted);
+  padding: 6px 0; border-radius: 9px; font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
 .varga-tabs button:hover { color: var(--text); border-color: var(--line); }
 .varga-tabs button.is-active { color: var(--ink); background: var(--gold); border-color: transparent; font-weight: 600; }
 .varga-caption { margin: 6px 0 10px; font-size: 13px; }
 
 /* the birth chart */
+/* above it: the divisional charts, then what this one is for beside the house system */
+.chart-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 14px; margin-bottom: 14px; }
+.chart-bar .varga-switch, .chart-bar .chalit { display: contents; }
+.chart-bar .varga-fit, .chart-bar .chalit-note { flex: 1 0 100%; }
+.chart-bar .varga-caption { flex: 1 1 200px; margin: 0; }
+.chart-bar .seg { flex: 0 1 auto; flex-wrap: wrap; }
 .chart-stage { max-width: 600px; margin: 0 auto; }
 .chart-tools { display: flex; gap: 8px; }
 .chart-svg { width: 100%; height: auto; display: block; user-select: none; overflow: visible; }
@@ -582,11 +592,11 @@ g:hover > .sb-col-val.faint { opacity: 1; }
 .presenter-text small { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .presenter-text h3 { margin: 2px 0 4px; font: 600 24px/1.15 var(--serif); }
 .presenter-text p { margin: 0; font-size: 15px; color: var(--text); opacity: .9; }
-.presenter-controls { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; max-width: 300px; }
+.presenter-controls { display: flex; gap: 8px; flex-shrink: 0; justify-content: flex-end; }
 .presenter-controls .btn-primary { padding: 8px 16px; }
 @media (max-width: 700px) {
   .presenter-body { flex-direction: column; align-items: stretch; }
-  .presenter-controls { max-width: none; justify-content: stretch; }
+  .presenter-controls { flex-wrap: wrap; justify-content: stretch; }
   .presenter-controls > * { flex: 1; }
   .presenter-text h3 { font-size: 20px; }
   .presenter-text p { font-size: 14px; }
@@ -753,10 +763,22 @@ kbd {
 .consult-dialog { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); }
 .consult-dialog::backdrop { background: rgba(6, 5, 16, 0.72); }
 .consult-dialog form { display: flex; flex-direction: column; gap: 16px; padding: 22px; }
-.consult-dialog h3 { margin: 0; font: 600 26px/1.1 var(--serif); }
-.consult-dialog header p { margin: 4px 0 0; font-size: 14px; }
+/* a painted strip across the top; dialogs that make a PDF show its cover in it, the rest the wheel */
+.consult-dialog header { position: relative; isolation: isolate; overflow: hidden; flex: none; margin: -22px -22px 0; padding: 26px 176px 22px 22px;
+  background: linear-gradient(180deg, transparent 40%, var(--surface)), linear-gradient(90deg, var(--surface), rgba(24, 19, 58, 0.72) 45%, transparent), var(--art-nebula) 100% 34% / cover; }
+.consult-dialog header::after { content: ''; position: absolute; z-index: -1; right: 74px; top: -92px; width: 210px; height: 210px; background: var(--art-wheel) center / contain no-repeat; }
+.consult-dialog form > header::before, .consult-dialog form > header::after { content: ''; position: absolute; z-index: -1; right: 46px; top: 16px; width: 96px; height: 136px; border-radius: 4px; box-shadow: 0 10px 26px rgba(3, 2, 18, 0.7); }
+.consult-dialog form > header::before { background: linear-gradient(#f7efdc, #e4d4b2); transform: rotate(13deg) translate(8px, 2px); }
+.consult-dialog form > header::after { background: linear-gradient(#ffe7ae, #e9bd62) 50% 17px / 46px 2px no-repeat, linear-gradient(#e9dcff, #e9dcff) 50% 24px / 30px 1px no-repeat, var(--art-wheel) 50% 82px / 74px no-repeat, var(--art-nebula) 60% 50% / cover; outline: 1px solid rgba(255, 214, 138, 0.75); outline-offset: -4px; transform: rotate(5deg); }
+.consult-dialog h3 { margin: 0; font: 600 32px/1.1 var(--serif); }
+.consult-dialog header p { margin: 6px 0 0; font-size: 14px; color: #d9d0f2; }
 .consult-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 720px) { .consult-grid { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .consult-dialog form > header { padding: 22px 22px 16px; }
+  .consult-dialog form > header h3 { min-height: 62px; padding-right: 104px; font-size: 28px; }
+  .consult-dialog form > header::before, .consult-dialog form > header::after { right: 26px; top: -58px; }
+}
 .consult-dialog fieldset { border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .consult-dialog legend { color: var(--accent); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 0 6px; }
 .consult-dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
@@ -859,8 +881,7 @@ button.antar:hover { border-color: var(--accent); }
 
 .export-dialog { width: min(980px, calc(100vw - 32px)); }
 .export-wrap { display: grid; gap: 14px; padding: 20px 22px 22px; }
-.export-wrap header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.export-wrap header h3 { margin: 0; font: 600 26px/1.1 var(--serif); }
+.export-wrap header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: -20px; padding-right: 22px; }
 .export-tabs { flex-wrap: wrap; }
 .export-close { margin-left: auto; }
 .export-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -889,6 +910,8 @@ button.antar:hover { border-color: var(--accent); }
 @media (max-width: 760px) {
   .export-grid { grid-template-columns: 1fr; }
   .export-wrap { padding: 18px 16px; }
+  .export-wrap header { margin: -18px -16px 0; padding: 20px 16px 14px; }
+  .export-wrap header::after { display: none; }
   .export-tabs { order: 1; flex-basis: 100%; flex-wrap: nowrap; }
   .export-tabs button { padding-inline: 6px; }
 }

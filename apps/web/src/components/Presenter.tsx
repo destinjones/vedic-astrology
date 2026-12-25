@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Step } from '../lib/walkthrough';
+import { Icon } from './Icon';
 
 interface Props {
   steps: Step[];
@@ -52,7 +53,7 @@ export function Presenter({ steps, onStep, onExit }: Props) {
           <button className="btn-ghost" onClick={() => setI((n) => Math.max(n - 1, 0))} disabled={i === 0} aria-label="Previous step">←</button>
           <button className="btn-primary" onClick={() => (last ? onExit() : setI((n) => n + 1))}>{last ? 'Finish' : 'Next →'}</button>
           <button className={`btn-ghost ${playing ? 'is-saved' : ''}`} onClick={() => setAuto((a) => !a)} title="Advance every 14 seconds, for a recorded walkthrough">
-            {playing ? '❚❚ Pause' : '▶ Auto-play'}
+            {playing ? <><Icon name="pause" /> Pause</> : <><Icon name="start" /> Auto-play</>}
           </button>
           <button className="btn-ghost" onClick={onExit}>Exit</button>
         </div>

@@ -7,6 +7,7 @@ import { NorthChart } from '../components/NorthChart';
 import { SouthChart } from '../components/SouthChart';
 import { useI18n } from '../i18n';
 import { shiftLocal } from './time';
+import { Icon } from '../components/Icon';
 
 const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 const RANGES = [{ m: 30, label: '±30 min' }, { m: 180, label: '±3 hours' }, { m: 720, label: '±12 hours' }];
@@ -162,7 +163,7 @@ export default function BirthTimeSlider({ chart, style, onApply }: { chart: Char
         </div>
         <div className="bts-controls">
           <button className="btn-ghost" onClick={() => setOffset((o) => Math.max(-range, o - 1))} aria-label="One minute earlier">−1m</button>
-          <button className="btn-ghost" onClick={() => setPlaying((p) => !p)}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
+          <button className="btn-ghost" onClick={() => setPlaying((p) => !p)}>{playing ? <><Icon name="pause" /> Pause</> : <><Icon name="start" /> Play</>}</button>
           <button className="btn-ghost" onClick={() => setOffset((o) => Math.min(range, o + 1))} aria-label="One minute later">+1m</button>
           <button className="btn-ghost" onClick={() => { setPlaying(false); setOffset(0); }} disabled={offset === 0}>Reset</button>
           <select value={range} onChange={(e) => { setRange(+e.target.value); setOffset(0); }} aria-label="Range">

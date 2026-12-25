@@ -7,6 +7,7 @@ import type { BirthInput, Chart, PlanetId } from '../types/chart';
 import { ART, grahaArt, rashiArt } from '../data/art';
 import { selfContained } from '../export/inline';
 import { svgToPng } from '../export/raster';
+import { Icon } from '../components/Icon';
 
 function download(data: BlobPart, type: string, name: string) {
   const a = document.createElement('a');
@@ -136,7 +137,7 @@ export function TimeCapsule({ chart }: { chart: Chart }) {
           return (
             <li key={c.id} className={`ks-item is-${state}`}>
               <div className="ks-item-head">
-                <b>{state === 'sealed' ? '🔒 Sealed' : state === 'ready' ? '🔓 Ready to open' : state === 'open' ? 'Opened' : `Scored: ${CAPSULE_SCORES[c.score!]}`}</b>
+                <b>{state === 'sealed' ? <><Icon name="lock" /> Sealed</> : state === 'ready' ? <><Icon name="unlock" /> Ready to open</> : state === 'open' ? 'Opened' : `Scored: ${CAPSULE_SCORES[c.score!]}`}</b>
                 <span className="muted">sealed {c.sealedAt.slice(0, 10)}{c.context ? `, in ${c.context}` : ''} · {state === 'sealed' ? `opens ${untilText(c.opensAt)}` : `opened ${c.openedAt?.slice(0, 10) ?? 'now'}${c.openedEarly ? ' (early)' : ''}`}</span>
                 {valid[c.id] === false && <span className="ks-warn">seal broken</span>}
               </div>

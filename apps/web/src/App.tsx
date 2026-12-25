@@ -614,7 +614,7 @@ export default function App() {
   const retro = chart?.planets.filter((p) => p.retrograde && p.id !== 'rahu' && p.id !== 'ketu') ?? [];
 
   return (
-    <div className={`app ${presenting ? 'is-presenting' : ''}`}>
+    <div className={`app ${presenting ? 'is-presenting' : ''}`} style={{ '--art-nebula': `url("${ART.nebula}")`, '--art-wheel': `url("${ART.wheelDisc}")` } as React.CSSProperties}>
       <a className="skip-link" href={chart ? '#chart' : '#intake'}>{chart ? 'Skip to the chart' : 'Skip to the birth details'}</a>
       <div
         className={`backdrop ${chart ? 'backdrop-cosmos' : 'backdrop-hero'}`}
@@ -866,8 +866,10 @@ export default function App() {
                   <button className="btn-ghost sm" onClick={() => setExportTab('image')} title="PNG or SVG of this chart, a share card, embed code or stickers"><Icon name="export" /> Export</button>
                 </div>
               </div>
-              <VargaSwitcher value={vargaId} onChange={setVargaId} />
-              {chart.engineContext && vargaId === 'D1' && <ChalitControl mode={houseMode} onChange={setHouseMode} chalit={chalit} />}
+              <div className="chart-bar">
+                <VargaSwitcher value={vargaId} onChange={setVargaId} />
+                {chart.engineContext && vargaId === 'D1' && <ChalitControl mode={houseMode} onChange={setHouseMode} chalit={chalit} />}
+              </div>
               {display.chartTable ? (
                 <ChartTable chart={chart} varga={varga} selection={selection} onSelect={pick} />
               ) : (

@@ -38,6 +38,26 @@ export async function computeChart(input: BirthInput): Promise<Chart> {
   }
 }
 
+/** Only the rising sign and the Moon's sign (1–12): enough to draw a chart in a list, and far quicker than all of it. */
+export async function risingAndMoon(input: BirthInput): Promise<{ rising: number; moon: number } | null> {
+  try {
+    const engine = await loadEngine();
+    const c = engine.computeChart(
+      {
+        date: input.date,
+        time: input.time,
+        place: { latitude: input.latitude, longitude: input.longitude, timezone: input.timezone || undefined },
+        utcOffsetMinutes: input.utcOffsetMinutes,
+        calendar: input.calendar,
+      },
+      { ayanamsa: input.ayanamsa, dashaLevels: 1, strength: false, vargas: ['D1'] },
+    );
+    return { rising: c.ascendant.sign, moon: c.planets.moon.sign };
+  } catch {
+    return null;
+  }
+}
+
 export async function searchPlaces(query: string, signal?: AbortSignal) {
   const { geocode } = await import('@vedic/engine');
   return geocode(query, { limit: 6, signal });
