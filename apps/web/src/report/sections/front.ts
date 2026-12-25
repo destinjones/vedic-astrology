@@ -241,7 +241,7 @@ export function welcome(doc: ReportDoc, ctx: ReportContext) {
   doc.setRunning('Welcome');
   const named = ctx.chart.input.name?.trim();
   doc.label('Before you begin');
-  doc.para(named ? `Dear ${named.split(' ')[0]},` : 'Welcome,', { font: F.serifBold, size: 32, color: C.ink, leading: 1.2, after: 6 });
+  doc.para(named ? `Dear ${named.split(' ')[0]},` : 'Welcome', { font: F.serifBold, size: 32, color: C.ink, leading: 1.2, after: 6 });
   doc.dropCap(
     'This report is a map of the sky at the moment you were born, read through Jyotisha, the astrology of India. Jyotisha means "the science of light". For more than two thousand years its astrologers have read a birth chart as a picture of the karma a person arrives with: the gifts that come easily, the lessons that keep returning, and the seasons of life when each of them ripens.',
     { size: 12.4, leading: 1.46, after: 7 },

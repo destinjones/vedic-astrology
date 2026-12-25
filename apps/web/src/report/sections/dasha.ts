@@ -1,4 +1,4 @@
-import type { DashaPeriod } from '@vedic/timing';
+import { type DashaPeriod, reasonText } from '@vedic/timing';
 import { NAKSHATRAS, PLANET_BY_ID } from '../../data/constants';
 import { heatLegend, periodBand } from '../charts';
 import type { ReportDoc } from '../doc';
@@ -144,8 +144,8 @@ function greatPeriod(doc: ReportDoc, d: DashaPeriod, birth: Date, now: Date) {
 
 function period(doc: ReportDoc, d: DashaPeriod, facts = true) {
   const reasons = d.reasons.slice(0, 7);
-  const good = reasons.filter((r) => r.weight > 0).map((r) => `${r.text} (+${Math.round(r.weight)})`);
-  const hard = reasons.filter((r) => r.weight < 0).map((r) => `${r.text} (${Math.round(r.weight)})`);
+  const good = reasons.filter((r) => r.weight > 0).map((r) => `${reasonText(r)} (+${Math.round(r.weight)})`);
+  const hard = reasons.filter((r) => r.weight < 0).map((r) => `${reasonText(r)} (${Math.round(r.weight)})`);
   if (facts) doc.facts([
     ['Score', `${signed(d.score)} of 100`],
     ['Tone', toneWord(d.score)],

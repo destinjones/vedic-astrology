@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactElement, ty
 import type { Ephemeris, NatalChart, Planet, Reason, Tone } from '../src/types';
 import { SEVEN, SIGNS } from '../src/types';
 import { buildTimeline, type CombinedPoint, type Timeline, type Window as TWindow } from '../src/timeline';
-import { activeDashas, type DashaPeriod, HOUSE_TOPICS } from '../src/dasha';
+import { activeDashas, type DashaPeriod, HOUSE_TOPICS, reasonText } from '../src/dasha';
 import { type RetrogradePeriod, retroStatusAt, RETRO_MEANING, RETRO_PLANETS } from '../src/retrograde';
 import { type SadeSatiSpell, type SaturnPhase, SATURN_PHASE_TEXT, transitSnapshot } from '../src/transits';
 import { BAV_TOTALS } from '../src/ashtakavarga';
@@ -699,7 +699,7 @@ function Reasons({ reasons }: { reasons: Reason[] }) {
             <div className="vt-rbar" title={`${signed(Math.round(r.weight))}`}>
               <i style={{ left: r.weight >= 0 ? '50%' : `${50 - w}%`, width: `${w}%`, background: scoreColor(r.weight >= 0 ? 60 : -60) }} />
             </div>
-            <span>{r.weight >= 0 ? '▲' : '▼'} {r.text}</span>
+            <span>{r.weight >= 0 ? '▲' : '▼'} {reasonText(r)}</span>
           </li>
         );
       })}

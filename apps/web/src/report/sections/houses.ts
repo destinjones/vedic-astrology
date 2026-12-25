@@ -2,7 +2,7 @@ import { aspectsOnHouse, fromEngineChart, getHouse, getSign } from '@vedic/inter
 import type { PlanetId } from '../../types/chart';
 import { PLANET_BY_ID, signInfo } from '../../data/constants';
 import type { ReportDoc } from '../doc';
-import { list, ordinal } from '../format';
+import { cap, list, ordinal } from '../format';
 import { C, CONTENT_W, F, MARGIN, toneColor } from '../theme';
 import type { ReportContext, SectionHelpers } from '../types';
 
@@ -97,7 +97,7 @@ export async function houses(doc: ReportDoc, ctx: ReportContext, h: SectionHelpe
       doc.line(`${shortName(n)} · ${getSign(sign).name}`.toUpperCase(), x + 39, y + 2, { font: F.sansBold, size: 6.4, color: C.gold, charSpace: 1 });
       doc.glyph('signs', sign, x + w - 8, y + 9, 15, C.goldMid, C.card);
       doc.y = y + 12;
-      doc.within(x + 39, w - 62, () => doc.para(hp.label, { font: F.serifBold, size: 14.5, color: C.ink, leading: 1.12, after: 0 }));
+      doc.within(x + 39, w - 62, () => doc.para(cap(hp.label), { font: F.serifBold, size: 14.5, color: C.ink, leading: 1.12, after: 0 }));
       doc.y = Math.max(doc.y, y + 33) + 6;
       if (inside.length) {
         inside.forEach((id, i) => doc.orb(id, x + 9 + i * 21, doc.y + 9, 9));

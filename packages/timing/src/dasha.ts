@@ -238,6 +238,12 @@ export interface RawDasha {
   children?: RawDasha[];
 }
 
+/** A reason written for people: "[Mercury] placed in the 1st house" becomes "Mercury: placed in the 1st house". */
+export function reasonText(reason: Reason): string {
+  const text = reason.text.replace(/^\[(\w+)\] (.*)$/, (_, who: string, rest: string) => (rest.startsWith(who) ? rest : `${who}: ${rest}`));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** Attach favourability scores, reasons and themes to a dasha tree. */
 export function scoreDashaTree(chart: NatalChart, tree: RawDasha[]): DashaPeriod[] {
   const cache = new Map<Planet, ReturnType<typeof lordStrength>>();

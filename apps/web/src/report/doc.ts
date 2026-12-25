@@ -432,8 +432,8 @@ export class ReportDoc {
     pdf.restoreGraphicsState();
   }
 
-  /** Fill a box with a picture, cutting off what does not fit. A box on the page's edge runs on into the bleed. */
-  cover(img: Img, x: number, y: number, w: number, h: number, radius = 0) {
+  /** Fill a box with a picture, cutting off what does not fit: `focus` 0 keeps its top, 1 its foot. A box on the page's edge runs on into the bleed. */
+  cover(img: Img, x: number, y: number, w: number, h: number, radius = 0, focus = 0.5) {
     const b = this.bleed;
     if (b && !radius) {
       if (x <= 0) { x -= b; w += b; }
@@ -442,7 +442,7 @@ export class ReportDoc {
       if (y + h >= PAGE.h - 0.5) h += b;
     }
     const s = Math.max(w / img.w, h / img.h);
-    const put = () => this.pdf.addImage(img.data, 'JPEG', x + (w - img.w * s) / 2, y + (h - img.h * s) / 2, img.w * s, img.h * s, img.alias, 'FAST');
+    const put = () => this.pdf.addImage(img.data, 'JPEG', x + (w - img.w * s) / 2, y + (h - img.h * s) * focus, img.w * s, img.h * s, img.alias, 'FAST');
     this.clipped(() => (radius ? this.pdf.roundedRect(x, y, w, h, radius, radius, null as never) : this.pdf.rect(x, y, w, h, null as never)), put);
   }
 

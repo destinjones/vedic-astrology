@@ -207,7 +207,7 @@ function birthday(doc: ReportDoc, ctx: ReportContext) {
   };
   const top = doc.y + 2;
   const H = Math.max(140, Math.min(250, doc.room - doc.height(words, CONTENT_W) - 22));
-  doc.cover(art.sky, MARGIN.left, top, CONTENT_W, H, 10);
+  doc.cover(art.sky, MARGIN.left, top, CONTENT_W, H, 10, 0); // the top of the picture, where no bright star runs through the words
   doc.stroke(C.goldMid, 1).pdf.roundedRect(MARGIN.left, top, CONTENT_W, H, 10, 10, 'S');
   const r = Math.min(76, H * 0.36);
   moonPhase(doc, MARGIN.left + 104, top + H / 2, r, apart, chart.input.latitude < 0);
