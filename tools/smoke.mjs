@@ -256,6 +256,7 @@ try {
   const ogJpg = await fetch(`${url}${BASE}og/indira-gandhi.jpg`);
   if (!ogJpg.ok) problems.push('link preview image og/indira-gandhi.jpg is missing');
   // axe-core on every page, with every section of the chart opened (see tools/a11y.mjs)
+  await Promise.all([page, fresh, embed].map((p) => p.close())); // an open chart would compete with it for the processor
   problems.push(...(await checkA11y(browser, url, BASE)).problems);
 } catch (e) {
   // a step that throws still reports what went wrong before it

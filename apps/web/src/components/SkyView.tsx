@@ -108,6 +108,7 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
   useEffect(() => { if (calm) setSpin(false); }, [calm]);
   const controlsRef = useRef<OrbitControls | null>(null);
   const captureRef = useRef<SkyCapture | null>(null);
+  const wakeRef = useRef(() => {});
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -171,7 +172,10 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       labels.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      drawn = 0;
     };
+    let drawn = 0; // when the last picture was drawn; 0 asks for a new one
+    wakeRef.current = () => { drawn = 0; };
     resize();
     // narrow screens need the camera further back to fit the wheel
     const fitFor = (aspect: number) => Math.max(1, 1.22 / aspect);
@@ -336,6 +340,8 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       light(cam);
       const stars = starScale.value;
       starScale.value = H / host.clientHeight;
+      lamp.castShadow = true;
+      renderer.shadowMap.needsUpdate = true;
       try {
         for (let y = 0; y < H; y += tile) {
           for (let x = 0; x < W; x += tile) {
@@ -351,6 +357,7 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       } finally {
         cam.clearViewOffset();
         starScale.value = stars;
+        lamp.castShadow = !held;
         renderer.setPixelRatio(prevRatio);
         renderer.setSize(prevSize.x, prevSize.y);
         renderer.setAnimationLoop(frame);
@@ -366,15 +373,39 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       return { canvas: out, labels };
     };
 
+    // On a machine that can't keep up, draw fewer pixels first. If that isn't enough, drop the shadows
+    // and hold still until touched, so the rest of the page stays quick.
+    let held = false, dragging = false, looks = 12, times: number[] = [];
+    const density = (r: number) => { renderer.setPixelRatio(r); starScale.value = r; };
+    const ease = (ms: number) => {
+      times.push(ms);
+      if (times.length < 4 || times.reduce((a, b) => a + b) < 900) return;
+      const typical = times.sort((a, b) => a - b)[times.length >> 1], ratio = renderer.getPixelRatio();
+      times = [];
+      looks--;
+      if (typical > 90 && (ratio <= 1 || typical > 200)) {
+        held = true;
+        lamp.castShadow = false;
+        density(Math.min(ratio, 1) * 0.75);
+        setSpin(false);
+      } else if (typical > 40 && ratio > 1) density(Math.max(1, ratio * 0.7));
+    };
+    controls.addEventListener('start', () => { dragging = true; times = []; });
+    controls.addEventListener('end', () => { dragging = false; });
+
     let last = performance.now();
     const frame = () => {
       const now = performance.now(), dt = (now - last) / 1000;
       last = now;
-      if (!reducedMotion()) {
+      const moved = controls.update();
+      const still = held || reducedMotion();
+      if (still && !moved && drawn && now - drawn < 3000) return;
+      drawn = now;
+      if (looks && !held && !dragging && nodesRef.current.length) ease(dt * 1000);
+      if (!still) {
         for (const s of spinners) s.rotation.y += dt * 0.12;
         for (const n of nodesRef.current) if (n.halo.visible) n.halo.rotation.z += dt * 0.8;
       }
-      controls.update();
       light(camera);
       behind();
       renderer.render(scene, camera);
@@ -383,7 +414,7 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
     // Only animate while the view is on screen. Drawing the 3D scene every frame while it is
     // scrolled away kept the CPU busy and, without a GPU, made the rest of the page unresponsive.
     const io = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) { last = performance.now(); renderer.setAnimationLoop(frame); }
+      if (entry?.isIntersecting) { last = performance.now(); drawn = 0; renderer.setAnimationLoop(frame); }
       else renderer.setAnimationLoop(null);
     });
     io.observe(host);
@@ -422,6 +453,7 @@ export default function SkyView({ chart: natal, selection, onSelect }: Props) {
       n.halo.visible = n.id === sel;
       n.label.classList.toggle('is-selected', n.id === sel);
     }
+    wakeRef.current();
   }, [selection, status]);
 
   useEffect(() => { if (controlsRef.current) controlsRef.current.autoRotate = spin; }, [spin, status]);

@@ -55,7 +55,10 @@ export function Overview({ chart, onRead, onGo }: Props) {
   return (
     <div className="ov" id="overview">
       <section className="ov-hero" aria-label="You at a glance">
-        <img className="ov-hero-art" src={ART.nebula} alt="" decoding="async" />
+        <picture>
+          <source media="(max-width: 1100px)" srcSet={ART.birthTall} />
+          <img className="ov-hero-art" src={ART.birth} alt="" decoding="async" />
+        </picture>
         <div className="ov-intro">
           <small className="kicker">{longDate(chart.input.date)} · {chart.input.time.slice(0, 5)} · {chart.input.place}</small>
           <h2>{chart.input.name ? `The sky of ${chart.input.name}` : 'The sky you were born under'}</h2>

@@ -57,6 +57,9 @@ export const ART = {
   cover: cosmos(manifest.pages.cover.path),
   paper: cosmos(manifest.pages.paper.path),
   plate: cosmos(manifest.pages.plate.path),
+  /** The night behind the first screen: wide over hills and a temple, or upright for a phone. */
+  birth: cosmos(manifest.pages.birth.path),
+  birthTall: cosmos(manifest.pages.birthTall.path),
   /** A plum nebula with room for words on it. */
   nebula: cosmos(manifest.pages.cover.path),
   radii: manifest.conventions.wheelRadii,

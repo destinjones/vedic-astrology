@@ -19,7 +19,7 @@ for kind in ("rashis", "nakshatras"):
     print(kind, len(files), "small copies")
 
 os.makedirs(os.path.join(ART, "scenes", "small"), exist_ok=True)
-files = [f for f in sorted(glob.glob(os.path.join(ART, "scenes", "*.webp"))) if os.path.basename(f) not in ("cover.webp", "paper.webp", "plate.webp")]
+files = [f for f in sorted(glob.glob(os.path.join(ART, "scenes", "*.webp"))) if os.path.basename(f) not in ("cover.webp", "paper.webp", "plate.webp", "birth.webp", "birth-tall.webp")]
 for path in files:
     im = Image.open(path).convert("RGB")
     im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS).save(os.path.join(ART, "scenes", "small", os.path.basename(path)), quality=78, method=6)

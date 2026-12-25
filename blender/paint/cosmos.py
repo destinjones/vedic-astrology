@@ -92,8 +92,8 @@ def _stars(img, xs, ys, mag, tint, core, scale):
                core * (0.60 + 0.50 * min(1.6, m) ** 0.6), 1.0 if big else 0.0, scale * 13 * min(2.2, m) if m > 1.7 else 0.0)
 
 
-def stars(img, count=11000, seed=1, gain=1.0, density=None, bright=1.0):
-    """Scatter stars: many faint, few bright, blue-white to amber. `density` thins them out where it is dark."""
+def stars(img, count=11000, seed=1, gain=1.0, density=None, bright=1.0, flares=2):
+    """Scatter stars: many faint, few bright, blue-white to amber. `density` thins them out where it is dark; `flares` is how many get the crossed flare of a lens."""
     h, w = img.shape[:2]
     rng = np.random.default_rng(seed)
     k = h / 1080
@@ -106,9 +106,8 @@ def stars(img, count=11000, seed=1, gain=1.0, density=None, bright=1.0):
         n = len(xs)
     mag = np.minimum(3.0, 0.050 * (rng.random(n) ** -0.52)) * gain
     mag[mag > 0.9] *= bright
-    # only a couple get the crossed flare of a lens
     order = np.argsort(-mag)
-    mag[order[2:]] = np.minimum(mag[order[2:]], 1.65)
+    mag[order[flares:]] = np.minimum(mag[order[flares:]], 1.65)
     t = rng.random(n)
     cool, warm, white = np.array([0.62, 0.76, 1.0]), np.array([1.0, 0.72, 0.42]), np.array([1.0, 0.97, 0.92])
     tint = np.where(t[:, None] < 0.45, cool + (white - cool) * (t[:, None] / 0.45), white + (warm - white) * ((t[:, None] - 0.45) / 0.55) ** 2)

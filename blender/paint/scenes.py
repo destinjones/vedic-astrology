@@ -26,14 +26,14 @@ STARS = os.path.join(HERE, "..", "..", "packages", "sky", "src", "data", "stars.
 W, H = 1600, 1000
 
 
-def night(w, h, seed, palette, exposure=1.0, count=11000, vig=0.55, second=None, **k):
+def night(w, h, seed, palette, exposure=1.0, count=11000, vig=0.55, second=None, flares=2, **k):
     """Gas and stars, developed to display colour. `second` lays another cloud of another colour over it."""
     g = cosmos.gas(w, h, seed=seed, palette=palette, **k)
     if second:
         pal, amount = second
         g += amount * cosmos.gas(w, h, seed=seed + 40, palette=pal, zoom=k.get("zoom", 1.0) * 1.15, centre=(-0.5, 0.3), tilt=k.get("tilt", 30) + 70,
                                  width=0.5, density=1.0, band=0.25, dust=0.8)
-    cosmos.stars(g, count, int(seed * 10), 1.0, g.mean(-1), bright=0.8)
+    cosmos.stars(g, count, int(seed * 10), 1.0, g.mean(-1), bright=0.8, flares=flares)
     g = cosmos.vignette(cosmos.bloom(g, 0.35), vig)
     return srgb(film(g, exposure)).astype(np.float32)
 
@@ -241,8 +241,9 @@ def dasha(w, h):
     return gold_lines(img, rings, 1.3 * k, 0.55, haze=6)
 
 
-def hills(img, seed, layers, haze=(0.10, 0.18, 0.26)):
-    """Ridges one behind another, each nearer and darker. A layer is (how near, height, roughness, colour)."""
+def hills(img, seed, layers, haze=(0.10, 0.18, 0.26), soft=0):
+    """Ridges one behind another, each nearer and darker. A layer is (how near, height, roughness, colour).
+    `soft` evens out the haze under a jagged ridge, over that many thousandths of the height."""
     h, w = img.shape[:2]
     k = h / 1000
     ys = np.mgrid[0:h, 0:w][0].astype(np.float32)
@@ -254,7 +255,8 @@ def hills(img, seed, layers, haze=(0.10, 0.18, 0.26)):
             ridge += np.interp(np.linspace(0, f, w), np.arange(int(f) + 3), rng.normal(0, 1, int(f) + 3)) * rough / 1.8 ** o
         line = (base + ridge) * h
         m = np.clip((ys - line[None, :]) / (1.6 * k) + 0.5, 0, 1)[..., None]
-        mist = np.exp(-np.maximum(ys - line[None, :], 0) / (90 * k))[..., None] * np.array(haze, np.float32) * (1 - near)
+        top = cv2.GaussianBlur(line[None, :], (0, 0), soft * k)[0] if soft else line
+        mist = np.exp(-np.maximum(ys - top[None, :], 0) / (90 * k))[..., None] * np.array(haze, np.float32) * (1 - near)
         img = img * (1 - m) + (np.array(tone, np.float32) + mist) * m
     return img
 
@@ -488,6 +490,31 @@ def cover(w, h):
     return shade(shade(img, "bottom", 0.78, 0.48), "top", 0.45, 0.80)
 
 
+def birth(w, h):
+    """The night a person was born: the Milky Way over quiet hills. The wheel stands at the right, the words at the left.
+    Upright, for phones, it is sky alone, brightest at the top where the wheel is."""
+    if h > w:
+        img = night(w, h, 141.7, VIOLET, 0.95, tilt=52, centre=(0.02, 0.62), width=0.42, band=0.95, second=(ROSE, 0.6), vig=0.3, count=9000, flares=0)
+        img = glow(img, w * 0.5, h * 0.17, h * 0.26, (0.95, 0.60, 0.40), 0.35)
+        return shade(img, "bottom", 0.55, 0.30)
+    k = h / 1000
+    img = night(w, h, 141.7, VIOLET, 0.95, tilt=26, centre=(1.15, 0.12), width=0.46, band=0.95, second=(ROSE, 0.6), vig=0.35, count=14000, flares=0)
+    img = glow(img, w * 0.79, h * 0.50, 640 * k, (0.95, 0.60, 0.40), 0.30)
+    img = glow(img, w * 0.70, h * 0.93, 1000 * k, (1.0, 0.54, 0.34), 0.55, 1.6)
+    img = hills(img, 52, ((0.0, 0.862, 0.056, (0.165, 0.080, 0.205)), (0.35, 0.900, 0.034, (0.095, 0.044, 0.150))), (0.36, 0.17, 0.20), soft=60)
+    # a small temple on the near hill, with a lamp in its doorway
+    mask = np.zeros((h * 2, w * 2), np.uint8)
+    x, base = w * 0.575, h * 0.945
+    for dx, wide, tall in ((0, 58, 116), (-42, 34, 70), (42, 34, 70), (-72, 22, 44), (72, 22, 44)):
+        cv2.fillPoly(mask, [np.round(np.array(shrine(x + dx * k, base, wide * k, tall * k)) * 2).astype(np.int32)], 255, cv2.LINE_AA)
+    cv2.rectangle(mask, (int((x - 92 * k) * 2), int((base - k) * 2)), (int((x + 92 * k) * 2), int((base + 30 * k) * 2)), 255, -1)
+    m = cv2.resize(mask, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+    img = img * (1 - m) + np.array([0.040, 0.020, 0.075], np.float32) * m
+    img = hills(img, 19, ((0.8, 0.938, 0.016, (0.030, 0.016, 0.066)),), (0.10, 0.05, 0.08))
+    img = glow(img, x, base - 20 * k, 60 * k, (1.0, 0.70, 0.34), 0.9)
+    return shade(img, "left", 0.40, 0.45)
+
+
 def lotus_ring(cx, cy, count, r0, r1, wide=0.94, turn=0.0, scales=(1.0, 0.72)):
     """Outlines of a ring of lotus petals."""
     out = []
@@ -577,8 +604,10 @@ def plate(w, h):
     img = screen(img, srgb(film(g, 0.30)).astype(np.float32) * 0.55)
     c, k = w / 2, w / 700
     lines = lotus_ring(c, c, 12, 78 * k, 190 * k) + lotus_ring(c, c, 24, 194 * k, 290 * k) + lotus_ring(c, c, 48, 296 * k, 345 * k) + [circle(c, c, q * k, 300) for q in (30, 74, 192, 293, 348)]
-    m = lines_mask(w, h, lines, 1.1 * k)[..., None]
-    img = screen(img, m * np.array([0.34, 0.36, 0.62]) * 0.34)
+    m = lines_mask(w, h, lines, 1.1 * k)
+    cut = cv2.GaussianBlur(cv2.warpAffine(m, np.float32([[1, 0, 0.9 * k], [0, 1, 1.1 * k]]), (w, h)), (0, 0), 0.7 * k)
+    img = img * (1 - 0.34 * np.clip(cut - m, 0, 1))[..., None]          # the shadow side of the cut
+    img = screen(img, m[..., None] * np.array([0.34, 0.36, 0.62]) * 0.36)
     dust = np.zeros((h, w, 3), np.float32)
     cosmos.stars(dust, 700, 6, 1.0, np.full((h, w), 0.1), bright=0.4)
     return screen(img, srgb(np.clip(dust, 0, 1)).astype(np.float32) * 0.6)
@@ -698,9 +727,11 @@ def main():
              ("cosmos-mobile", page_background, 1080, 1920, os.path.join(bg, "cosmos-mobile.webp"), 74),
              ("hero", hero, 2560, 1440, os.path.join(bg, "navagraha-hero.webp"), 82),
              ("hero-mobile", hero, 1080, 1920, os.path.join(bg, "navagraha-hero-mobile.webp"), 80),
+             ("birth", birth, 2200, 1000, os.path.join(folder, "birth.webp"), 78),
+             ("birth-tall", birth, 1000, 2200, os.path.join(folder, "birth-tall.webp"), 76),
              ("cover", cover, 1240, 1754, os.path.join(folder, "cover.webp"), 80),
              ("paper", paper, 1240, 1754, os.path.join(folder, "paper.webp"), 72),
-             ("plate", plate, 700, 700, os.path.join(folder, "plate.webp"), 78)]
+             ("plate", plate, 1400, 1400, os.path.join(folder, "plate.webp"), 86)]
     os.makedirs(os.path.join(ART, "orbs"), exist_ok=True)
     orbs = [(f"orb-{g}", orb(g), 192, 192, os.path.join(ART, "orbs", f"{g}.webp"), 84) for g in ORB]
     jobs += orbs

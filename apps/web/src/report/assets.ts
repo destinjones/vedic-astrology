@@ -93,7 +93,7 @@ export async function loadArt(ascendant = 180): Promise<ReportArt> {
   const [paper, sky, plate, wheel, ...orbs] = await Promise.all([
     prepare(ART.paper, 'paper', { w: 1100, quality: 0.8 }),
     prepare(ART.cover, 'sky', { w: 1100, quality: 0.8 }),
-    prepare(ART.plate, 'plate', { w: 640, quality: 0.84 }),
+    prepare(ART.plate, 'plate', { w: 960, quality: 0.84 }),
     prepare(ART.wheelTop, 'wheel', { w: 1360, bg: GOLD, rotate: ascendant - 180 }),
     ...IDS.map((id) => prepare(grahaArt(id).orb, `orb-${id}`, { w: 176, quality: 0.86 })),
   ]);

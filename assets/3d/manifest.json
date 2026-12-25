@@ -978,7 +978,15 @@
     },
     "plate": {
       "path": "scenes/plate.webp",
-      "bytes": 24854
+      "bytes": 108928
+    },
+    "birth": {
+      "path": "scenes/birth.webp",
+      "bytes": 86588
+    },
+    "birthTall": {
+      "path": "scenes/birth-tall.webp",
+      "bytes": 55896
     }
   },
   "wheel": {

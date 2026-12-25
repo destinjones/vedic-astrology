@@ -73,7 +73,7 @@ def main():
             for i, name in enumerate(NAKSHATRAS)
         ],
         "scenes": {name: {**entry(f"scenes/{name}.webp"), "small": entry(f"scenes/small/{name}.webp")} for name in SCENES},
-        "pages": {"cover": entry("scenes/cover.webp"), "paper": entry("scenes/paper.webp"), "plate": entry("scenes/plate.webp")},
+        "pages": {"cover": entry("scenes/cover.webp"), "paper": entry("scenes/paper.webp"), "plate": entry("scenes/plate.webp"), "birth": entry("scenes/birth.webp"), "birthTall": entry("scenes/birth-tall.webp")},
         "wheel": {"top": entry("wheel/wheel-top.webp"), "disc": entry("wheel/wheel-disc.webp"), "hero": entry("wheel/wheel-hero.webp")},
         "sky3d": {"sky": entry("textures/sky.webp"), "wheel": entry("textures/wheel.webp"), "wheelRelief": entry("textures/wheel-relief.webp"),
                   "wheelMetal": entry("textures/wheel-metal.webp"), "rings": entry("textures/shani-rings.webp")},
