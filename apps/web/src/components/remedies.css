@@ -1,5 +1,5 @@
 /* Remedies section */
-.rm-notice { border: 1px solid rgba(242, 193, 78, .35); background: rgba(242, 193, 78, .07); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; line-height: 1.5; }
+.rm-notice { border: 1px solid color-mix(in srgb, var(--mid) 35%, transparent); background: color-mix(in srgb, var(--mid) 7%, transparent); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; line-height: 1.5; }
 .rm-notice details { margin-top: 4px; }
 .rm-notice summary { cursor: pointer; color: var(--accent); }
 .rm-notice ul { margin: 6px 0 0; padding-left: 18px; }
@@ -20,8 +20,8 @@
 .rm-toggle { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .rm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-top: 10px; align-items: start; }
 .rm-graha { border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; background: rgba(255, 255, 255, .02); min-width: 0; }
-.rm-graha.sev-moderate, .rm-graha.sev-strong { border-color: rgba(255, 107, 107, .35); }
-.rm-graha.sev-mild { border-color: rgba(242, 193, 78, .3); }
+.rm-graha.sev-moderate, .rm-graha.sev-strong { border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+.rm-graha.sev-mild { border-color: color-mix(in srgb, var(--mid) 30%, transparent); }
 .rm-graha header { display: flex; gap: 10px; align-items: flex-start; }
 .rm-glyph { font-size: 26px; line-height: 1; width: 30px; text-align: center; }
 .rm-graha h5 { margin: 0 0 4px; font: 600 18px var(--serif); }

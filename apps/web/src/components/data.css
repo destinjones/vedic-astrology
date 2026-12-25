@@ -1,7 +1,7 @@
 /* Birth-time quality, place search privacy, sync, import/export and the batch view */
 .quality-banner { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45;
-  border: 1px solid var(--line-soft); border-left: 3px solid var(--mid); background: rgba(242, 193, 78, .07); }
-.quality-banner.quality-poor { border-left-color: var(--bad); background: rgba(255, 107, 107, .08); }
+  border: 1px solid var(--line-soft); border-left: 3px solid var(--mid); background: color-mix(in srgb, var(--mid) 7%, transparent); }
+.quality-banner.quality-poor { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
 .quality-banner.quality-unrated { border-left-color: var(--muted); background: rgba(255, 255, 255, .03); }
 .quality-note { color: var(--mid); }
 .place-online { font-size: 12.5px; align-items: flex-start; }

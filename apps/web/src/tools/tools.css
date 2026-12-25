@@ -33,8 +33,8 @@
 .kp-retro { color: var(--mid); font-weight: 600; }
 .kp-houses { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .kp-houses > span { min-width: 22px; text-align: center; padding: 0 5px; border-radius: 6px; background: rgba(255, 255, 255, .05); }
-.h-good { color: var(--good); background: rgba(62, 207, 142, .14) !important; }
-.h-bad { color: var(--bad); background: rgba(255, 107, 107, .14) !important; }
+.h-good { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent) !important; }
+.h-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent) !important; }
 .kp-plist { display: inline-flex; gap: 10px; flex-wrap: wrap; }
 .kp-rp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .kp-rp-item { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(11, 10, 26, .45); border: 1px solid var(--line-soft); }
@@ -55,9 +55,9 @@
 
 .prashna-verdict { display: flex; gap: 18px; align-items: flex-start; }
 .verdict-badge { flex: 0 0 auto; min-width: 112px; text-align: center; padding: 18px 12px; border-radius: 14px; font: 700 24px var(--serif); border: 1px solid; }
-.v-yes { color: var(--good); border-color: rgba(62, 207, 142, .45); background: rgba(62, 207, 142, .1); }
-.v-mid { color: var(--mid); border-color: rgba(242, 193, 78, .45); background: rgba(242, 193, 78, .1); }
-.v-no { color: var(--bad); border-color: rgba(255, 107, 107, .45); background: rgba(255, 107, 107, .1); }
+.v-yes { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.v-mid { color: var(--mid); border-color: color-mix(in srgb, var(--mid) 45%, transparent); background: color-mix(in srgb, var(--mid) 10%, transparent); }
+.v-no { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
 .verdict-body { min-width: 0; flex: 1; }
 .verdict-body > p:first-child { margin-top: 0; }
 .verdict-q { font: italic 500 19px var(--serif); color: var(--text); }
@@ -119,7 +119,7 @@
 .event-mid { grid-column: 2 / span 2; grid-row: 2 / span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; }
 .event-mid small { color: var(--muted); }
 .event-dasha { display: inline-flex; gap: 4px; align-items: baseline; margin-right: 12px; }
-.muhurta-caveat { border: 1px solid rgba(242,193,78,.45); background: rgba(242,193,78,.08); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 0; }
+.muhurta-caveat { border: 1px solid color-mix(in srgb, var(--mid) 45%, transparent); background: color-mix(in srgb, var(--mid) 8%, transparent); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 0; }
 
 /* panchanga calendar */
 .cal-card .card-head { justify-content: space-between; }
@@ -134,8 +134,8 @@
 .cal-nak { color: var(--muted); }
 .cal-flags { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 2px; }
 .flag { font-style: normal; font-size: 10px; line-height: 15px; min-width: 15px; text-align: center; border-radius: 4px; padding: 0 3px; background: rgba(255,255,255,.08); }
-.flag-bhadra, .flag-c8, .flag-tara { background: rgba(255,107,107,.18); color: var(--bad); }
-.flag-panchaka { background: rgba(242,193,78,.18); color: var(--mid); }
+.flag-bhadra, .flag-c8, .flag-tara { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.flag-panchaka { background: color-mix(in srgb, var(--mid) 18%, transparent); color: var(--mid); }
 .flag-moon { background: rgba(232,182,90,.18); color: var(--accent); }
 .cal-key { margin: 8px 0 0; }
 .cal-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }

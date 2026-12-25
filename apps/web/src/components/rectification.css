@@ -28,9 +28,9 @@
 
 .rect-results { display: grid; gap: 12px; }
 .rect-confidence { margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-soft); background: rgba(11, 10, 26, 0.4); }
-.rect-confidence.is-clear { border-color: rgba(62, 207, 142, 0.5); }
-.rect-confidence.is-moderate { border-color: rgba(242, 193, 78, 0.5); }
-.rect-confidence.is-close { border-color: rgba(255, 107, 107, 0.45); }
+.rect-confidence.is-clear { border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+.rect-confidence.is-moderate { border-color: color-mix(in srgb, var(--mid) 50%, transparent); }
+.rect-confidence.is-close { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
 .rect-note { margin: 0; font-size: 13.5px; }
 
 .rect-curve svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
@@ -66,15 +66,15 @@
 .rect-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 4px; font-size: 14px; }
 .rect-facts small { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; }
 .rect-facts i { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
-.rect-facts i.is-benefic { background: rgba(62, 207, 142, 0.15); color: var(--good); }
-.rect-facts i.is-malefic { background: rgba(255, 107, 107, 0.15); color: var(--bad); }
+.rect-facts i.is-benefic { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.rect-facts i.is-malefic { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
 .rect-summary { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 .rect-fits { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
 .rect-fits > li { border-left: 2px solid var(--line-soft); padding: 2px 0 2px 12px; }
 .rect-fits > li.is-best { border-left-color: var(--good); }
 .rect-fit-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .rect-fit-score { color: var(--accent); font-variant-numeric: tabular-nums; }
-.rect-tag { font-size: 11px; color: var(--good); border: 1px solid rgba(62, 207, 142, 0.4); border-radius: 999px; padding: 0 7px; }
+.rect-tag { font-size: 11px; color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, transparent); border-radius: 999px; padding: 0 7px; }
 .rect-fits p { margin: 4px 0; font-size: 14px; }
 .rect-reasons { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
 .rect-reasons b { color: var(--text); font-weight: 500; }

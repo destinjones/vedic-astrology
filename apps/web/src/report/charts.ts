@@ -5,8 +5,7 @@ import type { ReportDoc } from './doc';
 import type { Img } from './assets';
 import { dms } from './format';
 import { C, CONTENT_W, F, heat, heatSteps, MARGIN, PAGE } from './theme';
-
-type Pt = [number, number];
+import { northCorner, northMiddle, northShape, northSpots, SOUTH_CELL, southSpots, type Pt } from '../lib/chartLayout';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const PLANET_IDS: PlanetId[] = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
@@ -21,49 +20,6 @@ const occupants = (v: VargaChart) => {
   (Object.keys(v.planets) as PlanetId[]).forEach((id) => m[v.planets[id].house].push(id));
   return m;
 };
-
-/** The room one planet takes on a chart, as a share of the chart's side. */
-const ITEM = { w: 0.088, h: 0.097, gap: 0.005 };
-
-interface Layout { at: Pt[]; scale: number }
-
-/** Rows of planets inside a diamond house, whose corners lie a quarter of the side from its middle. */
-function inDiamond(n: number): Layout {
-  for (let s = 1; ; s -= 0.04) {
-    const w = ITEM.w * s;
-    const h = ITEM.h * s;
-    const rows = n <= 3 ? [n] : n === 4 ? [2, 2] : n <= 6 ? [Math.floor(n / 2), Math.ceil(n / 2)] : [Math.floor((n - 1) / 3), 0, Math.floor(n / 3)];
-    if (rows.length === 3) rows[1] = n - rows[0] - rows[2];
-    const fits = rows.every((k, r) => k * (w + ITEM.gap) <= 0.5 - 2 * (Math.abs(r - (rows.length - 1) / 2) + 0.5) * h);
-    if (!fits && s > 0.4) continue;
-    return { scale: s, at: rows.flatMap((k, r) => Array.from({ length: k }, (_, i): Pt => [(i - (k - 1) / 2) * (w + ITEM.gap), (r - (rows.length - 1) / 2) * h])) };
-  }
-}
-
-/** Rows of planets inside a triangular house, measured along its outer edge and in from it. */
-function inTriangle(n: number, upright: boolean): Layout {
-  const edge = 0.016;
-  const deepest = 0.25 - 0.062;
-  for (let s = 1; ; s -= 0.04) {
-    const along = (upright ? ITEM.h : ITEM.w) * s;
-    const deep = (upright ? ITEM.w : ITEM.h) * s;
-    const caps: number[] = [];
-    for (let k = 1; edge + k * deep <= deepest; k++) caps.push(Math.max(0, Math.floor((0.5 - 2 * (edge + k * deep) + ITEM.gap) / (along + ITEM.gap))));
-    if (caps.reduce((a, b) => a + b, 0) < n && s > 0.36) continue;
-    const rows: number[] = [];
-    let left = n;
-    caps.forEach((cap, k) => {
-      const later = caps.slice(k + 1).reduce((a, b) => a + b, 0);
-      const take = Math.min(cap, left, Math.max(left - later, Math.ceil(left * 0.6)));
-      if (take > 0) rows.push(take);
-      left -= Math.max(0, take);
-    });
-    // settle toward the middle of the house as far as the widest row allows
-    const slack = Math.min((deepest - edge - rows.length * deep) * 0.6, ...rows.map((k, r) => (0.5 - k * (along + ITEM.gap)) / 2 - (edge + (r + 1) * deep)));
-    const shift = Math.max(0, slack);
-    return { scale: s, at: rows.flatMap((k, r) => Array.from({ length: k }, (_, i): Pt => [(i - (k - 1) / 2) * (along + ITEM.gap), edge + shift + (r + 0.5) * deep])) };
-  }
-}
 
 /** One planet: its picture, its short name, and small marks for retrograde and combust. */
 function planetMark(doc: ReportDoc, chart: Chart, v: VargaChart, id: PlanetId, cx: number, cy: number, S: number, degrees: boolean) {
@@ -126,53 +82,26 @@ export function northChart(doc: ReportDoc, chart: Chart, v: VargaChart, x: numbe
   lines();
   frame(doc, x, y, S);
 
-  // where each house sits: the diamonds by their middles, the triangles by the middle of their outer edge
-  const houses: { mid: Pt; into?: Pt }[] = [
-    { mid: [0.5, 0.25] }, { mid: [0.25, 0], into: [0, 1] }, { mid: [0, 0.25], into: [1, 0] },
-    { mid: [0.25, 0.5] }, { mid: [0, 0.75], into: [1, 0] }, { mid: [0.25, 1], into: [0, -1] },
-    { mid: [0.5, 0.75] }, { mid: [0.75, 1], into: [0, -1] }, { mid: [1, 0.75], into: [-1, 0] },
-    { mid: [0.75, 0.5] }, { mid: [1, 0.25], into: [-1, 0] }, { mid: [0.75, 0], into: [0, 1] },
-  ];
   const occ = occupants(v);
-  houses.forEach(({ mid, into }, i) => {
-    const sign = ((v.ascSign - 1 + i) % 12) + 1;
-    // the sign's number and symbol, tucked into the corner nearest the middle of the chart
-    const corner: Pt = into ? [mid[0] + into[0] * (0.25 - 0.047), mid[1] + into[1] * (0.25 - 0.047)]
-      : [mid[0] + Math.sign(0.5 - mid[0]) * (0.25 - 0.062), mid[1] + Math.sign(0.5 - mid[1]) * (0.25 - 0.062)];
-    const [sx, sy] = at(corner[0], corner[1]);
+  for (let house = 1; house <= 12; house++) {
+    const sign = ((v.ascSign - 2 + house) % 12) + 1;
+    const [sx, sy] = at(...northCorner(house));
     const g = S * 0.026;
     doc.line(String(sign), sx - g * 0.18, sy - g * 0.44, { font: F.sansBold, size: g * 0.92, color: C.goldLight, align: 'right' });
     doc.glyph('signs', sign, sx + g * 0.62, sy, g, C.goldLight, C.night);
-
-    const ids = occ[i + 1];
-    if (!ids.length) return;
-    const { at: spots, scale } = into ? inTriangle(ids.length, into[0] !== 0) : inDiamond(ids.length);
-    ids.forEach((id, j) => {
-      const [u, d] = spots[j];
-      const spot: Pt = !into ? [mid[0] + u, mid[1] + d] : into[0] ? [mid[0] + into[0] * d, mid[1] + u] : [mid[0] + u, mid[1] + into[1] * d];
-      const [px, py] = at(...spot);
-      planetMark(doc, chart, v, id, px, py, S * scale, !!o.degrees);
-    });
-  });
+    const ids = occ[house];
+    const { at: spots, scale } = northSpots(house, ids.length);
+    ids.forEach((id, j) => planetMark(doc, chart, v, id, ...at(...spots[j]), S * scale, !!o.degrees));
+  }
   const [lx, ly] = at(0.5, 0.052);
   doc.line('ASC', lx, ly, { font: F.sansBold, size: S * 0.02, color: C.goldLight, charSpace: S * 0.002, align: 'center' });
   if (o.title) doc.line(o.title, x + S / 2, y + S + 8, { font: F.serifBold, size: Math.max(9.5, S / 18), color: C.ink, align: 'center' });
 }
 
-/** The twelve houses of the North Indian chart as corner points, and a good spot for a small picture in each. */
-const HOUSE_SHAPE: { at: Pt[]; mid: Pt; no: Pt }[] = [
-  { at: [[0.5, 0], [0.75, 0.25], [0.5, 0.5], [0.25, 0.25]], mid: [0.5, 0.25], no: [0.5, 0.08] },
-  { at: [[0, 0], [0.5, 0], [0.25, 0.25]], mid: [0.25, 0.1], no: [0.08, 0.045] },
-  { at: [[0, 0], [0.25, 0.25], [0, 0.5]], mid: [0.1, 0.25], no: [0.045, 0.1] },
-  { at: [[0, 0.5], [0.25, 0.25], [0.5, 0.5], [0.25, 0.75]], mid: [0.25, 0.5], no: [0.07, 0.5] },
-  { at: [[0, 0.5], [0.25, 0.75], [0, 1]], mid: [0.1, 0.75], no: [0.045, 0.9] },
-  { at: [[0, 1], [0.25, 0.75], [0.5, 1]], mid: [0.25, 0.9], no: [0.08, 0.955] },
-  { at: [[0.5, 1], [0.25, 0.75], [0.5, 0.5], [0.75, 0.75]], mid: [0.5, 0.75], no: [0.5, 0.92] },
-  { at: [[0.5, 1], [0.75, 0.75], [1, 1]], mid: [0.75, 0.9], no: [0.92, 0.955] },
-  { at: [[1, 1], [0.75, 0.75], [1, 0.5]], mid: [0.9, 0.75], no: [0.955, 0.9] },
-  { at: [[1, 0.5], [0.75, 0.75], [0.5, 0.5], [0.75, 0.25]], mid: [0.75, 0.5], no: [0.93, 0.5] },
-  { at: [[1, 0.5], [0.75, 0.25], [1, 0]], mid: [0.9, 0.25], no: [0.955, 0.1] },
-  { at: [[0.5, 0], [1, 0], [0.75, 0.25]], mid: [0.75, 0.1], no: [0.92, 0.045] },
+/** Where the gaze map writes each house's number: near its outer edge, clear of the rays. */
+const HOUSE_NO: Pt[] = [
+  [0.5, 0.08], [0.08, 0.045], [0.045, 0.1], [0.07, 0.5], [0.045, 0.9], [0.08, 0.955],
+  [0.5, 0.92], [0.92, 0.955], [0.955, 0.9], [0.93, 0.5], [0.955, 0.1], [0.92, 0.045],
 ];
 
 /** One planet on the birth chart, with a ray of light to each house it looks at. The numbers are houses. */
@@ -180,20 +109,20 @@ export function gazeChart(doc: ReportDoc, id: PlanetId, house: number, gaze: num
   const at = ([a, b]: Pt): Pt => [x + a * S, y + b * S];
   setting(doc, x, y, S);
   doc.fill(C.goldLight).opacity(0.2);
-  gaze.forEach((h) => doc.polygon(HOUSE_SHAPE[h - 1].at.map(at), 'F'));
+  gaze.forEach((h) => doc.polygon(northShape(h).map(at), 'F'));
   doc.opacity(1);
   const line = Math.max(0.5, S / 330);
   doc.stroke(C.goldMid, line * 1.3);
-  HOUSE_SHAPE.forEach((h) => doc.polygon(h.at.map(at), 'S'));
+  HOUSE_NO.forEach((_, i) => doc.polygon(northShape(i + 1).map(at), 'S'));
   frame(doc, x, y, S);
-  HOUSE_SHAPE.forEach((h, i) => {
-    const [nx, ny] = at(h.no);
+  HOUSE_NO.forEach((no, i) => {
+    const [nx, ny] = at(no);
     const on = i + 1 === house || gaze.includes(i + 1);
     doc.line(String(i + 1), nx, ny - S * 0.018, { font: on ? F.sansBold : F.sans, size: S * (on ? 0.04 : 0.032), color: on ? '#FFFFFF' : '#A9A6C8', align: 'center' });
   });
-  const from = at(HOUSE_SHAPE[house - 1].mid);
+  const from = at(northMiddle(house));
   for (const h of gaze) {
-    const to = at(HOUSE_SHAPE[h - 1].mid);
+    const to = at(northMiddle(h));
     for (const [w, a] of [[7, 0.1], [4, 0.2], [1.5, 1]]) {
       doc.opacity(a).stroke('#FFDF9A', (w * S) / 200);
       doc.pdf.setLineCap('round');
@@ -211,12 +140,8 @@ export function gazeChart(doc: ReportDoc, id: PlanetId, house: number, gaze: num
 export function southChart(doc: ReportDoc, chart: Chart, v: VargaChart, x: number, y: number, S: number, o: ChartOpts = {}) {
   const { pdf } = doc;
   const c = S / 4;
-  const cell: Record<number, Pt> = {
-    12: [0, 0], 1: [1, 0], 2: [2, 0], 3: [3, 0], 4: [3, 1], 5: [3, 2],
-    6: [3, 3], 7: [2, 3], 8: [1, 3], 9: [0, 3], 10: [0, 2], 11: [0, 1],
-  };
   setting(doc, x, y, S);
-  const [ax, ay] = cell[v.ascSign];
+  const [ax, ay] = SOUTH_CELL[v.ascSign];
   doc.fill(C.goldLight).opacity(0.18).pdf.rect(x + ax * c, y + ay * c, c, c, 'F');
   doc.opacity(1);
   const lw = Math.max(0.55, S / 330);
@@ -242,21 +167,12 @@ export function southChart(doc: ReportDoc, chart: Chart, v: VargaChart, x: numbe
   frame(doc, x, y, S);
   const occ = occupants(v);
   for (let sign = 1; sign <= 12; sign++) {
-    const [cx, cy] = cell[sign];
+    const [cx, cy] = SOUTH_CELL[sign];
     const g = S * 0.03;
     doc.glyph('signs', sign, x + (cx + 1) * c - g * 0.95, y + cy * c + g * 0.95, g, C.goldLight, C.night);
     const ids = occ[((sign - v.ascSign + 12) % 12) + 1];
-    const n = ids.length;
-    if (!n) continue;
-    const [scale, per] = n <= 4 ? [1, 2] : n <= 6 ? [0.82, 3] : [0.62, 4];
-    const rows = Math.ceil(n / per);
-    ids.forEach((id, j) => {
-      const row = Math.floor(j / per);
-      const inRow = Math.min(per, n - row * per);
-      const px = x + (cx + 0.5) * c + ((j % per) - (inRow - 1) / 2) * (ITEM.w * scale + 0.008) * S;
-      const py = y + (cy + 0.57) * c + (row - (rows - 1) / 2) * ITEM.h * scale * S;
-      planetMark(doc, chart, v, id, px, py, S * scale, !!o.degrees);
-    });
+    const { at: spots, scale } = southSpots(sign, ids.length);
+    ids.forEach((id, j) => planetMark(doc, chart, v, id, x + spots[j][0] * S, y + spots[j][1] * S, S * scale, !!o.degrees));
   }
   const centre = o.centre ?? [];
   const fs = S * 0.034;

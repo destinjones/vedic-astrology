@@ -20,7 +20,7 @@ a { color: var(--accent); }
 .doc code, .doc .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
 .doc code { background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 5px; }
 .box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; background: rgba(255,255,255,.025); margin: 14px 0; }
-.box.good { border-color: rgba(62,207,142,.35); }
+.box.good { border-color: color-mix(in srgb, var(--good) 35%, transparent); }
 .box p:first-child { margin-top: 0; } .box p:last-child { margin-bottom: 0; }
 .table-wrap { overflow-x: auto; margin: 12px 0; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }

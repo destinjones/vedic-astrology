@@ -48,8 +48,8 @@
 .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .quiz-options button { padding: 14px; text-align: left; color: var(--text); background: rgba(11, 10, 26, 0.6); border: 1px solid var(--line-soft); border-radius: 12px; transition: transform 0.15s, border-color 0.15s; }
 .quiz-options button:hover { border-color: var(--accent); transform: translateY(-2px); }
-.quiz-options .is-right { border-color: var(--good); background: rgba(62, 207, 142, 0.16); animation: quiz-pop 0.4s; }
-.quiz-options .is-wrong { border-color: var(--bad); background: rgba(255, 107, 107, 0.14); }
+.quiz-options .is-right { border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); animation: quiz-pop 0.4s; }
+.quiz-options .is-wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .quiz-options .is-dim { color: var(--muted); }
 @keyframes quiz-pop { 40% { transform: scale(1.04); } }
 .quiz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin-top: 10px; }

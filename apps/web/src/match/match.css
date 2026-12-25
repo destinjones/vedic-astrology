@@ -30,9 +30,9 @@
 
 /* score */
 .score-card { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; padding: 26px; }
-.score-card.tone-good { box-shadow: 0 20px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(62,207,142,.25), 0 0 80px rgba(62,207,142,.08); }
-.score-card.tone-mid { box-shadow: 0 20px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(242,193,78,.25), 0 0 80px rgba(242,193,78,.08); }
-.score-card.tone-bad { box-shadow: 0 20px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(255,107,107,.25), 0 0 80px rgba(255,107,107,.06); }
+.score-card.tone-good { box-shadow: 0 20px 60px rgba(0,0,0,.35), 0 0 0 1px color-mix(in srgb, var(--good) 25%, transparent), 0 0 80px color-mix(in srgb, var(--good) 8%, transparent); }
+.score-card.tone-mid { box-shadow: 0 20px 60px rgba(0,0,0,.35), 0 0 0 1px color-mix(in srgb, var(--mid) 25%, transparent), 0 0 80px color-mix(in srgb, var(--mid) 8%, transparent); }
+.score-card.tone-bad { box-shadow: 0 20px 60px rgba(0,0,0,.35), 0 0 0 1px color-mix(in srgb, var(--bad) 25%, transparent), 0 0 80px color-mix(in srgb, var(--bad) 6%, transparent); }
 .score-copy h2 { font: 600 clamp(30px, 4vw, 44px)/1.05 var(--serif); margin: 0 0 10px; }
 .score-copy p { margin: 0 0 14px; color: #d8d2ea; font-size: 15.5px; }
 .score-dial svg { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
@@ -46,9 +46,9 @@
 .dial-adj { text-align: center; color: var(--muted); font-size: 13px; margin: 6px 0 0; }
 .band-scale { display: grid; grid-template-columns: 18fr 7fr 8fr 4fr; gap: 3px; max-width: 520px; }
 .band-step { font-size: 11px; text-align: center; padding: 4px 0; border-radius: 6px; color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--line-soft); }
-.band-step.is-on.tone-good { color: var(--good); border-color: rgba(62,207,142,.5); background: rgba(62,207,142,.1); }
-.band-step.is-on.tone-mid { color: var(--mid); border-color: rgba(242,193,78,.5); background: rgba(242,193,78,.1); }
-.band-step.is-on.tone-bad { color: var(--bad); border-color: rgba(255,107,107,.5); background: rgba(255,107,107,.1); }
+.band-step.is-on.tone-good { color: var(--good); border-color: color-mix(in srgb, var(--good) 50%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.band-step.is-on.tone-mid { color: var(--mid); border-color: color-mix(in srgb, var(--mid) 50%, transparent); background: color-mix(in srgb, var(--mid) 10%, transparent); }
+.band-step.is-on.tone-bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
 
 /* kootas */
 .koota-list { display: grid; gap: 8px; }
@@ -74,8 +74,8 @@
 .koota-values small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .koota-values > span { color: var(--accent); }
 .koota-explain { font-size: 15.5px; color: #e4def4; }
-.koota-dosha { border-left: 3px solid var(--bad); padding: 6px 10px; background: rgba(255,107,107,.06); border-radius: 0 8px 8px 0; }
-.koota-dosha.is-cancelled { border-left-color: var(--good); background: rgba(62,207,142,.06); }
+.koota-dosha { border-left: 3px solid var(--bad); padding: 6px 10px; background: color-mix(in srgb, var(--bad) 6%, transparent); border-radius: 0 8px 8px 0; }
+.koota-dosha.is-cancelled { border-left-color: var(--good); background: color-mix(in srgb, var(--good) 6%, transparent); }
 .koota-area { font-size: 13px; color: var(--muted); font-style: italic; }
 
 /* doshas */
@@ -90,7 +90,7 @@
 
 /* manglik */
 .manglik-head { display: flex; gap: 18px; align-items: center; margin-bottom: 16px; }
-.manglik-art { width: 96px; height: 96px; object-fit: contain; flex: none; filter: drop-shadow(0 0 18px rgba(255,107,107,.35)); }
+.manglik-art { width: 96px; height: 96px; object-fit: contain; flex: none; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--bad) 35%, transparent)); }
 .manglik-head h4 { margin: 0 0 6px; font: 600 22px/1.15 var(--serif); }
 .manglik-head p { margin: 0; color: #d8d2ea; }
 .manglik-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -103,7 +103,7 @@
 .mars-from { text-align: center; border: 1px solid var(--line-soft); border-radius: 10px; padding: 6px 4px; background: rgba(255,255,255,.03); }
 .mars-from small { display: block; font-size: 11px; color: var(--muted); }
 .mars-from b { font: 600 24px var(--serif); }
-.mars-from.is-hit { border-color: rgba(255,107,107,.5); background: rgba(255,107,107,.08); }
+.mars-from.is-hit { border-color: color-mix(in srgb, var(--bad) 50%, transparent); background: color-mix(in srgb, var(--bad) 8%, transparent); }
 .mars-from.is-hit b { color: var(--bad); }
 .manglik-rule { font-size: 13px; margin: 12px 0 0; }
 
@@ -140,7 +140,7 @@
 .jm-col header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .jm-col .chip { text-transform: none; }
 .jm-links { margin: 6px 0 14px; padding-left: 18px; }
-.muhurta-caveat { border: 1px solid rgba(242,193,78,.45); background: rgba(242,193,78,.08); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
+.muhurta-caveat { border: 1px solid color-mix(in srgb, var(--mid) 45%, transparent); background: color-mix(in srgb, var(--mid) 8%, transparent); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
 .wedding-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0; }
 .wedding-form .field { min-width: 160px; }
 .wedding-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
@@ -163,7 +163,7 @@
   .wd-tags { grid-column: 1 / -1; justify-content: start; }
   .wd-factors { padding-left: 14px; }
 }
-.chip.chip-good { color: var(--good); border-color: rgba(62,207,142,.45); background: rgba(62,207,142,.1); }
-.chip.chip-mid { color: var(--mid); border-color: rgba(242,193,78,.45); background: rgba(242,193,78,.1); }
-.chip.chip-bad { color: var(--bad); border-color: rgba(255,107,107,.45); background: rgba(255,107,107,.1); }
+.chip.chip-good { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.chip.chip-mid { color: var(--mid); border-color: color-mix(in srgb, var(--mid) 45%, transparent); background: color-mix(in srgb, var(--mid) 10%, transparent); }
+.chip.chip-bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
 @media (min-width: 721px) { .porutham > summary { grid-template-columns: 190px minmax(0, 1fr) auto; } }

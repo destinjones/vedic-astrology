@@ -30,9 +30,9 @@
   border: 1px solid var(--c); background: rgba(11, 10, 26, .55); color: var(--text); font: inherit; }
 button.fam-person { cursor: pointer; transition: border-color .15s, transform .15s; }
 button.fam-person:hover { transform: translateY(-1px); border-color: var(--line); }
-.fam-person.tone-good { --c: rgba(62, 207, 142, .45); }
-.fam-person.tone-mid { --c: rgba(242, 193, 78, .4); }
-.fam-person.tone-bad { --c: rgba(255, 107, 107, .45); }
+.fam-person.tone-good { --c: color-mix(in srgb, var(--good) 45%, transparent); }
+.fam-person.tone-mid { --c: color-mix(in srgb, var(--mid) 40%, transparent); }
+.fam-person.tone-bad { --c: color-mix(in srgb, var(--bad) 45%, transparent); }
 .fam-person.is-focus { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(232, 182, 90, .3), 0 0 40px rgba(232, 182, 90, .1); }
 .fam-person.is-selected { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fam-rel { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
@@ -50,7 +50,7 @@ button.fam-person:hover { transform: translateY(-1px); border-color: var(--line)
 .fam-block ul, .fam-themes ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; }
 .fam-block li p, .fam-themes li p { margin: 2px 0 0; color: #d8d2ea; }
 .fam-score b { font: 600 30px var(--serif); color: var(--accent); }
-.btn-ghost.danger { color: var(--bad); border-color: rgba(255, 107, 107, .5); }
+.btn-ghost.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
 
 @media (max-width: 640px) {
   .fam-person { width: 100%; }

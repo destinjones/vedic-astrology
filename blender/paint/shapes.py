@@ -1,4 +1,4 @@
-"""Turns the drawings in assets/symbols.json into masks and raised relief.
+"""Turns the drawings in assets/symbols*.json into masks and raised relief.
 
 Each drawing is a list of steps in a 100 x 100 box, y down, like an SVG icon:
   ["f", path]          fill a shape
@@ -17,13 +17,16 @@ import numpy as np
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SYMBOLS = os.path.join(HERE, "..", "..", "assets", "symbols.json")
+SYMBOLS = [os.path.join(HERE, "..", "..", "assets", f) for f in ("symbols.json", "symbols-nakshatras.json")]
 TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?")
 
 
 def load():
-    with open(SYMBOLS, encoding="utf-8") as fh:
-        return json.load(fh)
+    out = {}
+    for path in SYMBOLS:
+        with open(path, encoding="utf-8") as fh:
+            out.update(json.load(fh))
+    return out
 
 
 def _arc(x0, y0, rx, ry, phi, large, sweep, x1, y1, n=48):
