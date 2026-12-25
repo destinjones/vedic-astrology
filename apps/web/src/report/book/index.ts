@@ -21,7 +21,8 @@ import { timing } from '../sections/timing';
 import { glossary } from '../sections/glossary';
 import { astrologerNote, type BookContext, notesPage } from './common';
 import { BOOK_CHAPTERS, type BookDraft } from './draft';
-import { dedication, drawContents, frontCover, heart, howToRead, letter, reserveContents, titlePages } from './front';
+import { dedication, frontCover, heart, howToRead, letter, reserveContents, titlePages } from './front';
+import { drawContents } from '../sections/front';
 import { foundations, lagna, moon } from './teach';
 import { forecast, wallChart } from './forecast';
 import { remediesChapter } from './remedies';
@@ -127,7 +128,7 @@ export async function generateBook(chart: Chart, opts: BookOptions): Promise<Boo
   const ctx: BookContext = { ...base, draft, by: brand?.name.trim() ?? '', numerals, forecast: full, cited: new Map() };
   ctx.annotate = (d, key) => astrologerNote(d, ctx, key);
 
-  const doc = new ReportDoc(pdf, `${name}  ·  ${draft.title || 'The Life Chart Book'}`, indic, { bleed: b, recto: print, footer: brand ? brandFooter(brand) : undefined });
+  const doc = new ReportDoc(pdf, `${name}  ·  ${draft.title || 'The Life Chart Book'}`, indic, { bleed: b, recto: print, footer: brand ? brandFooter(brand) : undefined, art });
   if (print && draft.notesPages) doc.filler = (d) => notesPage(d);
 
   say('Laying out the front pages…');
@@ -135,11 +136,11 @@ export async function generateBook(chart: Chart, opts: BookOptions): Promise<Boo
     doc.coverPage();
     await frontCover(doc, ctx);
   }
-  titlePages(doc, ctx);
+  await titlePages(doc, ctx);
   dedication(doc, ctx);
   const contents = reserveContents(doc);
-  letter(doc, ctx);
-  heart(doc, ctx);
+  await letter(doc, ctx);
+  await heart(doc, ctx);
   howToRead(doc, ctx);
 
   const render: Record<string, (h: { numeral: string }) => void | Promise<void>> = {
@@ -147,11 +148,11 @@ export async function generateBook(chart: Chart, opts: BookOptions): Promise<Boo
     glance: (h) => glance(doc, ctx, h),
     lagna: (h) => lagna(doc, ctx, h),
     moon: (h) => moon(doc, ctx, h),
-    grahas: (h) => { grahas(doc, ctx, h); },
+    grahas: (h) => grahas(doc, ctx, h),
     houses: (h) => houses(doc, ctx, h),
     yogas: (h) => yogas(doc, ctx, h),
     vargas: (h) => vargas(doc, ctx, h),
-    dasha: (h) => { dasha(doc, ctx, h); wallChart(doc, ctx); },
+    dasha: async (h) => { await dasha(doc, ctx, h); wallChart(doc, ctx); },
     forecast: (h) => forecast(doc, ctx, h, eph),
     timing: (h) => timing(doc, ctx, h),
     remedies: (h) => remediesChapter(doc, ctx, h),
@@ -185,7 +186,7 @@ export async function generateBook(chart: Chart, opts: BookOptions): Promise<Boo
     doc.coverPage();
     backCover(doc, ctx, 0, chapters.slice(0, 12).map((c) => c.title));
   }
-  drawContents(doc, contents);
+  drawContents(doc, ...contents);
   doc.finish();
   const pages = doc.page;
   pdf.setProperties({
@@ -212,7 +213,7 @@ async function coverSpread(ctx: BookContext, chapters: string[], spine: number):
   const H = PAGE.h + 2 * b;
   const pdf = new jsPDF({ unit: 'pt', format: [W, H], orientation: 'landscape', compress: true });
   const indic = await registerFonts(pdf, scriptsIn(ctx.chart.input.name, ctx.brand?.name, ctx.brand?.practice, ctx.brand?.contact, ctx.draft.title));
-  const doc = new ReportDoc(pdf, '', indic);
+  const doc = new ReportDoc(pdf, '', indic, { art: ctx.art });
   doc.fill(C.night).pdf.rect(0, 0, W, H, 'F');
   // each panel is drawn in its own trim coordinates, shifted into place and clipped to its edges
   const panel = async (x0: number, draw: () => void | Promise<void>, left: boolean) => {

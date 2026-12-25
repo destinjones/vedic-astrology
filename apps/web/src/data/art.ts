@@ -17,11 +17,19 @@ const GRAHA_SLUG: Record<PlanetId, string> = {
 
 const grahaBySlug = Object.fromEntries(manifest.grahas.map((g) => [g.id, g]));
 
-export interface GrahaArt { image: string; model: string; glow: string }
+export interface GrahaArt {
+  image: string;
+  /** A small round picture on night, for charts, lists and timelines. */
+  orb: string;
+  /** A wide picture with the graha at the right and room for words at the left. */
+  banner: string;
+  model: string;
+  glow: string;
+}
 
 export const grahaArt = (id: PlanetId): GrahaArt => {
   const g = grahaBySlug[GRAHA_SLUG[id]];
-  return { image: cosmos(g.image.path), model: cosmos(g.model.path), glow: g.glow };
+  return { image: cosmos(g.image.path), orb: cosmos(g.orb.path), banner: cosmos(g.banner.path), model: cosmos(g.model.path), glow: g.glow };
 };
 
 /** sign 1–12 → medallion image */
@@ -29,6 +37,10 @@ export const rashiArt = (sign: number) => cosmos(manifest.rashis[sign - 1].image
 
 /** nakshatra 1–27 → medallion image */
 export const nakshatraArt = (num: number) => cosmos(manifest.nakshatras[num - 1].image.path);
+
+/** The painted pictures that open each chapter of the app and the reports. */
+export type SceneName = keyof typeof manifest.scenes;
+export const sceneArt = (name: SceneName) => cosmos(manifest.scenes[name].path);
 
 export const ART = {
   wheelTop: cosmos(manifest.wheel.top.path),
@@ -39,5 +51,8 @@ export const ART = {
   cosmosDesktop: cosmos(manifest.backgrounds.cosmosDesktop.path),
   cosmosMobile: cosmos(manifest.backgrounds.cosmosMobile.path),
   skyEquirect: cosmos(manifest.backgrounds.skyEquirect.path),
+  cover: cosmos(manifest.pages.cover.path),
+  paper: cosmos(manifest.pages.paper.path),
+  plate: cosmos(manifest.pages.plate.path),
   radii: manifest.conventions.wheelRadii,
 };

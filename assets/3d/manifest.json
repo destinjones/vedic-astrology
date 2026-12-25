@@ -15,6 +15,8 @@
       "rim": 10.0
     },
     "gltf": "Models are Y-up with the wheel in the XZ plane. Longitude lon on the wheel maps to three.js position (r*cos(lon), h, -r*sin(lon)). Graha models have radius 1 (Shani's ring reaches 2.35); wheel.glb has radius 10.",
+    "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
+    "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width.",
     "materials": "Surya and the wheel use emissive maps, so they read without lights. Other grahas need scene lighting.",
     "sky": "backgrounds/sky-equirect.webp is decorative procedural art, not a real star catalogue. Do not present it as actual star positions."
   },
@@ -26,7 +28,15 @@
       "glow": "#ff8a1e",
       "image": {
         "path": "grahas/surya.webp",
-        "bytes": 102122
+        "bytes": 185882
+      },
+      "orb": {
+        "path": "orbs/surya.webp",
+        "bytes": 8436
+      },
+      "banner": {
+        "path": "scenes/graha-surya.webp",
+        "bytes": 73312
       },
       "model": {
         "path": "models/surya.glb",
@@ -40,7 +50,15 @@
       "glow": "#c7d4ff",
       "image": {
         "path": "grahas/chandra.webp",
-        "bytes": 40086
+        "bytes": 147748
+      },
+      "orb": {
+        "path": "orbs/chandra.webp",
+        "bytes": 9376
+      },
+      "banner": {
+        "path": "scenes/graha-chandra.webp",
+        "bytes": 83324
       },
       "model": {
         "path": "models/chandra.glb",
@@ -54,7 +72,15 @@
       "glow": "#ff6a3a",
       "image": {
         "path": "grahas/mangala.webp",
-        "bytes": 55438
+        "bytes": 174040
+      },
+      "orb": {
+        "path": "orbs/mangala.webp",
+        "bytes": 9972
+      },
+      "banner": {
+        "path": "scenes/graha-mangala.webp",
+        "bytes": 89200
       },
       "model": {
         "path": "models/mangala.glb",
@@ -68,7 +94,15 @@
       "glow": "#58e0a2",
       "image": {
         "path": "grahas/budha.webp",
-        "bytes": 61844
+        "bytes": 165460
+      },
+      "orb": {
+        "path": "orbs/budha.webp",
+        "bytes": 10100
+      },
+      "banner": {
+        "path": "scenes/graha-budha.webp",
+        "bytes": 85194
       },
       "model": {
         "path": "models/budha.glb",
@@ -82,7 +116,15 @@
       "glow": "#ffd68a",
       "image": {
         "path": "grahas/guru.webp",
-        "bytes": 43446
+        "bytes": 75422
+      },
+      "orb": {
+        "path": "orbs/guru.webp",
+        "bytes": 6138
+      },
+      "banner": {
+        "path": "scenes/graha-guru.webp",
+        "bytes": 52550
       },
       "model": {
         "path": "models/guru.glb",
@@ -96,7 +138,15 @@
       "glow": "#fff0d0",
       "image": {
         "path": "grahas/shukra.webp",
-        "bytes": 49508
+        "bytes": 91908
+      },
+      "orb": {
+        "path": "orbs/shukra.webp",
+        "bytes": 5070
+      },
+      "banner": {
+        "path": "scenes/graha-shukra.webp",
+        "bytes": 49600
       },
       "model": {
         "path": "models/shukra.glb",
@@ -110,7 +160,15 @@
       "glow": "#7c9bff",
       "image": {
         "path": "grahas/shani.webp",
-        "bytes": 87316
+        "bytes": 92992
+      },
+      "orb": {
+        "path": "orbs/shani.webp",
+        "bytes": 4340
+      },
+      "banner": {
+        "path": "scenes/graha-shani.webp",
+        "bytes": 46336
       },
       "model": {
         "path": "models/shani.glb",
@@ -124,7 +182,15 @@
       "glow": "#ff5a14",
       "image": {
         "path": "grahas/rahu.webp",
-        "bytes": 59020
+        "bytes": 145960
+      },
+      "orb": {
+        "path": "orbs/rahu.webp",
+        "bytes": 4608
+      },
+      "banner": {
+        "path": "scenes/graha-rahu.webp",
+        "bytes": 43098
       },
       "model": {
         "path": "models/rahu.glb",
@@ -138,7 +204,15 @@
       "glow": "#6fc7c7",
       "image": {
         "path": "grahas/ketu.webp",
-        "bytes": 76896
+        "bytes": 196188
+      },
+      "orb": {
+        "path": "orbs/ketu.webp",
+        "bytes": 7016
+      },
+      "banner": {
+        "path": "scenes/graha-ketu.webp",
+        "bytes": 70602
       },
       "model": {
         "path": "models/ketu.glb",
@@ -155,7 +229,7 @@
       "endLongitude": 30,
       "image": {
         "path": "rashis/mesha.webp",
-        "bytes": 31976
+        "bytes": 67530
       }
     },
     {
@@ -166,7 +240,7 @@
       "endLongitude": 60,
       "image": {
         "path": "rashis/vrishabha.webp",
-        "bytes": 33796
+        "bytes": 73006
       }
     },
     {
@@ -177,7 +251,7 @@
       "endLongitude": 90,
       "image": {
         "path": "rashis/mithuna.webp",
-        "bytes": 32256
+        "bytes": 73888
       }
     },
     {
@@ -188,7 +262,7 @@
       "endLongitude": 120,
       "image": {
         "path": "rashis/karka.webp",
-        "bytes": 33312
+        "bytes": 73690
       }
     },
     {
@@ -199,7 +273,7 @@
       "endLongitude": 150,
       "image": {
         "path": "rashis/simha.webp",
-        "bytes": 32022
+        "bytes": 69872
       }
     },
     {
@@ -210,7 +284,7 @@
       "endLongitude": 180,
       "image": {
         "path": "rashis/kanya.webp",
-        "bytes": 32958
+        "bytes": 73186
       }
     },
     {
@@ -221,7 +295,7 @@
       "endLongitude": 210,
       "image": {
         "path": "rashis/tula.webp",
-        "bytes": 31336
+        "bytes": 70856
       }
     },
     {
@@ -232,7 +306,7 @@
       "endLongitude": 240,
       "image": {
         "path": "rashis/vrischika.webp",
-        "bytes": 33218
+        "bytes": 73984
       }
     },
     {
@@ -243,7 +317,7 @@
       "endLongitude": 270,
       "image": {
         "path": "rashis/dhanu.webp",
-        "bytes": 32364
+        "bytes": 71098
       }
     },
     {
@@ -254,7 +328,7 @@
       "endLongitude": 300,
       "image": {
         "path": "rashis/makara.webp",
-        "bytes": 33606
+        "bytes": 71778
       }
     },
     {
@@ -265,7 +339,7 @@
       "endLongitude": 330,
       "image": {
         "path": "rashis/kumbha.webp",
-        "bytes": 33354
+        "bytes": 74150
       }
     },
     {
@@ -276,7 +350,7 @@
       "endLongitude": 360,
       "image": {
         "path": "rashis/meena.webp",
-        "bytes": 32852
+        "bytes": 75984
       }
     }
   ],
@@ -289,7 +363,7 @@
       "endLongitude": 13.333333,
       "image": {
         "path": "nakshatras/ashwini.webp",
-        "bytes": 30256
+        "bytes": 70248
       }
     },
     {
@@ -300,7 +374,7 @@
       "endLongitude": 26.666667,
       "image": {
         "path": "nakshatras/bharani.webp",
-        "bytes": 31118
+        "bytes": 72516
       }
     },
     {
@@ -311,7 +385,7 @@
       "endLongitude": 40.0,
       "image": {
         "path": "nakshatras/krittika.webp",
-        "bytes": 31122
+        "bytes": 72972
       }
     },
     {
@@ -322,7 +396,7 @@
       "endLongitude": 53.333333,
       "image": {
         "path": "nakshatras/rohini.webp",
-        "bytes": 30638
+        "bytes": 72564
       }
     },
     {
@@ -333,7 +407,7 @@
       "endLongitude": 66.666667,
       "image": {
         "path": "nakshatras/mrigashira.webp",
-        "bytes": 31910
+        "bytes": 70200
       }
     },
     {
@@ -344,7 +418,7 @@
       "endLongitude": 80.0,
       "image": {
         "path": "nakshatras/ardra.webp",
-        "bytes": 31048
+        "bytes": 71724
       }
     },
     {
@@ -355,7 +429,7 @@
       "endLongitude": 93.333333,
       "image": {
         "path": "nakshatras/punarvasu.webp",
-        "bytes": 30984
+        "bytes": 73262
       }
     },
     {
@@ -366,7 +440,7 @@
       "endLongitude": 106.666667,
       "image": {
         "path": "nakshatras/pushya.webp",
-        "bytes": 31436
+        "bytes": 70618
       }
     },
     {
@@ -377,7 +451,7 @@
       "endLongitude": 120.0,
       "image": {
         "path": "nakshatras/ashlesha.webp",
-        "bytes": 31298
+        "bytes": 73716
       }
     },
     {
@@ -388,7 +462,7 @@
       "endLongitude": 133.333333,
       "image": {
         "path": "nakshatras/magha.webp",
-        "bytes": 31534
+        "bytes": 69662
       }
     },
     {
@@ -399,7 +473,7 @@
       "endLongitude": 146.666667,
       "image": {
         "path": "nakshatras/purva-phalguni.webp",
-        "bytes": 31374
+        "bytes": 71298
       }
     },
     {
@@ -410,7 +484,7 @@
       "endLongitude": 160.0,
       "image": {
         "path": "nakshatras/uttara-phalguni.webp",
-        "bytes": 32352
+        "bytes": 72410
       }
     },
     {
@@ -421,7 +495,7 @@
       "endLongitude": 173.333333,
       "image": {
         "path": "nakshatras/hasta.webp",
-        "bytes": 30936
+        "bytes": 71212
       }
     },
     {
@@ -432,7 +506,7 @@
       "endLongitude": 186.666667,
       "image": {
         "path": "nakshatras/chitra.webp",
-        "bytes": 30922
+        "bytes": 69670
       }
     },
     {
@@ -443,7 +517,7 @@
       "endLongitude": 200.0,
       "image": {
         "path": "nakshatras/swati.webp",
-        "bytes": 30798
+        "bytes": 72352
       }
     },
     {
@@ -454,7 +528,7 @@
       "endLongitude": 213.333333,
       "image": {
         "path": "nakshatras/vishakha.webp",
-        "bytes": 32290
+        "bytes": 70508
       }
     },
     {
@@ -465,7 +539,7 @@
       "endLongitude": 226.666667,
       "image": {
         "path": "nakshatras/anuradha.webp",
-        "bytes": 31640
+        "bytes": 71766
       }
     },
     {
@@ -476,7 +550,7 @@
       "endLongitude": 240.0,
       "image": {
         "path": "nakshatras/jyeshtha.webp",
-        "bytes": 32346
+        "bytes": 72788
       }
     },
     {
@@ -487,7 +561,7 @@
       "endLongitude": 253.333333,
       "image": {
         "path": "nakshatras/mula.webp",
-        "bytes": 30948
+        "bytes": 71040
       }
     },
     {
@@ -498,7 +572,7 @@
       "endLongitude": 266.666667,
       "image": {
         "path": "nakshatras/purva-ashadha.webp",
-        "bytes": 32918
+        "bytes": 73416
       }
     },
     {
@@ -509,7 +583,7 @@
       "endLongitude": 280.0,
       "image": {
         "path": "nakshatras/uttara-ashadha.webp",
-        "bytes": 32014
+        "bytes": 73052
       }
     },
     {
@@ -520,7 +594,7 @@
       "endLongitude": 293.333333,
       "image": {
         "path": "nakshatras/shravana.webp",
-        "bytes": 32314
+        "bytes": 70762
       }
     },
     {
@@ -531,7 +605,7 @@
       "endLongitude": 306.666667,
       "image": {
         "path": "nakshatras/dhanishta.webp",
-        "bytes": 32528
+        "bytes": 70212
       }
     },
     {
@@ -542,7 +616,7 @@
       "endLongitude": 320.0,
       "image": {
         "path": "nakshatras/shatabhisha.webp",
-        "bytes": 33182
+        "bytes": 72272
       }
     },
     {
@@ -553,7 +627,7 @@
       "endLongitude": 333.333333,
       "image": {
         "path": "nakshatras/purva-bhadrapada.webp",
-        "bytes": 33344
+        "bytes": 72474
       }
     },
     {
@@ -564,7 +638,7 @@
       "endLongitude": 346.666667,
       "image": {
         "path": "nakshatras/uttara-bhadrapada.webp",
-        "bytes": 33928
+        "bytes": 70432
       }
     },
     {
@@ -575,18 +649,86 @@
       "endLongitude": 360.0,
       "image": {
         "path": "nakshatras/revati.webp",
-        "bytes": 31192
+        "bytes": 73814
       }
     }
   ],
+  "scenes": {
+    "dawn": {
+      "path": "scenes/dawn.webp",
+      "bytes": 58576
+    },
+    "parade": {
+      "path": "scenes/parade.webp",
+      "bytes": 100478
+    },
+    "houses": {
+      "path": "scenes/houses.webp",
+      "bytes": 182928
+    },
+    "yoga": {
+      "path": "scenes/yoga.webp",
+      "bytes": 95314
+    },
+    "varga": {
+      "path": "scenes/varga.webp",
+      "bytes": 122184
+    },
+    "dasha": {
+      "path": "scenes/dasha.webp",
+      "bytes": 142464
+    },
+    "moons": {
+      "path": "scenes/moons.webp",
+      "bytes": 88090
+    },
+    "atlas": {
+      "path": "scenes/atlas.webp",
+      "bytes": 73900
+    },
+    "rings": {
+      "path": "scenes/rings.webp",
+      "bytes": 63378
+    },
+    "lotus": {
+      "path": "scenes/lotus.webp",
+      "bytes": 65692
+    },
+    "wheel": {
+      "path": "scenes/wheel.webp",
+      "bytes": 247698
+    },
+    "moonrise": {
+      "path": "scenes/moonrise.webp",
+      "bytes": 91962
+    },
+    "trails": {
+      "path": "scenes/trails.webp",
+      "bytes": 117506
+    }
+  },
+  "pages": {
+    "cover": {
+      "path": "scenes/cover.webp",
+      "bytes": 65222
+    },
+    "paper": {
+      "path": "scenes/paper.webp",
+      "bytes": 15360
+    },
+    "plate": {
+      "path": "scenes/plate.webp",
+      "bytes": 24854
+    }
+  },
   "wheel": {
     "top": {
       "path": "wheel/wheel-top.webp",
-      "bytes": 412442
+      "bytes": 702572
     },
     "hero": {
       "path": "wheel/wheel-hero.webp",
-      "bytes": 242748
+      "bytes": 460614
     },
     "model": {
       "path": "models/wheel.glb",
@@ -596,19 +738,19 @@
   "backgrounds": {
     "cosmosDesktop": {
       "path": "backgrounds/cosmos-desktop.webp",
-      "bytes": 60540
+      "bytes": 101384
     },
     "cosmosMobile": {
       "path": "backgrounds/cosmos-mobile.webp",
-      "bytes": 33500
+      "bytes": 53914
     },
     "heroDesktop": {
       "path": "backgrounds/navagraha-hero.webp",
-      "bytes": 208676
+      "bytes": 358252
     },
     "heroMobile": {
       "path": "backgrounds/navagraha-hero-mobile.webp",
-      "bytes": 105148
+      "bytes": 189304
     },
     "skyEquirect": {
       "path": "backgrounds/sky-equirect.webp",

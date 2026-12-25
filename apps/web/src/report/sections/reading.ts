@@ -16,10 +16,13 @@ export function clientReading(doc: ReportDoc, ctx: ReportContext) {
   doc.newPage();
   doc.setRunning(title);
   doc.h2(title, { kicker: ctx.brand ? `A reading by ${ctx.brand.name}` : 'Your reading', toc: true });
-  if (r.intro?.trim()) paragraphs(r.intro).forEach((p) => doc.para(p, { font: F.serifItalic, size: 12, leading: 1.45, color: C.muted, after: 8 }));
+  if (r.intro?.trim()) paragraphs(r.intro).forEach((p) => doc.para(p, { font: F.serifItalic, size: 13.4, leading: 1.45, color: C.ink, after: 9 }));
   for (const s of sections) {
-    doc.h3(s.heading.trim() || ' ', { keep: 50 });
-    paragraphs(s.text).forEach((p) => doc.para(p, { font: F.serif, size: 11.6, leading: 1.5, color: C.body, after: 8 }));
-    doc.space(6);
+    doc.h3(s.heading.trim() || ' ', { keep: 60, size: 19 });
+    paragraphs(s.text).forEach((p, i) => {
+      const o = { font: F.serif, size: 12.4, leading: 1.5, color: C.body, after: 9 };
+      if (i === 0 && p.length > 220) doc.dropCap(p, o); else doc.para(p, o);
+    });
+    doc.space(8);
   }
 }

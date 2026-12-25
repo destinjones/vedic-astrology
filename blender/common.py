@@ -1,4 +1,7 @@
-"""Shared data and helpers for the Vedic astrology Blender pipeline (Blender 5.x)."""
+"""Shared data and helpers for the Vedic astrology Blender pipeline (Blender 5.x).
+
+The scripts run inside Blender (run.ps1) or as plain Python with Blender installed as a module (pip install bpy).
+"""
 import math
 import os
 import sys
@@ -8,20 +11,21 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "assets", "3d")
+OUT = os.environ.get("ART_OUT") or os.path.join(ROOT, "assets", "3d")
 
-# The Store build of Blender discards console output, so scripts log to blender/.logs/<script>.log.
-_script = next((a for a in sys.argv if a.endswith(".py")), "blender.py")
-_log_dir = os.path.join(ROOT, "blender", ".logs")
-os.makedirs(_log_dir, exist_ok=True)
-sys.stdout = sys.stderr = open(
-    os.path.join(_log_dir, os.path.splitext(os.path.basename(_script))[0] + ".log"), "w", buffering=1, encoding="utf-8"
-)
+if not bpy.app.module:
+    # The Store build of Blender discards console output, so scripts log to blender/.logs/<script>.log.
+    _script = next((a for a in sys.argv if a.endswith(".py")), "blender.py")
+    _log_dir = os.path.join(ROOT, "blender", ".logs")
+    os.makedirs(_log_dir, exist_ok=True)
+    sys.stdout = sys.stderr = open(
+        os.path.join(_log_dir, os.path.splitext(os.path.basename(_script))[0] + ".log"), "w", buffering=1, encoding="utf-8"
+    )
 
 from vedic_data import GRAHAS, NAKSHATRAS, RASHIS  # noqa: E402,F401
 
-SERIF = r"C:\Windows\Fonts\georgia.ttf"
-SYMBOL = r"C:\Windows\Fonts\seguisym.ttf"
+# The app's own display face, so the art matches the page around it on any machine.
+SERIF = os.path.join(ROOT, "apps", "web", "src", "report", "fonts", "cormorant-600.ttf")
 
 
 def slug(name):
@@ -29,8 +33,10 @@ def slug(name):
 
 
 def args():
-    """Arguments after the `--` separator."""
-    return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    """Arguments after the `--` separator, or all of them when run as plain Python."""
+    if "--" in sys.argv:
+        return sys.argv[sys.argv.index("--") + 1:]
+    return sys.argv[1:] if bpy.app.module else []
 
 
 def ensure_dir(*parts):
@@ -45,16 +51,21 @@ def reset_scene():
 
 
 def setup_cycles(scene, res_x, res_y, samples=128, transparent=True):
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "OPTIX"
-    prefs.get_devices()
-    for device in prefs.devices:
-        device.use = device.type == "OPTIX"
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "GPU"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    gpu = False
+    try:
+        prefs.compute_device_type = "OPTIX"
+        prefs.get_devices()
+        for device in prefs.devices:
+            device.use = device.type == "OPTIX"
+            gpu = gpu or device.use
+    except TypeError:  # built without OptiX
+        prefs.compute_device_type = "NONE"
+    scene.cycles.device = "GPU" if gpu else "CPU"
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
-    scene.cycles.denoiser = "OPTIX"
+    scene.cycles.denoiser = "OPTIX" if gpu else "OPENIMAGEDENOISE"
     scene.render.resolution_x = res_x
     scene.render.resolution_y = res_y
     scene.render.resolution_percentage = 100
@@ -70,6 +81,39 @@ def set_output(scene, path, fmt="WEBP", quality=90, alpha=True):
     if fmt in ("WEBP", "JPEG"):
         settings.quality = quality
     scene.render.filepath = path
+
+
+def render_webp(scene, path, quality=86, alpha=True, contrast=1.0, saturation=1.0, size=None):
+    """Render, grade a little, and save as WebP, scaled down to `size` pixels wide if given.
+
+    Set ART_MASTERS to a folder to keep a full-size PNG of each picture as well.
+    """
+    import tempfile
+
+    import numpy as np
+    from PIL import Image
+
+    raw = os.path.join(tempfile.mkdtemp(prefix="vedic_"), "raw.png")
+    set_output(scene, raw, fmt="PNG", alpha=alpha)
+    bpy.ops.render.render(write_still=True)
+    a = np.asarray(Image.open(raw).convert("RGBA" if alpha else "RGB"), dtype=np.float32) / 255
+    rgb = a[:, :, :3]
+    grey = rgb @ np.array([0.30, 0.59, 0.11], np.float32)
+    rgb = grey[:, :, None] + (rgb - grey[:, :, None]) * saturation
+    # a gentle S-curve around middle grey
+    rgb = np.clip(rgb, 0, 1)
+    rgb = rgb + (contrast - 1) * (rgb - 0.42) * 4 * rgb * (1 - rgb)
+    a = np.concatenate([np.clip(rgb, 0, 1), a[:, :, 3:]], 2) if alpha else np.clip(rgb, 0, 1)
+    done = Image.fromarray((a * 255 + 0.5).astype(np.uint8))
+    masters = os.environ.get("ART_MASTERS")
+    if masters:
+        os.makedirs(masters, exist_ok=True)
+        done.save(os.path.join(masters, os.path.splitext(os.path.basename(path))[0] + ".png"))
+    if size and size < done.width:
+        done = done.resize((size, round(done.height * size / done.width)), Image.LANCZOS)
+    done.save(path, quality=quality, method=6, alpha_quality=90)
+    os.remove(raw)
+    print("RENDERED", path, os.path.getsize(path), flush=True)
 
 
 def add_camera(scene, location, target=(0, 0, 0), lens=85.0, ortho_scale=None):

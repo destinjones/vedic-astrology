@@ -19,6 +19,10 @@ GRAHA_META = {
 }
 
 
+# The painted pictures (paint/scenes.py): one for each chapter of the app and the reports.
+SCENES = ["dawn", "parade", "houses", "yoga", "varga", "dasha", "moons", "atlas", "rings", "lotus", "wheel", "moonrise", "trails"]
+
+
 def size_of(rel):
     path = os.path.join(ROOT, rel)
     return os.path.getsize(path) if os.path.exists(path) else None
@@ -42,13 +46,16 @@ def main():
                            "nakshatraInner": 6.95, "nakshatraOuter": 9.35, "padaOuter": 9.75, "rim": 10.0},
             "gltf": "Models are Y-up with the wheel in the XZ plane. Longitude lon on the wheel maps to three.js position "
                     "(r*cos(lon), h, -r*sin(lon)). Graha models have radius 1 (Shani's ring reaches 2.35); wheel.glb has radius 10.",
+            "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
+            "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width.",
             "materials": "Surya and the wheel use emissive maps, so they read without lights. Other grahas need scene lighting.",
             "sky": "backgrounds/sky-equirect.webp is decorative procedural art, not a real star catalogue. Do not present it as actual star positions.",
         },
         "grahas": [
             {
                 "id": g, "name": GRAHA_META[g][0], "english": GRAHA_META[g][1], "glow": GRAHA_META[g][2],
-                "image": entry(f"grahas/{g}.webp"), "model": entry(f"models/{g}.glb"),
+                "image": entry(f"grahas/{g}.webp"), "orb": entry(f"orbs/{g}.webp"), "banner": entry(f"scenes/graha-{g}.webp"),
+                "model": entry(f"models/{g}.glb"),
             }
             for g in GRAHAS
         ],
@@ -63,6 +70,8 @@ def main():
              "image": entry(f"nakshatras/{name.lower().replace(' ', '-')}.webp")}
             for i, name in enumerate(NAKSHATRAS)
         ],
+        "scenes": {name: entry(f"scenes/{name}.webp") for name in SCENES},
+        "pages": {"cover": entry("scenes/cover.webp"), "paper": entry("scenes/paper.webp"), "plate": entry("scenes/plate.webp")},
         "wheel": {"top": entry("wheel/wheel-top.webp"), "hero": entry("wheel/wheel-hero.webp"), "model": entry("models/wheel.glb")},
         "backgrounds": {
             "cosmosDesktop": entry("backgrounds/cosmos-desktop.webp"),
