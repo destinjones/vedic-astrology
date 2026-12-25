@@ -130,7 +130,7 @@ export default function JaiminiSection({ chart }: { chart: EngineChart }) {
         <div>
           <h4 className="yd-title">Image and marriage</h4>
           <ReadingBlock reading={j.readings.arudhaLagna} open />
-          <ReadingBlock reading={j.readings.upapada} />
+          <ReadingBlock reading={j.readings.upapada} open />
           <details className="jm-padlist">
             <summary>All twelve padas</summary>
             <ul>

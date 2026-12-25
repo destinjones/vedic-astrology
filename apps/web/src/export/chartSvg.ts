@@ -1,15 +1,19 @@
 /**
- * Standalone chart renderer: one function that turns a chart into a complete,
- * self-contained SVG document (no CSS variables, no stylesheet, no fonts to
- * fetch). The same string is used for SVG download, PNG export, share cards,
- * the embed widget and the link-preview images, so they all look alike.
+ * Standalone chart renderer: one function that turns a chart into a complete
+ * SVG document (no CSS variables, no stylesheet). The same string is used for
+ * SVG download, PNG export, share cards, the embed widget and the link-preview
+ * images, so they all look alike. Its painted planets and plate are addresses
+ * on this site; `selfContained` puts them inside a file that leaves it.
  *
- * Coordinates follow the on-screen charts (NorthChart / SouthChart): the
- * chart square is 400 units, and everything else is laid out around it.
+ * It is laid out like the on-screen charts (NorthChart / SouthChart) by
+ * lib/chartLayout: the chart square is 400 units, with the rest around it.
  */
 import type { Chart, PlanetId, VargaChart } from '../types/chart';
+import { ART, grahaArt } from '../data/art';
 import { PLANET_BY_ID, signInfo, VARGAS } from '../data/constants';
+import { symbolSteps, type Step } from '../data/symbols';
 import { getVarga, occupantsByHouse } from '../lib/astro';
+import { northCorner, northShape, northSpots, pinSpots, SOUTH_CELL, southSpots, type Spots } from '../lib/chartLayout';
 import type { Annotation } from '../lib/annotations';
 import { annotationHouse } from '../lib/annotations';
 
@@ -41,21 +45,22 @@ export interface ChartSvgOptions {
 }
 
 export interface Palette {
-  bgA: string; bgB: string; page: string; line: string; text: string; muted: string; faint: string;
-  accent: string; asc: string; lagnaFill: string; flag: string; pin: string; pinText: string;
-  planet: Record<PlanetId, string>;
+  page: string; text: string; muted: string; faint: string; accent: string;
+  /** The gold lines: their body and the light along them. */
+  gold: string; goldLight: string;
+  /** Behind small text that crosses a line. */
+  halo: string;
+  lagna: string;
 }
 
 export const PALETTES: Record<ExportTheme, Palette> = {
   dark: {
-    bgA: '#1a1638', bgB: '#120f2a', page: '#0b0a1a', line: '#e8b65a', text: '#ece8f6', muted: '#a39cbf', faint: '#6f6890',
-    accent: '#e8b65a', asc: '#b48cff', lagnaFill: 'rgba(180,140,255,0.10)', flag: '#f2c14e', pin: '#e8b65a', pinText: '#120f2a',
-    planet: Object.fromEntries(Object.values(PLANET_BY_ID).map((p) => [p.id, p.color])) as Record<PlanetId, string>,
+    page: '#100a30', text: '#ffffff', muted: '#d5cdec', faint: '#a99dce', accent: '#ffe5a8',
+    gold: '#a87b33', goldLight: '#ffe5a8', halo: '#100b30', lagna: 'rgba(255,150,90,0.12)',
   },
   light: {
-    bgA: '#fffdf8', bgB: '#f8f1e2', page: '#fffaf0', line: '#b8862b', text: '#2a2338', muted: '#6b6280', faint: '#9b93ad',
-    accent: '#9a6a12', asc: '#6b4fb5', lagnaFill: 'rgba(184,134,43,0.12)', flag: '#a06a00', pin: '#6b4fb5', pinText: '#ffffff',
-    planet: { sun: '#B4620F', moon: '#4E5D7A', mars: '#B23A2E', mercury: '#2F7D57', jupiter: '#9A7A12', venus: '#A8467F', saturn: '#3F4AA8', rahu: '#545B6A', ketu: '#8A5A33' },
+    page: '#fdf8ec', text: '#2b1c36', muted: '#5f4c66', faint: '#8b7a86', accent: '#7a4d10',
+    gold: '#b0802c', goldLight: '#f4d998', halo: '#fffaf0', lagna: 'rgba(201,150,63,0.16)',
   },
 };
 
@@ -71,165 +76,103 @@ export const DEFAULT_LABELS: ChartLabels = {
   varga: (v) => `${v.id} · ${VARGAS.find((x) => x.id === v.id)?.name ?? ''}`.replace(/ · $/, ''),
 };
 
-type Pt = [number, number];
 const S = 400;
-const M = S / 2;
-const Q = S / 4;
+const f = (n: number) => +n.toFixed(2);
 
-export const NORTH_POLYS: Pt[][] = [
-  [[M, 0], [M + Q, Q], [M, M], [Q, Q]],
-  [[0, 0], [M, 0], [Q, Q]],
-  [[0, 0], [Q, Q], [0, M]],
-  [[0, M], [Q, Q], [M, M], [Q, M + Q]],
-  [[0, M], [Q, M + Q], [0, S]],
-  [[0, S], [Q, M + Q], [M, S]],
-  [[M, S], [Q, M + Q], [M, M], [M + Q, M + Q]],
-  [[M, S], [M + Q, M + Q], [S, S]],
-  [[S, S], [M + Q, M + Q], [S, M]],
-  [[S, M], [M + Q, M + Q], [M, M], [M + Q, Q]],
-  [[S, M], [M + Q, Q], [S, 0]],
-  [[S, 0], [M + Q, Q], [M, 0]],
-];
-
-/** grid [col,row] of each sign in the South Indian chart (Pisces top-left, clockwise) */
-export const SOUTH_CELL: Record<number, [number, number]> = {
-  12: [0, 0], 1: [1, 0], 2: [2, 0], 3: [3, 0],
-  4: [3, 1], 5: [3, 2], 6: [3, 3], 7: [2, 3],
-  8: [1, 3], 9: [0, 3], 10: [0, 2], 11: [0, 1],
-};
-
-const centroid = (pts: Pt[]): Pt => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
-
-function northSignPoint(pts: Pt[]): Pt {
-  const c = centroid(pts);
-  const inner = pts.reduce((best, p) => (Math.hypot(p[0] - M, p[1] - M) < Math.hypot(best[0] - M, best[1] - M) ? p : best));
-  const dx = c[0] - inner[0];
-  const dy = c[1] - inner[1];
-  const len = Math.hypot(dx, dy) || 1;
-  const k = pts.length === 4 ? 22 : 18;
-  return [inner[0] + (dx / len) * k, inner[1] + (dy / len) * k + 4];
+/** A sign's symbol, centred on a point. */
+export function signSvg(sign: number, x: number, y: number, size: number, color: string): string {
+  const draw = (steps: Step[]): string => steps.map((s) => (
+    s[0] === 'm' ? `${draw(s[1])}<g transform="matrix(-1 0 0 1 100 0)">${draw(s[1])}</g>`
+      : s[0] === 'f' ? `<path d="${s[1]}" fill="${color}" stroke="none"/>`
+        : s[0] === 's' ? `<path d="${s[1]}" stroke-width="${typeof s[2] === 'number' ? s[2] : (s[2][0] + s[2][1]) / 2}"/>` : ''
+  )).join('');
+  return `<g transform="translate(${f(x - size / 2)} ${f(y - size / 2)}) scale(${f(size / 100)})" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">${draw(symbolSteps('signs', sign))}</g>`;
 }
 
-/**
- * Where a house's planets are centred and where its note pins go, in chart
- * units. Several pins in one house are centred on `pin`, `step` apart
- * (South Indian pins line up leftward from the cell's corner instead).
- */
-export function houseAnchor(style: ChartStyleId, house: number, ascSign: number): { cx: number; cy: number; perCol: number; pin: Pt; step: Pt } {
-  if (style === 'north') {
-    const pts = NORTH_POLYS[house - 1];
-    const c = centroid(pts);
-    const dist = (p: Pt) => Math.hypot(p[0] - M, p[1] - M);
-    if (pts.length === 4) {
-      // a diamond: between the labels and its outer corner, spread sideways
-      const outer = pts.reduce((b, p) => (dist(p) > dist(b) ? p : b));
-      return { cx: c[0], cy: c[1] + (house === 1 ? -8 : 0), perCol: 4, pin: [c[0] + (outer[0] - c[0]) * 0.58, c[1] + (outer[1] - c[1]) * 0.58], step: [17, 0] };
-    }
-    // a triangle: in the gap between the labels and the sign number, spread across the gap
-    const inner = pts.reduce((b, p) => (dist(p) < dist(b) ? p : b));
-    const vertical = Math.abs(inner[1] - c[1]) > Math.abs(inner[0] - c[0]);
-    return { cx: c[0], cy: c[1], perCol: 3, pin: [c[0] + (inner[0] - c[0]) * 0.52, c[1] + (inner[1] - c[1]) * 0.52], step: vertical ? [17, 0] : [0, 17] };
-  }
-  const sign = ((ascSign - 1 + house - 1) % 12) + 1;
-  const [col, row] = SOUTH_CELL[sign];
-  return { cx: col * 100 + 50, cy: row * 100 + 54, perCol: 4, pin: [col * 100 + 86, row * 100 + 86], step: [-17, 0] };
-}
+const outlined = (P: Palette) => `paint-order="stroke" stroke="${P.halo}" stroke-width="2.4" stroke-linejoin="round"`;
 
-/** How far along `step` the k-th of n pins sits. */
-export const pinOffset = (style: ChartStyleId, n: number) => (k: number) => (style === 'south' ? k : k - (n - 1) / 2);
-
-interface Item { text: string; deg?: string; flags?: string; color: string; asc?: boolean }
-
-function stack(items: Item[], cx: number, cy: number, perCol: number, P: Palette): string {
-  const cols = Math.ceil(items.length / perCol) || 1;
-  const rows = Math.min(items.length, perCol);
-  const lh = 16;
-  const cw = 46;
-  return items.map((it, i) => {
-    const col = Math.floor(i / perCol);
-    const row = i % perCol;
-    const x = cx + (col - (cols - 1) / 2) * cw;
-    const y = cy + (row - (rows - 1) / 2) * lh + 4;
-    const deg = it.deg ? `<tspan font-size="10.5" font-weight="400" fill="${P.muted}"> ${esc(it.deg)}</tspan>` : '';
-    const flags = it.flags ? `<tspan font-size="9" font-weight="600" fill="${P.flag}" dy="-5">${esc(it.flags)}</tspan>` : '';
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${it.asc ? 12.5 : 13.5}" font-weight="600" fill="${it.color}">${esc(it.text)}${deg}${flags}</text>`;
+/** The planets of a house: a portrait of each in a gold ring, its short name and its degree. */
+function planetMarks(chart: Chart, v: VargaChart, ids: PlanetId[], spots: Spots, L: ChartLabels, P: Palette, degrees: boolean): string {
+  const isD1 = v.id === 'D1';
+  const s = spots.scale;
+  const r = 13.2 * s;
+  const flag = (x: number, text: string, fill: string) =>
+    `<circle cx="${f(x)}" cy="${f(-6.6 * s - r * 0.74)}" r="5.2" fill="${fill}" stroke="${P.halo}"/><text x="${f(x)}" y="${f(-6.6 * s - r * 0.74 + 2.7)}" text-anchor="middle" font-size="7.6" font-weight="600" fill="#1b1206">${text}</text>`;
+  return ids.map((id, i) => {
+    const [x, y] = spots.at[i].map((n) => n * S);
+    const p = chart.planets.find((q) => q.id === id)!;
+    const deg = isD1 && degrees ? `<tspan dx="1.6" font-size="${f(Math.max(7.6, 9.2 * s))}" font-weight="400" fill="${P.muted}">${Math.floor(p.degreeInSign)}°</tspan>` : '';
+    return `<g transform="translate(${f(x)} ${f(y)})">`
+      + `<circle cy="${f(-6.6 * s)}" r="${f(r + 1.1)}" fill="#0c0a26" stroke="#d6a04a" stroke-width="1.5"/>`
+      + `<image href="${grahaArt(id).orb}" x="${f(-r)}" y="${f(-6.6 * s - r)}" width="${f(2 * r)}" height="${f(2 * r)}"/>`
+      + `<text y="${f(17.2 * s)}" text-anchor="middle" font-size="${f(Math.max(10, 11.8 * s))}" font-weight="600" fill="${P.text}" ${outlined(P)}>${esc(L.planet(id))}${deg}</text>`
+      + (p.retrograde && id !== 'rahu' && id !== 'ketu' ? flag(r * 0.9, 'R', '#ffe9b4') : '')
+      + (isD1 && p.combust ? flag(-r * 0.9, 'c', '#ffb692') : '')
+      + '</g>';
   }).join('');
 }
 
-function houseItems(chart: Chart, v: VargaChart, ids: PlanetId[], withAsc: boolean, L: ChartLabels, P: Palette, degrees: boolean): Item[] {
-  const isD1 = v.id === 'D1';
-  const out: Item[] = [];
-  if (withAsc) out.push({ text: L.asc, deg: isD1 && degrees ? `${Math.floor(chart.ascendant.degreeInSign)}°` : undefined, color: P.asc, asc: true });
-  for (const id of ids) {
-    const p = chart.planets.find((x) => x.id === id)!;
-    const node = id === 'rahu' || id === 'ketu';
-    const flags = `${p.retrograde && !node ? 'R' : ''}${isD1 && p.combust ? 'c' : ''}`;
-    out.push({ text: L.planet(id), deg: isD1 && degrees ? `${Math.floor(p.degreeInSign)}°` : undefined, flags: flags || undefined, color: P.planet[id] });
-  }
-  return out;
+const pinMark = (x: number, y: number, n: number) =>
+  `<g><circle cx="${f(x)}" cy="${f(y)}" r="8" fill="#ffe2a0" stroke="#8a5a1c"/><text x="${f(x)}" y="${f(y + 3.6)}" text-anchor="middle" font-size="10" font-weight="600" fill="#1b1206">${n}</text></g>`;
+
+/** The bed of the chart: the painted plate at night, a drawn lotus on paper. */
+function plate(theme: ExportTheme, P: Palette): string {
+  if (theme === 'dark') return `<rect width="${S}" height="${S}" fill="#120d35"/><image href="${ART.plate}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid slice"/>`;
+  const petals = [[188, 24], [136, 16], [84, 12]].map(([r, n]) => Array.from({ length: n }, (_, i) =>
+    `<path d="M0 0C${f(r * 0.26)} ${f(-r * 0.5)} ${f(r * 0.17)} ${f(-r * 0.84)} 0 ${-r}C${f(-r * 0.17)} ${f(-r * 0.84)} ${f(-r * 0.26)} ${f(-r * 0.5)} 0 0Z" transform="rotate(${f((i * 360) / n)})"/>`).join('')).join('');
+  return `<rect width="${S}" height="${S}" fill="#fffaf0"/><g transform="translate(200 200)" fill="none" stroke="${P.gold}" stroke-opacity="0.13" stroke-width="0.8">${petals}<circle r="192"/></g>`;
 }
 
-const pinMark = (x: number, y: number, n: number, P: Palette) =>
-  `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${P.pin}"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${P.pinText}">${n}</text></g>`;
-
-/** The 400×400 chart square as an SVG fragment (no outer <svg>). */
-export function chartBody(chart: Chart, o: ChartSvgOptions & { id?: string }): string {
-  const P = PALETTES[o.theme ?? 'dark'];
+/** The 400×400 chart square as an SVG fragment (no outer <svg>), laid out as it is on screen. */
+export function chartBody(chart: Chart, o: ChartSvgOptions): string {
+  const theme = o.theme ?? 'dark';
+  const P = PALETTES[theme];
   const L = { ...DEFAULT_LABELS, ...o.labels };
   const v = o.varga ?? getVarga(chart, 'D1');
   const occ = occupantsByHouse(v);
   const degrees = o.degrees !== false;
-  const gid = `bg-${o.id ?? 'c'}`;
-  const parts: string[] = [
-    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.bgA}"/><stop offset="1" stop-color="${P.bgB}"/></linearGradient></defs>`,
-    `<rect x="0" y="0" width="${S}" height="${S}" rx="6" fill="url(#${gid})"/>`,
-  ];
-  const lineAttrs = `stroke="${P.line}" stroke-opacity="0.75" stroke-width="1.4" fill="none"`;
+  const lines = (d: string) => `<path d="${d}" fill="none" stroke="${P.gold}" stroke-width="2.4"/><path d="${d}" fill="none" stroke="${P.goldLight}" stroke-width="0.8"/>`;
+  const asc = (x: number, y: number, anchor: string) =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="11.5" font-weight="600" fill="${P.accent}" ${outlined(P)}>${esc(L.asc)}${v.id === 'D1' && degrees ? ` ${Math.floor(chart.ascendant.degreeInSign)}°` : ''}</text>`;
+  const parts = [plate(theme, P)];
 
   if (o.style === 'north') {
-    parts.push(`<polygon points="${NORTH_POLYS[0].map((p) => p.join(',')).join(' ')}" fill="${P.lagnaFill}"/>`);
-    NORTH_POLYS.forEach((pts, i) => {
-      const house = i + 1;
-      const sign = ((v.ascSign - 1 + i) % 12) + 1;
-      const [lx, ly] = northSignPoint(pts);
-      parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" fill="${P.muted}">${sign}</text>`);
-      const a = houseAnchor('north', house, v.ascSign);
-      parts.push(stack(houseItems(chart, v, occ[house], house === 1, L, P, degrees), a.cx, a.cy, a.perCol, P));
-    });
-    parts.push(`<g ${lineAttrs}><rect x="0" y="0" width="${S}" height="${S}" rx="6"/><line x1="0" y1="0" x2="${S}" y2="${S}"/><line x1="${S}" y1="0" x2="0" y2="${S}"/><polygon points="${M},0 ${S},${M} ${M},${S} 0,${M}"/></g>`);
-  } else {
-    for (const [s, [col, row]] of Object.entries(SOUTH_CELL)) {
-      const sign = Number(s);
-      const house = ((sign - v.ascSign + 12) % 12) + 1;
-      const x = col * 100;
-      const y = row * 100;
-      if (house === 1) parts.push(`<rect x="${x}" y="${y}" width="100" height="100" fill="${P.lagnaFill}"/><line x1="${x}" y1="${y + 22}" x2="${x + 22}" y2="${y}" stroke="${P.asc}" stroke-width="1.5"/>`);
-      const name = L.sign(sign);
-      parts.push(`<text x="${x + 94}" y="${y + 14}" text-anchor="end" font-size="11" fill="${P.muted}">${esc(name)}</text>`);
-      parts.push(`<text x="${x + 6}" y="${y + 93}" font-size="10" fill="${P.faint}">${house}</text>`);
-      const a = houseAnchor('south', house, v.ascSign);
-      parts.push(stack(houseItems(chart, v, occ[house], house === 1, L, P, degrees), a.cx, a.cy, a.perCol, P));
+    parts.push(`<polygon points="${northShape(1).map(([x, y]) => `${x * S},${y * S}`).join(' ')}" fill="${P.lagna}"/>`, lines(`M0 0L${S} ${S}M${S} 0L0 ${S}M200 0L${S} 200L200 ${S}L0 200Z`));
+    for (let house = 1; house <= 12; house++) {
+      const sign = ((v.ascSign + house - 2) % 12) + 1;
+      const [x, y] = northCorner(house).map((n) => n * S);
+      parts.push(`<text x="${f(x - 1.5)}" y="${f(y + 4)}" text-anchor="end" font-size="11.5" font-weight="600" fill="${P.accent}">${sign}</text>`, signSvg(sign, x + 8, y, 13, P.accent));
+      if (house === 1) parts.push(asc(200, 29, 'middle'));
+      parts.push(planetMarks(chart, v, occ[house], northSpots(house, occ[house].length), L, P, degrees));
     }
-    parts.push(`<text x="200" y="186" text-anchor="middle" font-size="16" font-weight="600" fill="${P.accent}">${esc(L.varga(v))}</text>`);
-    parts.push(`<text x="200" y="208" text-anchor="middle" font-size="11.5" fill="${P.muted}">${esc(chart.input.name?.trim() || 'Birth chart')}</text>`);
-    parts.push(`<text x="200" y="226" text-anchor="middle" font-size="11.5" fill="${P.muted}">${esc(`${chart.input.date} · ${chart.input.time.slice(0, 5)}`)}</text>`);
-    parts.push(`<g ${lineAttrs}><rect x="0" y="0" width="400" height="400" rx="6"/><rect x="100" y="100" width="200" height="200"/>`
-      + `<line x1="100" y1="0" x2="100" y2="400"/><line x1="300" y1="0" x2="300" y2="400"/><line x1="200" y1="0" x2="200" y2="100"/><line x1="200" y1="300" x2="200" y2="400"/>`
-      + `<line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="300" x2="400" y2="300"/><line x1="0" y1="200" x2="100" y2="200"/><line x1="300" y1="200" x2="400" y2="200"/></g>`);
+  } else {
+    const [ax, ay] = SOUTH_CELL[v.ascSign].map((n) => n * 100);
+    parts.push(`<rect x="${ax}" y="${ay}" width="100" height="100" fill="${P.lagna}"/>`,
+      lines(`M100 0V400M300 0V400M0 100H400M0 300H400M200 0V100M200 300V400M0 200H100M300 200H400M${ax} ${ay + 28}L${ax + 28} ${ay}`));
+    for (let sign = 1; sign <= 12; sign++) {
+      const house = ((sign - v.ascSign + 12) % 12) + 1;
+      const [x, y] = SOUTH_CELL[sign].map((n) => n * 100);
+      parts.push(signSvg(sign, x + 89, y + 11, 13, P.accent), `<text x="${x + 80}" y="${y + 15}" text-anchor="end" font-size="10" fill="${P.muted}">${esc(L.sign(sign))}</text>`);
+      parts.push(house === 1 ? asc(x + 24, y + 15, 'start') : `<text x="${x + 8}" y="${y + 15}" font-size="10.5" fill="${P.faint}">${house}</text>`);
+      parts.push(planetMarks(chart, v, occ[house], southSpots(sign, occ[house].length), L, P, degrees));
+    }
+    const mid = (y: number, size: number, text: string, extra: string) => `<text x="200" y="${y}" text-anchor="middle" font-size="${size}" ${extra}>${esc(text)}</text>`;
+    parts.push(mid(190, 22, L.varga(v), `font-family="${SERIF}" font-weight="600" fill="${P.accent}"`),
+      mid(211, 11.5, chart.input.name?.trim() || 'Birth chart', `fill="${P.muted}"`),
+      mid(228, 11.5, `${chart.input.date} · ${chart.input.time.slice(0, 5)}`, `fill="${P.muted}"`));
   }
 
+  // the gold frame, with a stud on each corner
+  parts.push(`<rect width="${S}" height="${S}" fill="none" stroke="#bf8a3a" stroke-width="3.4"/><rect width="${S}" height="${S}" fill="none" stroke="#ffe9b4" stroke-width="0.9"/>`);
+  for (const [x, y] of [[0, 0], [S, 0], [0, S], [S, S]]) parts.push(`<g transform="translate(${x} ${y}) rotate(45)"><rect x="-4.6" y="-4.6" width="9.2" height="9.2" fill="#d6a04a" stroke="#6d4a17" stroke-width="0.8"/><rect x="-2" y="-2" width="4" height="4" fill="#fff3d2"/></g>`);
+
   // note pins: one numbered dot per note, grouped in the house it is about
-  const notes = o.annotations ?? [];
   const byHouse = new Map<number, number[]>();
-  notes.forEach((n, i) => {
+  (o.annotations ?? []).forEach((n, i) => {
     const h = annotationHouse(n, chart, v);
     if (h) byHouse.set(h, [...(byHouse.get(h) ?? []), i + 1]);
   });
-  for (const [h, nums] of byHouse) {
-    const { pin, step } = houseAnchor(o.style, h, v.ascSign);
-    const at = pinOffset(o.style, nums.length);
-    nums.forEach((n, k) => parts.push(pinMark(pin[0] + step[0] * at(k), pin[1] + step[1] * at(k), n, P)));
-  }
+  for (const [h, nums] of byHouse) pinSpots(o.style, h, v.ascSign, nums.length).forEach(([x, y], k) => parts.push(pinMark(x * S, y * S, nums[k])));
   return parts.join('');
 }
 
@@ -253,7 +196,7 @@ export function chartSvg(chart: Chart, o: ChartSvgOptions): ChartSvgResult {
   const P = PALETTES[o.theme ?? 'dark'];
   const L = { ...DEFAULT_LABELS, ...o.labels };
   const v = o.varga ?? getVarga(chart, 'D1');
-  const pad = 24;
+  const pad = 26;
   const header = o.header !== false;
   const notes = o.annotations ?? [];
   const W = S + pad * 2;
@@ -262,22 +205,23 @@ export function chartSvg(chart: Chart, o: ChartSvgOptions): ChartSvgResult {
 
   if (header) {
     const who = chart.input.name?.trim() || 'Birth chart';
-    parts.push(`<text x="${pad}" y="${y + 22}" font-family="${SERIF}" font-size="26" font-weight="600" fill="${P.text}">${esc(who)}</text>`);
-    parts.push(`<text x="${W - pad}" y="${y + 21}" text-anchor="end" font-size="13" font-weight="600" fill="${P.accent}">${esc(L.varga(v))}</text>`);
-    parts.push(`<text x="${pad}" y="${y + 42}" font-size="11.5" fill="${P.muted}">${esc(`${chart.input.date} · ${chart.input.time.slice(0, 5)} · ${chart.input.place}`)}</text>`);
-    y += 56;
+    const size = Math.min(31, 310 / (0.46 * who.length));
+    parts.push(`<text x="${pad}" y="${y + 21}" font-family="${SERIF}" font-size="${f(size)}" font-weight="600" fill="${P.text}">${esc(who)}</text>`);
+    parts.push(`<text x="${W - pad}" y="${y + 21}" text-anchor="end" font-size="12.5" font-weight="600" fill="${P.accent}">${esc(L.varga(v))}</text>`);
+    parts.push(`<text x="${pad}" y="${y + 41}" font-size="11.5" fill="${P.muted}">${esc(`${chart.input.date} · ${chart.input.time.slice(0, 5)} · ${chart.input.place}`)}</text>`);
+    y += 58;
   }
   parts.push(`<g transform="translate(${pad},${y})">${chartBody(chart, { ...o, varga: v })}</g>`);
   y += S;
 
   if (notes.length) {
-    y += 22;
-    parts.push(`<text x="${pad}" y="${y}" font-family="${SERIF}" font-size="17" font-weight="600" fill="${P.text}">Notes</text>`);
+    y += 28;
+    parts.push(`<text x="${pad}" y="${y}" font-family="${SERIF}" font-size="20" font-weight="600" fill="${P.accent}">Notes</text>`);
     y += 8;
     notes.forEach((n, i) => {
       const lines = wrap(`${n.title ? n.title + ': ' : ''}${n.text}`, 62);
-      y += 18;
-      parts.push(pinMark(pad + 8, y - 4, i + 1, P));
+      y += 19;
+      parts.push(pinMark(pad + 8, y - 4, i + 1));
       lines.forEach((ln, k) => {
         parts.push(`<text x="${pad + 24}" y="${y + k * 15}" font-size="12" fill="${P.text}">${esc(ln)}</text>`);
       });
@@ -286,15 +230,15 @@ export function chartSvg(chart: Chart, o: ChartSvgOptions): ChartSvgResult {
   }
 
   if (o.footer) {
-    y += 26;
+    y += 27;
     parts.push(`<text x="${W / 2}" y="${y}" text-anchor="middle" font-size="10" fill="${P.faint}">${esc(o.footer)}</text>`);
   }
-  y += pad - (o.footer ? 8 : 0);
+  y += pad - (o.footer ? 10 : 0);
 
   const width = o.width ?? 800;
   const height = Math.round((y / W) * width);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${W} ${y}" font-family="${SANS}">`
     + `<title>${esc(`${chart.input.name?.trim() || 'Birth chart'}: ${L.varga(v)}`)}</title>`
-    + `<rect width="${W}" height="${y}" fill="${P.page}"/>${parts.join('')}</svg>`;
+    + `<rect width="${W}" height="${y}" fill="${P.page}"/>${o.theme === 'light' ? '' : `<image href="${ART.nebula}" width="${W}" height="${y}" preserveAspectRatio="xMidYMid slice"/>`}${parts.join('')}</svg>`;
   return { svg, width, height };
 }

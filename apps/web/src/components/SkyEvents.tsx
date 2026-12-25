@@ -5,6 +5,8 @@ import type { Chart as EngineChart, Engine } from '@vedic/engine';
 import type { BirthInput } from '../types/chart';
 import type { Profile } from '../lib/profiles';
 import { useI18n } from '../i18n';
+import { EclipseArt } from './EclipseArt';
+import { Medal } from './Orb';
 
 interface Props {
   context: { engine: Engine; chart: EngineChart };
@@ -96,15 +98,17 @@ export default function SkyEvents({ context, input, profiles, onOpen }: Props) {
             <ul className="eclipse-list">
               {eclipses.map((e) => {
                 const hits = eclipseHits(e, points);
+                const [day, clock] = when(e.peak).split(' ');
                 return (
                   <li key={e.peak}>
                     <button type="button" className={sel?.peak === e.peak ? 'is-active' : ''} onClick={() => setPicked(e.peak)}>
-                      <span className={`eclipse-dot ${e.kind}`} aria-hidden />
+                      <EclipseArt kind={e.kind} type={e.type} size={54} />
                       <span>
-                        <b>{TYPE[e.type]} {e.kind} eclipse</b> <small className="muted">{when(e.peak)}</small><br />
-                        <small>{where(e)} · near {e.node === 'rahu' ? 'Rahu' : 'Ketu'}</small>
-                        {hits.length > 0 && <small className="eclipse-hits"> · on {hits.map((h) => `${h.aspect === 'opposite' ? 'opposite ' : ''}${h.point.label} (${h.orb.toFixed(1)}°)`).join(', ')}</small>}
+                        <b>{TYPE[e.type]} {e.kind} eclipse</b>
+                        <small className="muted">{where(e)} · near {e.node === 'rahu' ? 'Rahu' : 'Ketu'}</small>
+                        {hits.length > 0 && <small className="eclipse-hits">on {hits.map((h) => `${h.aspect === 'opposite' ? 'opposite ' : ''}${h.point.label} (${h.orb.toFixed(1)}°)`).join(', ')}</small>}
                       </span>
+                      <time dateTime={e.peak}>{day}<small className="muted">{clock}</small></time>
                     </button>
                   </li>
                 );
@@ -113,11 +117,20 @@ export default function SkyEvents({ context, input, profiles, onOpen }: Props) {
           </div>
           {sel && (
             <div className="eclipse-detail">
+              <div className="eclipse-hero">
+                <EclipseArt kind={sel.kind} type={sel.type} size={190} />
+                <div>
+                  <h4>{TYPE[sel.type]} {sel.kind} eclipse</h4>
+                  <p>{when(sel.peak)}</p>
+                  <p className="eclipse-where"><Medal sign={sel.sign} size={40} /><span>{v.signs[sel.sign - 1]}<small>{dm(sel.longitude)}</small></span><Medal star={sel.nakshatra} size={40} /><span>{v.nakshatras[sel.nakshatra - 1]}<small>birth star it falls in</small></span></p>
+                </div>
+              </div>
               <svg viewBox="0 0 360 180" className="eclipse-map" role="img" aria-label={sel.kind === 'solar' ? 'World map with the path of the Moon\'s shadow' : 'World map with the chart\'s place'}>
                 <rect width="360" height="180" className="sea" />
                 {[-60, -30, 0, 30, 60].map((lat) => <line key={lat} x1="0" x2="360" y1={90 - lat} y2={90 - lat} className="grat" />)}
                 {[-120, -60, 0, 60, 120].map((lon) => <line key={lon} y1="0" y2="180" x1={lon + 180} x2={lon + 180} className="grat" />)}
                 <path d={LAND.d} className="land" />
+                {pathD && <path d={pathD} className="umbra" />}
                 {pathD && <path d={pathD} className="shadow" />}
                 {sel.greatest && <circle cx={sel.greatest.longitude + 180} cy={90 - sel.greatest.latitude} r="2.6" className="greatest" />}
                 <circle cx={input.longitude + 180} cy={90 - input.latitude} r="2.2" className="place" />
@@ -157,24 +170,25 @@ export default function SkyEvents({ context, input, profiles, onOpen }: Props) {
             <span>Year</span>
             <input type="number" min={-3000} max={3000} value={year} onChange={(e) => setYear(Number(e.target.value) || new Date().getFullYear())} />
           </label>
-          <table className="batch-table">
-            <thead><tr><th>Sankranti</th><th>Local time at {input.place.split(',')[0]}</th><th /></tr></thead>
-            <tbody>
-              {ingress.map((s) => {
-                const { date, time } = localDateTime(s.utc, input.timezone);
-                return (
-                  <tr key={s.sign}>
-                    <td><b>{s.name}</b> <small className="muted">Sun into {v.signs[s.sign - 1]}</small></td>
-                    <td>{date} {time}</td>
-                    <td><button type="button" className="btn-ghost sm" onClick={() => onOpen({
+          <ul className="sankranti-grid">
+            {ingress.map((s) => {
+              const { date, time } = localDateTime(s.utc, input.timezone);
+              return (
+                <li key={s.sign}>
+                  <Medal sign={s.sign} size={64} />
+                  <div>
+                    <b>{s.name}</b>
+                    <small className="muted">Sun into {v.signs[s.sign - 1]}</small>
+                    <span>{date} {time}</span>
+                    <button type="button" className="btn-ghost sm" onClick={() => onOpen({
                       name: `${s.name} ${year}, ${input.place.split(',')[0]}`, date, time, place: input.place, latitude: input.latitude, longitude: input.longitude,
                       timezone: input.timezone, ayanamsa: input.ayanamsa, rodden: 'AA', timeConfidence: 'exact',
-                    })}>Open chart</button></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    })}>Open chart</button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </div>

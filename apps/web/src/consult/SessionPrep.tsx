@@ -22,6 +22,10 @@ import {
 } from '@vedic/consult';
 import type { ChartInterpretation } from '@vedic/interpretations';
 import type { Chart } from '../types/chart';
+import { CardScene, Medal, NamedOrb } from '../components/Orb';
+import { grahaArt, nakshatraArt, rashiArt } from '../data/art';
+import { PLANETS } from '../data/constants';
+import { esc, printHtml, printPage } from '../lib/printPage';
 import './consult.css';
 
 type View = 'snapshot' | 'points' | 'ask';
@@ -38,6 +42,7 @@ export default function SessionPrep({ chart, report }: { chart: Chart; report: C
   const name = chart.input.name || 'Client';
   return (
     <section className="card prep-card" id="session-prep" aria-labelledby="prep-h">
+      <CardScene name="moonrise" wide />
       <div className="card-head">
         <h3 id="prep-h">Session prep</h3>
         <div className="seg" role="tablist" aria-label="Session prep view">
@@ -46,7 +51,7 @@ export default function SessionPrep({ chart, report }: { chart: Chart; report: C
           ))}
         </div>
       </div>
-      {view === 'snapshot' && <SnapshotView ctx={ctx} name={name} />}
+      {view === 'snapshot' && <SnapshotView ctx={ctx} name={name} chart={chart} />}
       {view === 'points' && <PointsView ctx={ctx} name={name} />}
       {view === 'ask' && <AskView ctx={ctx} />}
       <p className="muted prep-foot">Built from the chart's rules (dasha, gochara, ashtakavarga, yogas and doshas) with the sources shown. No AI service is used and nothing leaves this browser.</p>
@@ -56,19 +61,23 @@ export default function SessionPrep({ chart, report }: { chart: Chart; report: C
 
 // ---------------------------------------------------------------- snapshot
 
-function SnapshotView({ ctx, name }: { ctx: ConsultContext; name: string }) {
+/** The lords of the running period, e.g. "Jupiter–Mercury". */
+const running = (s: ClientSnapshot) => (s.dasha.maha ? `${s.dasha.maha.lord}${s.dasha.antar ? `–${s.dasha.antar.lord}` : ''}` : '—');
+
+function SnapshotView({ ctx, name, chart }: { ctx: ConsultContext; name: string; chart: Chart }) {
   const s = useMemo(() => clientSnapshot(ctx, name), [ctx, name]);
+  const moon = chart.planets.find((p) => p.id === 'moon')!;
   return (
     <div className="prep-snap">
       <div className="prep-actions">
         <span className="muted">Prepared {day(s.at)}</span>
-        <button className="btn-ghost sm" onClick={() => printSnapshot(s)}>Print one page</button>
+        <button className="btn-ghost sm" onClick={() => void printHtml(snapshotHtml(s, chart))}>Print one page</button>
       </div>
       <dl className="prep-big3">
-        <div><dt>Lagna</dt><dd>{s.bigThree.lagna}</dd></div>
-        <div><dt>Moon</dt><dd>{s.bigThree.moon}</dd></div>
-        <div><dt>Birth star</dt><dd>{s.bigThree.nakshatra}</dd></div>
-        <div><dt>Running</dt><dd>{s.dasha.maha ? `${s.dasha.maha.lord}${s.dasha.antar ? `–${s.dasha.antar.lord}` : ''}` : '—'}</dd></div>
+        <div><Medal sign={chart.ascendant.sign} size={54} /><span><dt>Lagna</dt><dd>{s.bigThree.lagna}</dd></span></div>
+        <div><Medal sign={moon.sign} size={54} /><span><dt>Moon</dt><dd>{s.bigThree.moon}</dd></span></div>
+        <div><Medal star={moon.nakshatra} size={54} /><span><dt>Birth star</dt><dd>{s.bigThree.nakshatra}</dd></span></div>
+        <div>{s.dasha.maha && <NamedOrb name={s.dasha.maha.lord} size={54} />}<span><dt>Running</dt><dd>{running(s)}</dd></span></div>
       </dl>
       {s.flags.length > 0 && (
         <ul className="prep-flags" aria-label="Flags">
@@ -93,39 +102,36 @@ function SnapshotView({ ctx, name }: { ctx: ConsultContext; name: string }) {
       <p>{s.dasha.maha && <>{s.dasha.maha.lord} mahadasha to {month(s.dasha.maha.end)}{s.dasha.antar && <>, {s.dasha.antar.lord} antardasha to {month(s.dasha.antar.end)}</>}{s.dasha.pratyantar && <>, {s.dasha.pratyantar.lord} pratyantar to {day(s.dasha.pratyantar.end)}</>}. </>}{s.dasha.theme}</p>
       {s.dasha.reasons.length > 0 && <ul className="prep-why">{s.dasha.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
       <h4>Transits now</h4>
-      <ul className="prep-points">
-        {s.transits.map((t) => <li key={t.planet} className={`is-${t.tone}`}>{t.text}{t.until && <span className="muted"> Changes sign {day(t.until)}.</span>}</li>)}
+      <ul className="prep-transits">
+        {s.transits.map((t) => <li key={t.planet} className={`is-${t.tone}`}><NamedOrb name={t.planet} size={32} /><span>{t.text}{t.until && <span className="muted"> Changes sign {day(t.until)}.</span>}</span></li>)}
       </ul>
     </div>
   );
 }
 
-const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
-/** Opens a plain, printable one-page version in a new window and calls print. */
-function printSnapshot(s: ClientSnapshot) {
+/** The snapshot as a page to print. */
+function snapshotHtml(s: ClientSnapshot, chart: Chart): string {
+  const orb = (name: string) => { const p = PLANETS.find((x) => x.name === name); return p ? `<img src="${grahaArt(p.id).orb}" alt="">` : ''; };
   const li = (items: { title: string; text: string; source?: string }[]) => items.map((x) => `<li><b>${esc(x.title)}.</b> ${esc(x.text)}${x.source ? ` <i>${esc(x.source)}</i>` : ''}</li>`).join('');
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(s.name)}: client snapshot</title><style>
-    @page { size: A4; margin: 14mm; }
-    body { font: 10.5px/1.4 Georgia, serif; color: #1d1a16; margin: 0; }
-    h1 { font-size: 20px; margin: 0 0 2px; } h2 { font: 600 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #8a6418; margin: 12px 0 4px; }
-    .sub { color: #6b6457; margin: 0 0 8px; } .big { display: flex; gap: 18px; margin: 6px 0; } .big b { display: block; font-size: 13px; } .big span { font: 9px system-ui; text-transform: uppercase; color: #6b6457; }
-    ul, ol { margin: 0; padding-left: 16px; } li { margin: 0 0 3px; } i { color: #6b6457; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .high { color: #a3221a; } .watch { color: #8a5a00; } .info { color: #444; }
-  </style></head><body>
-    <h1>${esc(s.name)}</h1><p class="sub">Client snapshot, prepared ${esc(day(s.at))}</p>
-    <div class="big"><div><span>Lagna</span><b>${esc(s.bigThree.lagna)}</b></div><div><span>Moon</span><b>${esc(s.bigThree.moon)}</b></div><div><span>Birth star</span><b>${esc(s.bigThree.nakshatra)}</b></div><div><span>Running</span><b>${esc(s.dasha.maha ? `${s.dasha.maha.lord}${s.dasha.antar ? `–${s.dasha.antar.lord}` : ''}` : '—')}</b></div></div>
-    ${s.flags.length ? `<h2>Flags</h2><ul>${s.flags.map((f) => `<li class="${f.level}"><b>${esc(f.label)}:</b> ${esc(f.text)}</li>`).join('')}</ul>` : ''}
-    <div class="two"><div><h2>Top strengths</h2><ol>${li(s.strengths)}</ol></div><div><h2>Top challenges</h2><ol>${li(s.challenges)}</ol></div></div>
-    <h2>Current dasha</h2><p>${esc(s.dasha.maha ? `${s.dasha.maha.lord} mahadasha to ${month(s.dasha.maha.end)}${s.dasha.antar ? `, ${s.dasha.antar.lord} antardasha to ${month(s.dasha.antar.end)}` : ''}. ` : '')}${esc(s.dasha.theme)}</p>
-    <h2>Transits now</h2><ul>${s.transits.map((t) => `<li>${esc(t.text)}${t.until ? ` Changes sign ${esc(day(t.until))}.` : ''}</li>`).join('')}</ul>
-  </body></html>`;
-  const w = window.open('', '_blank');
-  if (!w) return;
-  w.document.write(html);
-  w.document.close();
-  w.focus();
-  w.print();
+  const moon = chart.planets.find((p) => p.id === 'moon')!;
+  const fact = (img: string, label: string, value: string) => `<div>${img}<p><span>${label}</span><b>${esc(value)}</b></p></div>`;
+  return printPage({
+    title: `${s.name}: client snapshot`, heading: esc(s.name), sub: `Client snapshot, prepared ${esc(day(s.at))}`,
+    style: `
+      body { font-size: 11px; line-height: 1.5; } h2 { margin: 14px 0 6px; font-size: 19px; } .top { min-height: 40mm; padding-bottom: 15mm; }
+      .facts { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: -15mm 0 0; }
+      .facts > div { display: flex; align-items: center; gap: 9px; padding: 10px; border: 1px solid #dcc391; border-radius: 12px; background: #fffdf7; }
+      .facts img { width: 40px; height: 40px; } .facts p { margin: 0; min-width: 0; } .facts span { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .1em; color: #8c6420; } .facts b { font-size: 11.5px; line-height: 1.3; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+      .flags { list-style: none; padding: 0; display: grid; gap: 4px; } .flags li { margin: 0; padding: 5px 10px; border-left: 3px solid #a99; border-radius: 0 6px 6px 0; background: #f7efe0; } .flags .high { border-color: #c2502f; } .flags .watch { border-color: #c9963f; }
+      .sky-now { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 9mm; } .sky-now li { display: flex; align-items: center; gap: 9px; margin: 0; } .sky-now img { flex: none; width: 28px; height: 28px; }`,
+    body: `
+      <div class="facts">${fact(`<img src="${rashiArt(chart.ascendant.sign)}" alt="">`, 'Lagna', s.bigThree.lagna)}${fact(`<img src="${rashiArt(moon.sign)}" alt="">`, 'Moon', s.bigThree.moon)}${fact(`<img src="${nakshatraArt(moon.nakshatra)}" alt="">`, 'Birth star', s.bigThree.nakshatra)}${fact(s.dasha.maha ? orb(s.dasha.maha.lord) : '', 'Running', running(s))}</div>
+      ${s.flags.length ? `<h2>Flags</h2><ul class="flags">${s.flags.map((f) => `<li class="${f.level}"><b>${esc(f.label)}:</b> ${esc(f.text)}</li>`).join('')}</ul>` : ''}
+      <div class="two"><div><h2>Top strengths</h2><ol>${li(s.strengths)}</ol></div><div><h2>Top challenges</h2><ol>${li(s.challenges)}</ol></div></div>
+      <h2>Current dasha</h2><p>${esc(s.dasha.maha ? `${s.dasha.maha.lord} mahadasha to ${month(s.dasha.maha.end)}${s.dasha.antar ? `, ${s.dasha.antar.lord} antardasha to ${month(s.dasha.antar.end)}` : ''}. ` : '')}${esc(s.dasha.theme)}</p>
+      <h2>Transits now</h2><ul class="sky-now">${s.transits.map((t) => `<li>${orb(t.planet)}<span>${esc(t.text)}${t.until ? ` Changes sign ${esc(day(t.until))}.` : ''}</span></li>`).join('')}</ul>`,
+  });
 }
 
 // ---------------------------------------------------------------- talking points

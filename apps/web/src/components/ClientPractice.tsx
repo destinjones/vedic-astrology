@@ -5,7 +5,8 @@ import {
   REMEDY_KINDS, REMEDY_KIND_LABEL, draftInvoice, invoiceTotals, money, newId, nextCheckIn, safeLink, scheduleCheckIns, today,
   type CheckInStatus, type Invoice, type InvoiceLine, type RemedyItem, type RemedyItemKind, type RemedyPlan,
 } from '../lib/practice';
-import { invoiceHtml, printHtml, remedyChecklistHtml } from '../lib/practicePrint';
+import { invoiceHtml, remedyChecklistHtml } from '../lib/practicePrint';
+import { printHtml } from '../lib/printPage';
 import { usePractice } from '../lib/usePractice';
 import type { Tab } from '../lib/tabs';
 import './practice.css';
@@ -160,7 +161,7 @@ function RemedyPlanner({ tab, chart, onChange }: { tab: Tab; chart?: EngineChart
       )}
 
       <div className="practice-actions">
-        <button type="button" className="btn-primary" disabled={!plan.items.length} onClick={() => printHtml(remedyChecklistHtml(tab.label, plan, practice.business))}>Print checklist</button>
+        <button type="button" className="btn-primary" disabled={!plan.items.length} onClick={() => void printHtml(remedyChecklistHtml(tab.label, plan, practice.business))}>Print checklist</button>
         {tab.remedies && <button type="button" className="link-btn" onClick={() => { if (confirm(`Clear ${tab.label}'s remedy plan?`)) onChange(undefined); }}>Clear plan</button>}
       </div>
     </div>
@@ -216,7 +217,7 @@ function Invoices({ tab, onChange, onOpenPractice }: { tab: Tab; onChange: Props
                 <span className={`chip ${inv.status === 'paid' ? 'chip-good' : inv.status === 'void' ? '' : 'chip-mid'}`}>{inv.status === 'paid' ? `paid${inv.paidOn ? ` ${fmtDay(inv.paidOn)}` : ''}` : inv.status}</span>
                 <span className="inv-btns">
                   <button type="button" className="link-btn" aria-expanded={open} onClick={() => setEditing(open ? null : inv.id)}>{open ? 'Done' : 'Edit'}</button>
-                  <button type="button" className="link-btn" onClick={() => printHtml(invoiceHtml(tab.label, inv, practice.business))}>Print {inv.status === 'paid' ? 'receipt' : 'invoice'}</button>
+                  <button type="button" className="link-btn" onClick={() => void printHtml(invoiceHtml(tab.label, inv, practice.business))}>Print {inv.status === 'paid' ? 'receipt' : 'invoice'}</button>
                 </span>
               </div>
               {open && <InvoiceEditor inv={inv} onPatch={(p) => patch(inv.id, p)} onDelete={() => { if (confirm(`Delete ${inv.number}?`)) { save(list.filter((x) => x.id !== inv.id)); setEditing(null); } }} />}

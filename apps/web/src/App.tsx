@@ -1042,6 +1042,7 @@ export default function App() {
 
           {chart.engineContext && (
             <section className="card" id="jaimini">
+              <CardScene name="rings" wide />
               <div className="card-head"><h3>Jaimini astrology</h3><span className="muted">chara karakas, arudha padas, sign aspects and chara dasha</span></div>
               <WhenVisible minHeight={600}>
                 <Suspense fallback={<div className="sky-overlay static">Working out the Jaimini layer…</div>}>

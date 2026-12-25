@@ -11,7 +11,10 @@ import {
   type LifeEventKind,
   type RectifyResult,
 } from '@vedic/rectification';
-import type { Chart } from '../types/chart';
+import type { Chart, PlanetId } from '../types/chart';
+import { sceneArt } from '../data/art';
+import { NAKSHATRAS } from '../data/constants';
+import { Medal, Orb } from './Orb';
 import './rectification.css';
 
 type Precision = 'day' | 'month' | 'year';
@@ -135,7 +138,8 @@ export default function RectificationSection({ context, onApply, savedEvents = [
   return (
     <div className="rect">
       <div className="rect-steps">
-        <div className="rect-step">
+        <div className="rect-step rect-when">
+          <img className="rect-art" src={sceneArt('dawn')} alt="" loading="lazy" decoding="async" />
           <h4><span className="rect-num">1</span> When could you have been born?</h4>
           <p className="muted">On {input.date} in {input.place.name || 'your birthplace'}. Give the earliest and latest times that are possible. A window that crosses midnight is fine.</p>
           <div className="rect-row">
@@ -297,11 +301,11 @@ function CandidateCard({ c, open, onToggle, onApply }: { c: Candidate; open: boo
         </div>
       </div>
       <div className="rect-facts">
-        <span><small>Lagna</small>{c.lagna.name} {Math.floor(c.lagna.degree)}°{String(Math.round((c.lagna.degree % 1) * 60)).padStart(2, '0')}′</span>
-        <span><small>Navamsa (D9)</small>{c.navamsa.name}</span>
-        <span><small>D60</small>{c.d60.signName}, {c.d60.name} <i className={`is-${c.d60.nature}`}>{c.d60.nature}</i></span>
-        <span><small>Moon</small>{c.moon.nakshatra} {c.moon.pada}</span>
-        <span><small>Dasha at birth</small>{c.moon.dashaLord}, {c.moon.balanceYears.toFixed(1)} y left</span>
+        <span><Medal sign={c.lagna.sign} size={40} /><span><small>Lagna</small>{c.lagna.name} {Math.floor(c.lagna.degree)}°{String(Math.round((c.lagna.degree % 1) * 60)).padStart(2, '0')}′</span></span>
+        <span><Medal sign={c.navamsa.sign} size={40} /><span><small>Navamsa (D9)</small>{c.navamsa.name}</span></span>
+        <span><span><small>D60</small>{c.d60.signName}, {c.d60.name} <i className={`is-${c.d60.nature}`}>{c.d60.nature}</i></span></span>
+        <span><Medal star={NAKSHATRAS.findIndex((n) => n.name === c.moon.nakshatra) + 1 || 1} size={40} /><span><small>Moon</small>{c.moon.nakshatra} {c.moon.pada}</span></span>
+        <span><Orb id={c.moon.dashaLord.toLowerCase() as PlanetId} size={40} /><span><small>Dasha at birth</small>{c.moon.dashaLord}, {c.moon.balanceYears.toFixed(1)} y left</span></span>
       </div>
       <p className="rect-summary">{c.summary}</p>
       {open && (

@@ -1,5 +1,5 @@
 /** Turning SVG and canvases into files, downloading them and handing them to the share sheet. */
-import { withFonts } from './fonts';
+import { selfContained } from './inline';
 
 export function downloadBlob(blob: Blob, name: string) {
   const a = document.createElement('a');
@@ -25,7 +25,7 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 
 /** Draws an SVG document onto a canvas at the given pixel size. */
 export async function svgToCanvas(svg: string, width: number, height: number, canvas = document.createElement('canvas')): Promise<HTMLCanvasElement> {
-  const url = URL.createObjectURL(svgBlob(await withFonts(svg)));
+  const url = URL.createObjectURL(svgBlob(await selfContained(svg)));
   try {
     const img = await loadImage(url);
     canvas.width = width;

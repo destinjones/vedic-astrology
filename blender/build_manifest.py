@@ -47,7 +47,7 @@ def main():
             "gltf": "Models are Y-up with the wheel in the XZ plane. Longitude lon on the wheel maps to three.js position "
                     "(r*cos(lon), h, -r*sin(lon)). Graha models have radius 1 (Shani's ring reaches 2.35); wheel.glb has radius 10.",
             "orbs": "orbs/*.webp are round pictures of the grahas on night, with a clear background outside the circle: the circle touches all four sides.",
-            "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width.",
+            "medallions": "The gold rim of a rashi or nakshatra medallion reaches 98.6% of the image's half width. small/ holds the same at 160 px, for lists and charts.",
             "materials": "Surya and the wheel use emissive maps, so they read without lights. Other grahas need scene lighting.",
             "sky": "backgrounds/sky-equirect.webp is decorative procedural art, not a real star catalogue. Do not present it as actual star positions.",
         },
@@ -61,13 +61,13 @@ def main():
         ],
         "rashis": [
             {"id": key, "name": name, "english": western, "startLongitude": i * 30, "endLongitude": (i + 1) * 30,
-             "image": entry(f"rashis/{key}.webp")}
+             "image": entry(f"rashis/{key}.webp"), "small": entry(f"rashis/small/{key}.webp")}
             for i, (key, name, western, _glyph) in enumerate(RASHIS)
         ],
         "nakshatras": [
             {"id": name.lower().replace(" ", "-"), "number": i + 1, "name": name,
              "startLongitude": round(i * span, 6), "endLongitude": round((i + 1) * span, 6),
-             "image": entry(f"nakshatras/{name.lower().replace(' ', '-')}.webp")}
+             "image": entry(f"nakshatras/{name.lower().replace(' ', '-')}.webp"), "small": entry(f"nakshatras/small/{name.lower().replace(' ', '-')}.webp")}
             for i, name in enumerate(NAKSHATRAS)
         ],
         "scenes": {name: entry(f"scenes/{name}.webp") for name in SCENES},

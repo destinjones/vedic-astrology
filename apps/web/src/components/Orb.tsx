@@ -1,15 +1,22 @@
 import { useId } from 'react';
 import type { PlanetId } from '../types/chart';
 import { grahaArt, nakshatraArt, rashiArt, sceneArt, type SceneName } from '../data/art';
+import { PLANETS } from '../data/constants';
 
 /** A small round portrait of a planet, set in gold. Its name always stands beside it, so it needs no words of its own. */
 export function Orb({ id, size = 22 }: { id: PlanetId; size?: number }) {
   return <img className="orb" src={grahaArt(id).orb} alt="" width={size} height={size} loading="lazy" decoding="async" />;
 }
 
+/** The portrait of a planet given by its English name, which is how the reading packages write it. */
+export function NamedOrb({ name, size }: { name: string; size?: number }) {
+  const id = PLANETS.find((p) => p.name === name)?.id;
+  return id ? <Orb id={id} size={size} /> : null;
+}
+
 /** The gold medallion of a sign or a birth star. */
 export function Medal({ sign, star, size = 34 }: { sign?: number; star?: number; size?: number }) {
-  return <img className="medal" src={sign ? rashiArt(sign) : nakshatraArt(star!)} alt="" width={size} height={size} loading="lazy" decoding="async" />;
+  return <img className="medal" src={sign ? rashiArt(sign, size <= 80) : nakshatraArt(star!, size <= 80)} alt="" width={size} height={size} loading="lazy" decoding="async" />;
 }
 
 /** A painted picture behind the head of a card, fading into it. */

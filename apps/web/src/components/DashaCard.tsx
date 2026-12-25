@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Chart, DashaSystemId } from '../types/chart';
 import { DashaTimeline } from './DashaTimeline';
+import { CardScene } from './Orb';
 
 const SYSTEMS: { id: DashaSystemId; label: string; title: string }[] = [
   { id: 'vimshottari', label: 'Vimshottari', title: 'Vimshottari dasha' },
@@ -23,6 +24,7 @@ export function DashaCard({ chart }: { chart: Chart }) {
 
   return (
     <section className="card" id="dasha">
+      <CardScene name="dasha" wide />
       <div className="card-head">
         <h3>{title}</h3>
         {available.length > 1 ? (

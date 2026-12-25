@@ -13,7 +13,7 @@
 /* the lord of the year, painted */
 .vp-hero-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
 .vp-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(8, 5, 28, 0.88), rgba(8, 5, 28, 0.74) 50%, rgba(8, 5, 28, 0.1) 78%); }
-.vp-hero-text { max-width: 640px; }
+.vp-hero-text { max-width: 560px; }
 .vp-hero small { color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11.5px; }
 .vp-hero h4 { margin: 4px 0 8px; font: 600 34px/1.1 var(--serif); text-wrap: balance; }
 .vp-hero p { margin: 0 0 4px; color: #e6dff5; }
@@ -61,7 +61,7 @@
 .vp-area-top .vp-verdict { margin-left: auto; }
 .vp-areas p { margin: 9px 0 0; font-size: 14px; color: #d6d0e8; }
 .vp-yogas .reading-block { margin: 0; }
-.vp-yogas summary { flex-wrap: wrap; }
+.vp-yogas summary small { display: block; }
 .vp-yoga-planets { font-weight: 400; font-size: 12.5px; }
 .reading-block.tone-mixed .tone-dot { background: var(--mid); }
 .vp-mudda-text { margin: 0 0 10px; color: #d6d0e8; }
