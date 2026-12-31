@@ -29,6 +29,7 @@ export const SECTIONS: { id: string; title: string; key: string; keywords: strin
   { id: 'dasha', title: 'Vimshottari dasha', key: 'd', keywords: 'periods mahadasha antardasha timeline', needs: (c) => !!c.dasha },
   { id: 'timing', title: 'Good and hard times', key: 't', keywords: 'timing transits gochar retrogrades', needs: (c) => !!c.engineContext },
   { id: 'strength', title: 'Planet strength', key: 'b', keywords: 'shadbala bala ashtakavarga strength', needs: (c) => !!c.engineContext?.chart.strength },
+  { id: 'career', title: 'Work that suits you', key: 'u', keywords: 'career job profession business vocation occupation', needs: (c) => !!c.engineContext },
   { id: 'jaimini', title: 'Jaimini', key: 'j', keywords: 'chara karaka arudha pada chara dasha', needs: (c) => !!c.engineContext },
   { id: 'events', title: 'Event checker', key: 'e', keywords: 'past life events dashas transits active', needs: (c) => !!c.engineContext },
   { id: 'rectify', title: 'Birth time rectification', key: 'r', keywords: 'rectify correct birth time', needs: (c) => !!c.engineContext },
