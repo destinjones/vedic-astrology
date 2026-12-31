@@ -16,6 +16,7 @@
   "dependencies": {
     "@vedic/engine": "*",
     "@vedic/interpretations": "*",
+    "@vedic/jaimini": "*",
     "@vedic/personal": "*",
     "@vedic/timing": "*"
   },

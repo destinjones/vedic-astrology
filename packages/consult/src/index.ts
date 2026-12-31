@@ -14,3 +14,4 @@ export {
   type TopicMatch,
   type FinderOptions,
 } from './questions';
+export { careerMatch, CAREER_FIELDS, CAREER_PLANETS, WORK_STYLE, type CareerField, type CareerMatch, type CareerPlanet, type CareerReading, type CareerReason } from './career';
