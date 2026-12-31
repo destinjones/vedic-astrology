@@ -6,6 +6,7 @@ import { ART, grahaArt, nakshatraArt, rashiArt, sceneArt } from '../data/art';
 import { NAKSHATRAS, PLANETS, SIGNS } from '../data/constants';
 import { CHAPTER_THEME, HOUSE_AREA, ordinal, PLANET_ROLE, SIGN_TRAITS } from '../lib/plain';
 import type { ChapterId } from '../lib/chapters';
+import { jumpTo } from '../lib/chartCommands';
 import { NakshatraWheel } from '../components/NakshatraWheel';
 import { Orb } from '../components/Orb';
 import './overview.css';
@@ -149,12 +150,13 @@ export function Overview({ chart, onRead, onGo }: Props) {
 
       <section className="ov-next" aria-label="Where to go next">
         {([
+          ['places', 'Best places to live', 'See on a map where your chart does best', () => jumpTo('places')],
           ['parade', 'Play with your sky', 'Quiz yourself, move your birth time, fly through 3D planets', () => onGo('play')],
           ['dasha', 'See your timeline', 'Good years, hard years and every retrograde', () => onGo('timing')],
           ['houses', 'Explore the chart', `All ${SIGNS.length} houses and 16 divisional charts`, () => onRead({ kind: 'asc' })],
         ] as const).map(([scene, title, text, go]) => (
           <button key={scene} type="button" onClick={go}>
-            <img src={sceneArt(scene)} alt="" loading="lazy" decoding="async" />
+            <img src={sceneArt(scene === 'places' ? 'trails' : scene)} alt="" loading="lazy" decoding="async" />
             <b>{title}</b>
             <span>{text}</span>
           </button>

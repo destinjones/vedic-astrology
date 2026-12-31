@@ -18,6 +18,7 @@ const sameSelection = (a: Selection | null, b: Selection) =>
 
 export const SECTIONS: { id: string; title: string; key: string; keywords: string; needs?: (c: Chart) => boolean }[] = [
   { id: 'overview', title: 'You, in plain words', key: 'o', keywords: 'overview summary simple start planets signs' },
+  { id: 'places', title: 'Best places to live', key: 'm', keywords: 'map city country relocation move where astrocartography', needs: (c) => !!c.engineContext },
   { id: 'quiz', title: 'Quiz: how well do you know your sky?', key: 'q', keywords: 'game play fun quiz' },
   { id: 'chart', title: 'Birth chart', key: 'c', keywords: 'rashi kundli north south varga divisional' },
   { id: 'details', title: 'Placement details', key: 'i', keywords: 'reading detail panel info' },

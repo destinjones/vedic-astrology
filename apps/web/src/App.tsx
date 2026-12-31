@@ -80,6 +80,7 @@ const PracticeView = lazy(() => import('./components/PracticeView').then((m) => 
 const RectificationSection = lazy(() => import('./components/RectificationSection'));
 const VarshaphalSection = lazy(() => import('./components/VarshaphalSection'));
 const SkyEvents = lazy(() => import('./components/SkyEvents'));
+const PlacesSection = lazy(() => import('./components/PlacesSection'));
 const Personal = lazy(() => import('./personal/Personal'));
 const ClientManager = lazy(() => import('./components/ClientManager'));
 const ClientIntakeTools = lazy(() => import('./components/ClientIntake').then((m) => ({ default: m.ClientIntakeTools })));
@@ -847,6 +848,17 @@ export default function App() {
             <Suspense fallback={null}>
               <Personal part="story" chart={chart} report={knowledge.report} onSelect={setSelection} />
             </Suspense>
+          )}
+
+          {chart.engineContext && (
+            <section className="card" id="places">
+              <div className="card-head"><h3>Best places to live</h3><span className="muted">your chart moved to cities around the world</span></div>
+              <WhenVisible minHeight={600}>
+                <Suspense fallback={<div className="sky-overlay static">Moving your chart around the world…</div>}>
+                  <PlacesSection key={chart.engineContext.chart.meta.utc + chart.input.latitude} context={chart.engineContext} input={chart.input} />
+                </Suspense>
+              </WhenVisible>
+            </section>
           )}
 
           {caseStudyFor(famous?.id) && <CaseStudyCard study={caseStudyFor(famous?.id)!} report={knowledge?.report} />}
