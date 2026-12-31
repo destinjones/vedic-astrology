@@ -75,6 +75,7 @@ const TimingSection = lazy(() => import('./components/TimingSection'));
 const EventChecker = lazy(() => import('./components/EventChecker'));
 const JaiminiSection = lazy(() => import('./components/JaiminiSection'));
 const RemediesSection = lazy(() => import('./components/RemediesSection'));
+const CareerSection = lazy(() => import('./components/CareerSection'));
 const ClientPractice = lazy(() => import('./components/ClientPractice').then((m) => ({ default: m.ClientPractice })));
 const PracticeView = lazy(() => import('./components/PracticeView').then((m) => ({ default: m.PracticeView })));
 const RectificationSection = lazy(() => import('./components/RectificationSection'));
@@ -836,6 +837,17 @@ export default function App() {
 
           <div className="chapter" {...shown('you')}>
           <Overview chart={chart} onRead={readOn} onGo={goChapter} />
+
+          {chart.engineContext && (
+            <section className="card" id="career">
+              <div className="card-head"><h3>Work that suits you</h3><span className="muted">the kinds of work your chart points to</span></div>
+              <WhenVisible minHeight={700}>
+                <Suspense fallback={<div className="sky-overlay static">Matching your work…</div>}>
+                  <CareerSection key={chart.engineContext.chart.meta.utc} chart={chart.engineContext.chart} onTiming={() => goChapter('timing')} />
+                </Suspense>
+              </WhenVisible>
+            </section>
+          )}
 
           {chart.engineContext && (
             <Suspense fallback={null}>
