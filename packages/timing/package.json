@@ -1,6 +1,6 @@
 {
   "name": "@vedic/timing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Timing layer: Vimshottari favourability, Gochara transits, Sade Sati, retrogrades, ashtakavarga, and an interactive timeline UI",
   "type": "module",
@@ -27,7 +27,9 @@
     "react": ">=18"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true }
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

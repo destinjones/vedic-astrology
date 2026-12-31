@@ -1,6 +1,6 @@
 {
   "name": "@vedic/personal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Personal features: today brief, Sade Sati countdown, birth-time scrubbing, ayanamsa diff, chart story, finding severity and rarity, time capsules, generative posters and panchanga calendar feeds",
   "type": "module",
