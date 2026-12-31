@@ -125,6 +125,8 @@ export interface Engine {
   longitudeAt(planet: PlanetId, jdUt: number, options?: PositionOptions): { longitude: number; speed: number };
   /** Sidereal ascendant at an instant and place */
   ascendantAt(jdUt: number, latitude: number, longitude: number, ayanamsa?: AyanamsaId): number;
+  /** Sidereal ascendant and midheaven at an instant and place (relocation charts) */
+  anglesAt(jdUt: number, latitude: number, longitude: number, ayanamsa?: AyanamsaId): { ascendant: number; midheaven: number };
   /** Ayanamsa value (degrees) */
   ayanamsaAt(jdUt: number, ayanamsa?: AyanamsaId): number;
   /** Next sunrise / sunset after jdUt at a place (null in polar day/night) */
@@ -556,6 +558,10 @@ function makeEngine(swe: SwissEph): Engine {
     },
     ascendantAt(jd, lat, lon, a = 'lahiri') {
       return houseData(jd, lat, lon, a, 'equal').asc;
+    },
+    anglesAt(jd, lat, lon, a = 'lahiri') {
+      const h = houseData(jd, lat, lon, a, 'equal');
+      return { ascendant: h.asc, midheaven: h.mc };
     },
     ayanamsaAt,
     sunriseSunset,
